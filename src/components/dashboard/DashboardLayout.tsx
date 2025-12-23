@@ -1,5 +1,5 @@
-import { ReactNode } from "react";
-import { motion } from "framer-motion";
+import { ReactNode, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { 
   Home, 
   Calendar, 
@@ -9,7 +9,9 @@ import {
   Settings, 
   LogOut,
   User,
-  FileText
+  FileText,
+  Menu,
+  X
 } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -59,19 +61,130 @@ export function DashboardLayout({ children, role }: DashboardLayoutProps) {
   const navigate = useNavigate();
   const { signOut } = useAuth();
   const items = navItems[role];
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const handleLogout = async () => {
     await signOut();
     navigate('/');
   };
 
+  const closeMobileMenu = () => {
+    setIsMobileMenuOpen(false);
+  };
+
   return (
-    <div className="min-h-screen flex">
-      {/* Sidebar */}
+    <div className="min-h-screen flex flex-col lg:flex-row">
+      {/* Mobile Header */}
+      <div className="lg:hidden fixed top-0 left-0 right-0 z-50 bg-sidebar border-b border-sidebar-border px-4 py-3 flex items-center justify-between">
+        <Link to="/" className="flex items-center gap-2">
+          <img src={logo} alt="GetAGuards" className="h-8 w-auto" />
+        </Link>
+        <button
+          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          className="p-2 text-sidebar-foreground hover:bg-sidebar-accent rounded-lg transition-colors"
+        >
+          {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+        </button>
+      </div>
+
+      {/* Mobile Menu Overlay */}
+      <AnimatePresence>
+        {isMobileMenuOpen && (
+          <>
+            {/* Backdrop */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="lg:hidden fixed inset-0 bg-background/80 backdrop-blur-sm z-40"
+              onClick={closeMobileMenu}
+            />
+            
+            {/* Mobile Menu */}
+            <motion.aside
+              initial={{ x: -300, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              exit={{ x: -300, opacity: 0 }}
+              transition={{ type: "spring", damping: 25, stiffness: 300 }}
+              className="lg:hidden fixed left-0 top-0 bottom-0 w-72 bg-sidebar border-r border-sidebar-border p-4 flex flex-col z-50 overflow-y-auto"
+            >
+              {/* Logo */}
+              <div className="flex items-center justify-between mb-6">
+                <Link to="/" className="flex items-center gap-2" onClick={closeMobileMenu}>
+                  <img src={logo} alt="GetAGuards" className="h-10 w-auto" />
+                </Link>
+                <button
+                  onClick={closeMobileMenu}
+                  className="p-2 text-sidebar-foreground hover:bg-sidebar-accent rounded-lg transition-colors"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* Role Badge */}
+              <div className={cn(
+                "px-3 py-2 rounded-lg text-sm font-medium mb-6 capitalize",
+                role === "client" && "bg-primary/10 text-primary",
+                role === "guard" && "bg-success/10 text-success",
+                role === "admin" && "bg-accent/10 text-accent",
+              )}>
+                {role} Portal
+              </div>
+
+              {/* Nav Items */}
+              <nav className="flex-1 space-y-1">
+                {items.map((item) => {
+                  const isActive = location.pathname === item.path;
+                  return (
+                    <Link
+                      key={item.path}
+                      to={item.path}
+                      onClick={closeMobileMenu}
+                      className={cn(
+                        "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all",
+                        isActive
+                          ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                          : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
+                      )}
+                    >
+                      <item.icon className="w-5 h-5" />
+                      {item.label}
+                    </Link>
+                  );
+                })}
+              </nav>
+
+              {/* Bottom Actions */}
+              <div className="pt-4 border-t border-sidebar-border space-y-1">
+                <Link
+                  to="/settings"
+                  onClick={closeMobileMenu}
+                  className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground transition-all"
+                >
+                  <Settings className="w-5 h-5" />
+                  Settings
+                </Link>
+                <button
+                  onClick={() => {
+                    closeMobileMenu();
+                    handleLogout();
+                  }}
+                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-destructive hover:bg-destructive/10 transition-all"
+                >
+                  <LogOut className="w-5 h-5" />
+                  Logout
+                </button>
+              </div>
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
+
+      {/* Desktop Sidebar */}
       <motion.aside
         initial={{ x: -100, opacity: 0 }}
         animate={{ x: 0, opacity: 1 }}
-        className="fixed left-0 top-0 bottom-0 w-64 bg-sidebar border-r border-sidebar-border p-4 flex flex-col"
+        className="hidden lg:flex fixed left-0 top-0 bottom-0 w-64 bg-sidebar border-r border-sidebar-border p-4 flex-col"
       >
         {/* Logo */}
         <Link to="/" className="flex items-center gap-2 mb-8 px-2">
@@ -130,7 +243,7 @@ export function DashboardLayout({ children, role }: DashboardLayoutProps) {
       </motion.aside>
 
       {/* Main Content */}
-      <main className="flex-1 ml-64 p-8">
+      <main className="flex-1 lg:ml-64 pt-16 lg:pt-0 p-4 sm:p-6 lg:p-8">
         {children}
       </main>
     </div>

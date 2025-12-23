@@ -51,10 +51,10 @@ const ClientDashboard = () => {
         className="space-y-8"
       >
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-foreground">Welcome back, {userName}</h1>
-            <p className="text-muted-foreground mt-1">Here's your security overview</p>
+            <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Welcome back, {userName}</h1>
+            <p className="text-muted-foreground mt-1 text-sm sm:text-base">Here's your security overview</p>
           </div>
           <Link to="/client/book">
             <Button variant="hero" size="lg">
@@ -250,35 +250,35 @@ const ClientDashboard = () => {
 
         {/* Quick Actions */}
         <div className="glass-card p-6">
-          <h2 className="text-xl font-semibold text-foreground mb-4">Quick Actions</h2>
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+          <h2 className="text-lg sm:text-xl font-semibold text-foreground mb-4">Quick Actions</h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4">
             <Link to="/client/book">
-              <Button variant="glass" className="w-full h-20 flex-col gap-2">
-                <Calendar className="w-6 h-6" />
+              <Button variant="glass" className="w-full h-16 sm:h-20 flex-col gap-1 sm:gap-2 text-xs sm:text-sm">
+                <Calendar className="w-5 h-5 sm:w-6 sm:h-6" />
                 <span>Book Guard</span>
               </Button>
             </Link>
             <Link to="/client/browse">
-              <Button variant="glass" className="w-full h-20 flex-col gap-2">
-                <Users className="w-6 h-6" />
+              <Button variant="glass" className="w-full h-16 sm:h-20 flex-col gap-1 sm:gap-2 text-xs sm:text-sm">
+                <Users className="w-5 h-5 sm:w-6 sm:h-6" />
                 <span>Browse Guards</span>
               </Button>
             </Link>
             <Link to="/client/tracking">
-              <Button variant="glass" className="w-full h-20 flex-col gap-2">
-                <MapPin className="w-6 h-6" />
+              <Button variant="glass" className="w-full h-16 sm:h-20 flex-col gap-1 sm:gap-2 text-xs sm:text-sm">
+                <MapPin className="w-5 h-5 sm:w-6 sm:h-6" />
                 <span>Track Guards</span>
               </Button>
             </Link>
             <Link to="/client/history">
-              <Button variant="glass" className="w-full h-20 flex-col gap-2">
-                <FileText className="w-6 h-6" />
+              <Button variant="glass" className="w-full h-16 sm:h-20 flex-col gap-1 sm:gap-2 text-xs sm:text-sm">
+                <FileText className="w-5 h-5 sm:w-6 sm:h-6" />
                 <span>View History</span>
               </Button>
             </Link>
-            <Link to="/client/chat">
-              <Button variant="glass" className="w-full h-20 flex-col gap-2">
-                <Clock className="w-6 h-6" />
+            <Link to="/client/chat" className="col-span-2 sm:col-span-1">
+              <Button variant="glass" className="w-full h-16 sm:h-20 flex-col gap-1 sm:gap-2 text-xs sm:text-sm">
+                <Clock className="w-5 h-5 sm:w-6 sm:h-6" />
                 <span>24/7 Support</span>
               </Button>
             </Link>

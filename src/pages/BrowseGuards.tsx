@@ -143,27 +143,27 @@ const BrowseGuards = () => {
         className="space-y-6"
       >
         {/* Header */}
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-foreground">Browse Guards</h1>
-            <p className="text-muted-foreground mt-1">Find and book available security guards near you</p>
+            <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Browse Guards</h1>
+            <p className="text-muted-foreground mt-1 text-sm sm:text-base">Find and book available security guards near you</p>
           </div>
-          <div className="flex items-center gap-3">
-            <Badge variant="outline" className="bg-success/10 text-success border-success/30">
-              <div className="w-2 h-2 rounded-full bg-success animate-pulse mr-2" />
+          <div className="flex items-center gap-2 sm:gap-3">
+            <Badge variant="outline" className="bg-success/10 text-success border-success/30 text-xs sm:text-sm">
+              <div className="w-2 h-2 rounded-full bg-success animate-pulse mr-1 sm:mr-2" />
               {guards.filter(g => g.is_available).length} Available
             </Badge>
-            <Button variant="outline" onClick={refetch}>
-              <RefreshCw className="w-4 h-4 mr-2" />
-              Refresh
+            <Button variant="outline" size="sm" onClick={refetch}>
+              <RefreshCw className="w-4 h-4 sm:mr-2" />
+              <span className="hidden sm:inline">Refresh</span>
             </Button>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
           {/* Map View */}
-          <div className="lg:col-span-2">
-            <div className="glass-card p-1 h-[600px] overflow-hidden relative rounded-xl">
+          <div className="lg:col-span-2 order-2 lg:order-1">
+            <div className="glass-card p-1 h-[350px] sm:h-[450px] lg:h-[600px] overflow-hidden relative rounded-xl">
               {tokenLoading || loading ? (
                 <div className="absolute inset-0 flex items-center justify-center bg-secondary/50 z-10">
                   <Loader2 className="w-8 h-8 animate-spin text-primary" />
@@ -197,7 +197,7 @@ const BrowseGuards = () => {
           </div>
 
           {/* Guards List / Selected Guard Details */}
-          <div className="space-y-4">
+          <div className="space-y-4 order-1 lg:order-2">
             <AnimatePresence mode="wait">
               {selectedGuard ? (
                 <motion.div
@@ -228,7 +228,7 @@ const BrowseGuards = () => {
                       <Loader2 className="w-6 h-6 animate-spin text-primary" />
                     </div>
                   ) : guards.length > 0 ? (
-                    <div className="space-y-3 max-h-[540px] overflow-y-auto pr-2">
+                    <div className="space-y-3 max-h-[300px] lg:max-h-[540px] overflow-y-auto pr-2">
                       {guards.map((guard, index) => (
                         <motion.div
                           key={guard.id}
