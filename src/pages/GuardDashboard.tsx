@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { motion } from "framer-motion";
 import { Shield, Clock, MapPin, AlertTriangle, CheckCircle, Camera, Bell } from "lucide-react";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
@@ -5,6 +6,8 @@ import { StatCard } from "@/components/dashboard/StatCard";
 import { AlertCard, Alert } from "@/components/dashboard/AlertCard";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/contexts/AuthContext";
+import { useNavigate } from "react-router-dom";
 
 const mockIncidents: Alert[] = [
   { id: "1", type: "warning", title: "Suspicious Activity", message: "Reported at North Gate entrance", time: "20 mins ago" },
@@ -25,6 +28,17 @@ const currentShift = {
 };
 
 const GuardDashboard = () => {
+  const { user, loading } = useAuth();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!loading && !user) {
+      navigate('/auth');
+    }
+  }, [user, loading, navigate]);
+
+  const userName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Guard';
+
   return (
     <DashboardLayout role="guard">
       <motion.div
@@ -35,7 +49,7 @@ const GuardDashboard = () => {
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-foreground">Good Morning, James</h1>
+            <h1 className="text-3xl font-bold text-foreground">Good Morning, {userName}</h1>
             <p className="text-muted-foreground mt-1">Your shift at {currentShift.location}</p>
           </div>
           <Button variant="destructive" size="lg" className="gap-2">

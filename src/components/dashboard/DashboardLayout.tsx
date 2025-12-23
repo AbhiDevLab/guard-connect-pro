@@ -12,8 +12,9 @@ import {
   User,
   FileText
 } from "lucide-react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -55,7 +56,14 @@ const roleColors = {
 
 export function DashboardLayout({ children, role }: DashboardLayoutProps) {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { signOut } = useAuth();
   const items = navItems[role];
+
+  const handleLogout = async () => {
+    await signOut();
+    navigate('/');
+  };
 
   return (
     <div className="min-h-screen flex">
@@ -116,13 +124,13 @@ export function DashboardLayout({ children, role }: DashboardLayoutProps) {
             <Settings className="w-5 h-5" />
             Settings
           </Link>
-          <Link
-            to="/"
-            className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-destructive hover:bg-destructive/10 transition-all"
+          <button
+            onClick={handleLogout}
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-destructive hover:bg-destructive/10 transition-all"
           >
             <LogOut className="w-5 h-5" />
             Logout
-          </Link>
+          </button>
         </div>
       </motion.aside>
 
