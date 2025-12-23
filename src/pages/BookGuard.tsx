@@ -77,8 +77,8 @@ const BookGuard = () => {
         className="max-w-3xl mx-auto"
       >
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-foreground">Book a Guard</h1>
+        <div className="mb-6 sm:mb-8">
+          <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Book a Guard</h1>
           <p className="text-muted-foreground mt-1">Complete the steps below to book your security service</p>
           {preferredGuard && (
             <div className="mt-3 flex items-center gap-2 px-4 py-2 rounded-lg bg-primary/10 text-primary w-fit">
@@ -89,18 +89,18 @@ const BookGuard = () => {
         </div>
 
         {/* Progress */}
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex items-center justify-between mb-6 sm:mb-8">
           {[1, 2, 3].map((s) => (
-            <div key={s} className="flex items-center">
+            <div key={s} className="flex items-center flex-1">
               <div className={cn(
-                "w-10 h-10 rounded-full flex items-center justify-center font-semibold transition-all",
+                "w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-semibold text-sm sm:text-base transition-all shrink-0",
                 step >= s ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"
               )}>
-                {step > s ? <CheckCircle className="w-5 h-5" /> : s}
+                {step > s ? <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5" /> : s}
               </div>
               {s < 3 && (
                 <div className={cn(
-                  "w-24 md:w-32 h-1 mx-2 rounded-full transition-all",
+                  "flex-1 h-1 mx-1 sm:mx-2 rounded-full transition-all",
                   step > s ? "bg-primary" : "bg-secondary"
                 )} />
               )}
@@ -156,7 +156,7 @@ const BookGuard = () => {
             className="space-y-6"
           >
             <h2 className="text-xl font-semibold text-foreground">Booking Details</h2>
-            <div className="glass-card p-6 space-y-4">
+            <div className="glass-card p-4 sm:p-6 space-y-4">
               <div>
                 <Label htmlFor="location">Location Address *</Label>
                 <div className="relative mt-1">
@@ -172,7 +172,7 @@ const BookGuard = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <Label htmlFor="date">Date *</Label>
                   <div className="relative mt-1">
@@ -204,7 +204,7 @@ const BookGuard = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <Label htmlFor="duration">Duration (hours) *</Label>
                   <Input
@@ -246,8 +246,8 @@ const BookGuard = () => {
               </div>
             </div>
 
-            <div className="flex justify-between">
-              <Button variant="outline" size="lg" onClick={() => setStep(1)}>
+            <div className="flex flex-col sm:flex-row justify-between gap-3">
+              <Button variant="outline" size="lg" onClick={() => setStep(1)} className="order-2 sm:order-1">
                 <ArrowLeft className="w-4 h-4 mr-2" />
                 Back
               </Button>
@@ -256,6 +256,7 @@ const BookGuard = () => {
                 size="lg"
                 onClick={() => setStep(3)}
                 disabled={!formData.location || !formData.date || !formData.startTime}
+                className="order-1 sm:order-2"
               >
                 Continue
                 <ArrowRight className="w-4 h-4" />
@@ -271,8 +272,8 @@ const BookGuard = () => {
             animate={{ opacity: 1, x: 0 }}
             className="space-y-6"
           >
-            <h2 className="text-xl font-semibold text-foreground">Confirm Booking</h2>
-            <div className="glass-card-elevated p-6 space-y-4">
+            <h2 className="text-lg sm:text-xl font-semibold text-foreground">Confirm Booking</h2>
+            <div className="glass-card-elevated p-4 sm:p-6 space-y-4">
               <div className="flex items-center gap-4 pb-4 border-b border-border">
                 <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center">
                   <Shield className="w-8 h-8 text-primary" />
@@ -323,8 +324,8 @@ const BookGuard = () => {
               </div>
             </div>
 
-            <div className="flex justify-between">
-              <Button variant="outline" size="lg" onClick={() => setStep(2)}>
+            <div className="flex flex-col sm:flex-row justify-between gap-3">
+              <Button variant="outline" size="lg" onClick={() => setStep(2)} className="order-2 sm:order-1">
                 <ArrowLeft className="w-4 h-4 mr-2" />
                 Back
               </Button>
@@ -333,6 +334,7 @@ const BookGuard = () => {
                 size="lg" 
                 onClick={handleSubmit}
                 disabled={loading}
+                className="order-1 sm:order-2"
               >
                 {loading ? (
                   <>
