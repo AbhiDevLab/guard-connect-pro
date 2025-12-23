@@ -10,6 +10,10 @@ import Auth from "./pages/Auth";
 import ClientDashboard from "./pages/ClientDashboard";
 import GuardDashboard from "./pages/GuardDashboard";
 import BookGuard from "./pages/BookGuard";
+import ServiceHistory from "./pages/ServiceHistory";
+import AlertsPage from "./pages/AlertsPage";
+import SupportChat from "./pages/SupportChat";
+import LiveTracking from "./pages/LiveTracking";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -25,66 +29,18 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />
             
-            {/* Client Routes - Protected */}
-            <Route path="/client" element={
-              <ProtectedRoute requiredRole="client">
-                <ClientDashboard />
-              </ProtectedRoute>
-            } />
-            <Route path="/client/book" element={
-              <ProtectedRoute requiredRole="client">
-                <BookGuard />
-              </ProtectedRoute>
-            } />
-            <Route path="/client/tracking" element={
-              <ProtectedRoute requiredRole="client">
-                <ClientDashboard />
-              </ProtectedRoute>
-            } />
-            <Route path="/client/history" element={
-              <ProtectedRoute requiredRole="client">
-                <ClientDashboard />
-              </ProtectedRoute>
-            } />
-            <Route path="/client/alerts" element={
-              <ProtectedRoute requiredRole="client">
-                <ClientDashboard />
-              </ProtectedRoute>
-            } />
-            <Route path="/client/chat" element={
-              <ProtectedRoute requiredRole="client">
-                <ClientDashboard />
-              </ProtectedRoute>
-            } />
+            {/* Client Routes */}
+            <Route path="/client" element={<ProtectedRoute requiredRole="client"><ClientDashboard /></ProtectedRoute>} />
+            <Route path="/client/book" element={<ProtectedRoute requiredRole="client"><BookGuard /></ProtectedRoute>} />
+            <Route path="/client/tracking" element={<ProtectedRoute requiredRole="client"><LiveTracking /></ProtectedRoute>} />
+            <Route path="/client/history" element={<ProtectedRoute requiredRole="client"><ServiceHistory /></ProtectedRoute>} />
+            <Route path="/client/alerts" element={<ProtectedRoute requiredRole="client"><AlertsPage /></ProtectedRoute>} />
+            <Route path="/client/chat" element={<ProtectedRoute requiredRole="client"><SupportChat /></ProtectedRoute>} />
             
-            {/* Guard Routes - Protected */}
-            <Route path="/guard" element={
-              <ProtectedRoute requiredRole="guard">
-                <GuardDashboard />
-              </ProtectedRoute>
-            } />
-            <Route path="/guard/shifts" element={
-              <ProtectedRoute requiredRole="guard">
-                <GuardDashboard />
-              </ProtectedRoute>
-            } />
-            <Route path="/guard/patrol" element={
-              <ProtectedRoute requiredRole="guard">
-                <GuardDashboard />
-              </ProtectedRoute>
-            } />
-            <Route path="/guard/incidents" element={
-              <ProtectedRoute requiredRole="guard">
-                <GuardDashboard />
-              </ProtectedRoute>
-            } />
-            <Route path="/guard/messages" element={
-              <ProtectedRoute requiredRole="guard">
-                <GuardDashboard />
-              </ProtectedRoute>
-            } />
+            {/* Guard Routes */}
+            <Route path="/guard" element={<ProtectedRoute requiredRole="guard"><GuardDashboard /></ProtectedRoute>} />
+            <Route path="/guard/*" element={<ProtectedRoute requiredRole="guard"><GuardDashboard /></ProtectedRoute>} />
             
-            {/* Catch-all */}
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>

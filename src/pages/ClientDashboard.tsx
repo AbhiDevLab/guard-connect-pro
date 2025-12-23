@@ -1,37 +1,41 @@
 import { motion } from "framer-motion";
-import { Shield, MapPin, Bell, FileText, Calendar, Clock, LogOut } from "lucide-react";
+import { Shield, MapPin, Bell, FileText, Calendar, Clock, Loader2 } from "lucide-react";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { StatCard } from "@/components/dashboard/StatCard";
-import { GuardCard, Guard } from "@/components/dashboard/GuardCard";
-import { AlertCard, Alert } from "@/components/dashboard/AlertCard";
-import { MapView } from "@/components/dashboard/MapView";
 import { Button } from "@/components/ui/button";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import { useBookings } from "@/hooks/useBookings";
+import { useAlerts } from "@/hooks/useAlerts";
 import { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { cn } from "@/lib/utils";
+import { formatDistanceToNow } from "date-fns";
 
-const mockGuards: Guard[] = [
-  { id: "1", name: "James Wilson", status: "on-patrol", location: "Main Entrance", shift: "6:00 AM - 2:00 PM" },
-  { id: "2", name: "Sarah Chen", status: "online", location: "Parking Lot B", shift: "2:00 PM - 10:00 PM" },
-];
-
-const mockAlerts: Alert[] = [
-  { id: "1", type: "info", title: "Guard Check-in", message: "James Wilson checked in at Main Entrance", time: "5 mins ago" },
-  { id: "2", type: "success", title: "Patrol Complete", message: "Morning patrol completed successfully", time: "1 hour ago", read: true },
-];
+const statusColors = {
+  pending: "bg-accent/10 text-accent border-accent/30",
+  confirmed: "bg-primary/10 text-primary border-primary/30",
+  in_progress: "bg-success/10 text-success border-success/30",
+  completed: "bg-muted text-muted-foreground border-border",
+  cancelled: "bg-destructive/10 text-destructive border-destructive/30"
+};
 
 const ClientDashboard = () => {
-  const { user, role, loading, signOut } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
+  const { activeBookings, completedBookings, loading: bookingsLoading } = useBookings();
+  const { alerts, unreadCount } = useAlerts();
 
   useEffect(() => {
-    if (!loading && !user) {
+    if (!authLoading && !user) {
       navigate('/auth');
     }
-  }, [user, loading, navigate]);
+  }, [user, authLoading, navigate]);
 
   const userName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Client';
+  const loading = bookingsLoading;
+
+  // Get guards from active bookings that have guards assigned
+  const activeGuards = activeBookings.filter(b => b.guard && b.status === 'in_progress');
 
   return (
     <DashboardLayout role="client">
@@ -59,62 +63,157 @@ const ClientDashboard = () => {
           <StatCard
             icon={<Shield className="w-6 h-6" />}
             label="Active Guards"
-            value={2}
+            value={activeGuards.length}
             color="success"
           />
           <StatCard
-            icon={<MapPin className="w-6 h-6" />}
-            label="Locations Covered"
-            value={3}
+            icon={<Calendar className="w-6 h-6" />}
+            label="Active Bookings"
+            value={activeBookings.length}
             color="primary"
           />
           <StatCard
             icon={<Bell className="w-6 h-6" />}
-            label="Alerts Today"
-            value={5}
-            trend={{ value: 12, isPositive: false }}
+            label="Unread Alerts"
+            value={unreadCount}
             color="accent"
           />
           <StatCard
             icon={<FileText className="w-6 h-6" />}
-            label="Active Bookings"
-            value={4}
+            label="Total Bookings"
+            value={activeBookings.length + completedBookings.length}
             color="primary"
           />
         </div>
 
-        {/* Main Content */}
+        {/* Main Content Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Map */}
+          {/* Active Bookings */}
           <div className="lg:col-span-2">
-            <h2 className="text-xl font-semibold text-foreground mb-4">Live Guard Locations</h2>
-            <MapView guards={mockGuards.map((g, i) => ({ ...g, lat: 0, lng: 0 }))} />
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-semibold text-foreground">Active Bookings</h2>
+              <Link to="/client/history" className="text-sm text-primary hover:underline">View All</Link>
+            </div>
+            
+            {loading ? (
+              <div className="glass-card p-8 flex items-center justify-center">
+                <Loader2 className="w-6 h-6 animate-spin text-primary" />
+              </div>
+            ) : activeBookings.length > 0 ? (
+              <div className="space-y-4">
+                {activeBookings.slice(0, 3).map(booking => (
+                  <motion.div 
+                    key={booking.id}
+                    whileHover={{ scale: 1.01 }}
+                    className={cn(
+                      "glass-card p-5 border-l-4",
+                      statusColors[booking.status]
+                    )}
+                  >
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <h3 className="font-semibold text-foreground capitalize">
+                          {booking.service_type} Security
+                        </h3>
+                        <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
+                          <MapPin className="w-3 h-3" />
+                          <span className="truncate max-w-[200px]">{booking.location_address}</span>
+                        </div>
+                        <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
+                          <Calendar className="w-3 h-3" />
+                          <span>{booking.scheduled_date} at {booking.start_time}</span>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <span className={cn(
+                          "text-xs px-2 py-1 rounded-full capitalize",
+                          booking.status === 'in_progress' && "bg-success/10 text-success",
+                          booking.status === 'pending' && "bg-accent/10 text-accent",
+                          booking.status === 'confirmed' && "bg-primary/10 text-primary"
+                        )}>
+                          {booking.status.replace('_', ' ')}
+                        </span>
+                        <p className="text-lg font-semibold text-foreground mt-2">
+                          ${booking.total_amount?.toFixed(2)}
+                        </p>
+                      </div>
+                    </div>
+                    
+                    {booking.guard && (
+                      <div className="mt-4 pt-4 border-t border-border flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-full bg-success/10 flex items-center justify-center text-success font-semibold">
+                          {booking.guard.full_name.charAt(0)}
+                        </div>
+                        <div>
+                          <p className="font-medium text-foreground">{booking.guard.full_name}</p>
+                          <p className="text-xs text-muted-foreground">Assigned Guard • ★ {booking.guard.rating}</p>
+                        </div>
+                        {booking.status === 'in_progress' && (
+                          <Link to="/client/tracking" className="ml-auto">
+                            <Button variant="outline" size="sm">
+                              <MapPin className="w-3 h-3 mr-1" />
+                              Track
+                            </Button>
+                          </Link>
+                        )}
+                      </div>
+                    )}
+                  </motion.div>
+                ))}
+              </div>
+            ) : (
+              <div className="glass-card p-8 text-center">
+                <Calendar className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                <p className="text-lg font-medium text-foreground mb-2">No active bookings</p>
+                <p className="text-muted-foreground mb-4">Book a guard to get started</p>
+                <Link to="/client/book">
+                  <Button variant="hero">Book a Guard</Button>
+                </Link>
+              </div>
+            )}
           </div>
 
-          {/* Alerts */}
+          {/* Recent Alerts */}
           <div>
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-xl font-semibold text-foreground">Recent Alerts</h2>
               <Link to="/client/alerts" className="text-sm text-primary hover:underline">View All</Link>
             </div>
-            <div className="space-y-3">
-              {mockAlerts.map((alert) => (
-                <AlertCard key={alert.id} alert={alert} />
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Active Guards */}
-        <div>
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-semibold text-foreground">Your Guards</h2>
-            <Link to="/client/tracking" className="text-sm text-primary hover:underline">Track All</Link>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {mockGuards.map((guard) => (
-              <GuardCard key={guard.id} guard={guard} />
-            ))}
+            
+            {alerts.length > 0 ? (
+              <div className="space-y-3">
+                {alerts.slice(0, 5).map(alert => (
+                  <motion.div 
+                    key={alert.id}
+                    whileHover={{ x: 4 }}
+                    className={cn(
+                      "glass-card p-4 border-l-4 cursor-pointer",
+                      !alert.is_read && "bg-card/80",
+                      alert.type === 'info' && "border-l-primary",
+                      alert.type === 'success' && "border-l-success",
+                      alert.type === 'warning' && "border-l-accent",
+                      alert.type === 'error' && "border-l-destructive"
+                    )}
+                  >
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <h4 className="font-medium text-foreground text-sm">{alert.title}</h4>
+                        <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{alert.message}</p>
+                      </div>
+                      {!alert.is_read && <div className="w-2 h-2 rounded-full bg-primary shrink-0" />}
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-2">
+                      {formatDistanceToNow(new Date(alert.created_at), { addSuffix: true })}
+                    </p>
+                  </motion.div>
+                ))}
+              </div>
+            ) : (
+              <div className="glass-card p-6 text-center">
+                <Bell className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
+                <p className="text-sm text-muted-foreground">No alerts yet</p>
+              </div>
+            )}
           </div>
         </div>
 

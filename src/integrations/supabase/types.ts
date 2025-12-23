@@ -14,6 +14,235 @@ export type Database = {
   }
   public: {
     Tables: {
+      alerts: {
+        Row: {
+          booking_id: string | null
+          created_at: string
+          id: string
+          is_read: boolean | null
+          message: string
+          title: string
+          type: Database["public"]["Enums"]["alert_type"]
+          user_id: string
+        }
+        Insert: {
+          booking_id?: string | null
+          created_at?: string
+          id?: string
+          is_read?: boolean | null
+          message: string
+          title: string
+          type?: Database["public"]["Enums"]["alert_type"]
+          user_id: string
+        }
+        Update: {
+          booking_id?: string | null
+          created_at?: string
+          id?: string
+          is_read?: boolean | null
+          message?: string
+          title?: string
+          type?: Database["public"]["Enums"]["alert_type"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alerts_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bookings: {
+        Row: {
+          client_id: string
+          created_at: string
+          duration_hours: number
+          guard_id: string | null
+          id: string
+          location_address: string
+          location_lat: number | null
+          location_lng: number | null
+          notes: string | null
+          num_guards: number | null
+          payment_intent_id: string | null
+          payment_status: string | null
+          scheduled_date: string
+          service_type: Database["public"]["Enums"]["service_type"]
+          start_time: string
+          status: Database["public"]["Enums"]["booking_status"] | null
+          total_amount: number | null
+          updated_at: string
+        }
+        Insert: {
+          client_id: string
+          created_at?: string
+          duration_hours: number
+          guard_id?: string | null
+          id?: string
+          location_address: string
+          location_lat?: number | null
+          location_lng?: number | null
+          notes?: string | null
+          num_guards?: number | null
+          payment_intent_id?: string | null
+          payment_status?: string | null
+          scheduled_date: string
+          service_type: Database["public"]["Enums"]["service_type"]
+          start_time: string
+          status?: Database["public"]["Enums"]["booking_status"] | null
+          total_amount?: number | null
+          updated_at?: string
+        }
+        Update: {
+          client_id?: string
+          created_at?: string
+          duration_hours?: number
+          guard_id?: string | null
+          id?: string
+          location_address?: string
+          location_lat?: number | null
+          location_lng?: number | null
+          notes?: string | null
+          num_guards?: number | null
+          payment_intent_id?: string | null
+          payment_status?: string | null
+          scheduled_date?: string
+          service_type?: Database["public"]["Enums"]["service_type"]
+          start_time?: string
+          status?: Database["public"]["Enums"]["booking_status"] | null
+          total_amount?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bookings_guard_id_fkey"
+            columns: ["guard_id"]
+            isOneToOne: false
+            referencedRelation: "guards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chat_messages: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          is_from_support: boolean | null
+          is_read: boolean | null
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          is_from_support?: boolean | null
+          is_read?: boolean | null
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          is_from_support?: boolean | null
+          is_read?: boolean | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      guard_locations: {
+        Row: {
+          booking_id: string | null
+          guard_id: string
+          id: string
+          lat: number
+          lng: number
+          recorded_at: string
+        }
+        Insert: {
+          booking_id?: string | null
+          guard_id: string
+          id?: string
+          lat: number
+          lng: number
+          recorded_at?: string
+        }
+        Update: {
+          booking_id?: string | null
+          guard_id?: string
+          id?: string
+          lat?: number
+          lng?: number
+          recorded_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guard_locations_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "guard_locations_guard_id_fkey"
+            columns: ["guard_id"]
+            isOneToOne: false
+            referencedRelation: "guards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      guards: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          current_lat: number | null
+          current_lng: number | null
+          full_name: string
+          hourly_rate: number | null
+          id: string
+          is_available: boolean | null
+          phone: string | null
+          rating: number | null
+          total_shifts: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          current_lat?: number | null
+          current_lng?: number | null
+          full_name: string
+          hourly_rate?: number | null
+          id?: string
+          is_available?: boolean | null
+          phone?: string | null
+          rating?: number | null
+          total_shifts?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          current_lat?: number | null
+          current_lng?: number | null
+          full_name?: string
+          hourly_rate?: number | null
+          id?: string
+          is_available?: boolean | null
+          phone?: string | null
+          rating?: number | null
+          total_shifts?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -83,7 +312,15 @@ export type Database = {
       }
     }
     Enums: {
+      alert_type: "info" | "warning" | "success" | "error"
       app_role: "client" | "guard"
+      booking_status:
+        | "pending"
+        | "confirmed"
+        | "in_progress"
+        | "completed"
+        | "cancelled"
+      service_type: "event" | "residential" | "commercial" | "personal"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -211,7 +448,16 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      alert_type: ["info", "warning", "success", "error"],
       app_role: ["client", "guard"],
+      booking_status: [
+        "pending",
+        "confirmed",
+        "in_progress",
+        "completed",
+        "cancelled",
+      ],
+      service_type: ["event", "residential", "commercial", "personal"],
     },
   },
 } as const
