@@ -1,5 +1,5 @@
-import { Shield } from "lucide-react";
 import { Link } from "react-router-dom";
+import logo from "@/assets/logo.png";
 
 export function Footer() {
   return (
@@ -8,13 +8,8 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
           {/* Brand */}
           <div className="md:col-span-2">
-            <Link to="/" className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-blue-600 flex items-center justify-center shadow-lg shadow-primary/25">
-                <Shield className="w-5 h-5 text-primary-foreground" />
-              </div>
-              <span className="text-xl font-bold text-foreground">
-                Get<span className="text-primary">A</span>Guards
-              </span>
+            <Link to="/" className="flex items-center gap-2 mb-4">
+              <img src={logo} alt="GetAGuards" className="h-12 w-auto" />
             </Link>
             <p className="text-sm text-muted-foreground max-w-sm">
               Professional security solutions on demand. Book verified guards, track in real-time, and stay protected 24/7.

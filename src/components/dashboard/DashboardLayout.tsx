@@ -1,7 +1,6 @@
 import { ReactNode } from "react";
 import { motion } from "framer-motion";
 import { 
-  Shield, 
   Home, 
   Calendar, 
   MapPin, 
@@ -15,6 +14,7 @@ import {
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
+import logo from "@/assets/logo.png";
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -74,13 +74,8 @@ export function DashboardLayout({ children, role }: DashboardLayoutProps) {
         className="fixed left-0 top-0 bottom-0 w-64 bg-sidebar border-r border-sidebar-border p-4 flex flex-col"
       >
         {/* Logo */}
-        <Link to="/" className="flex items-center gap-3 mb-8 px-2">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-blue-600 flex items-center justify-center shadow-lg shadow-primary/25">
-            <Shield className="w-5 h-5 text-primary-foreground" />
-          </div>
-          <span className="text-lg font-bold text-foreground">
-            Get<span className="text-primary">A</span>Guards
-          </span>
+        <Link to="/" className="flex items-center gap-2 mb-8 px-2">
+          <img src={logo} alt="GetAGuards" className="h-10 w-auto" />
         </Link>
 
         {/* Role Badge */}

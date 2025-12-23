@@ -6,26 +6,28 @@
 
 @layer base {
   :root {
-    --background: 222 47% 6%;
+    --background: 200 25% 8%;
     --foreground: 210 40% 98%;
 
-    --card: 222 40% 10%;
+    --card: 200 22% 12%;
     --card-foreground: 210 40% 98%;
 
-    --popover: 222 40% 10%;
+    --popover: 200 22% 12%;
     --popover-foreground: 210 40% 98%;
 
-    --primary: 199 89% 48%;
-    --primary-foreground: 222 47% 6%;
+    /* Dark teal from logo */
+    --primary: 195 55% 28%;
+    --primary-foreground: 210 40% 98%;
 
-    --secondary: 222 30% 16%;
+    --secondary: 200 22% 18%;
     --secondary-foreground: 210 40% 98%;
 
-    --muted: 222 30% 20%;
-    --muted-foreground: 215 20% 65%;
+    --muted: 200 18% 22%;
+    --muted-foreground: 200 15% 60%;
 
-    --accent: 38 92% 50%;
-    --accent-foreground: 222 47% 6%;
+    /* Orange/amber from logo */
+    --accent: 32 85% 52%;
+    --accent-foreground: 200 25% 8%;
 
     --destructive: 0 72% 51%;
     --destructive-foreground: 210 40% 98%;
@@ -33,40 +35,41 @@
     --success: 142 76% 36%;
     --success-foreground: 210 40% 98%;
 
-    --warning: 38 92% 50%;
-    --warning-foreground: 222 47% 6%;
+    --warning: 32 85% 52%;
+    --warning-foreground: 200 25% 8%;
 
-    --border: 222 30% 18%;
-    --input: 222 30% 18%;
-    --ring: 199 89% 48%;
+    --border: 200 20% 20%;
+    --input: 200 20% 20%;
+    --ring: 195 55% 28%;
 
     --radius: 0.75rem;
 
-    --sidebar-background: 222 40% 8%;
+    --sidebar-background: 200 25% 10%;
     --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 199 89% 48%;
-    --sidebar-primary-foreground: 222 47% 6%;
-    --sidebar-accent: 222 30% 16%;
+    --sidebar-primary: 195 55% 28%;
+    --sidebar-primary-foreground: 210 40% 98%;
+    --sidebar-accent: 200 22% 18%;
     --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 222 30% 18%;
-    --sidebar-ring: 199 89% 48%;
+    --sidebar-border: 200 20% 20%;
+    --sidebar-ring: 195 55% 28%;
 
-    --gradient-primary: linear-gradient(135deg, hsl(199 89% 48%) 0%, hsl(220 89% 60%) 100%);
-    --gradient-accent: linear-gradient(135deg, hsl(38 92% 50%) 0%, hsl(25 95% 53%) 100%);
-    --gradient-dark: linear-gradient(180deg, hsl(222 47% 8%) 0%, hsl(222 47% 4%) 100%);
-    --gradient-card: linear-gradient(135deg, hsl(222 40% 12% / 0.8) 0%, hsl(222 40% 8% / 0.8) 100%);
-    --gradient-glow: radial-gradient(ellipse at center, hsl(199 89% 48% / 0.15) 0%, transparent 70%);
+    /* Gradients using logo colors - teal to darker teal, orange accent */
+    --gradient-primary: linear-gradient(135deg, hsl(195 55% 28%) 0%, hsl(195 60% 22%) 100%);
+    --gradient-accent: linear-gradient(135deg, hsl(32 85% 52%) 0%, hsl(25 90% 48%) 100%);
+    --gradient-dark: linear-gradient(180deg, hsl(200 25% 10%) 0%, hsl(200 25% 5%) 100%);
+    --gradient-card: linear-gradient(135deg, hsl(200 22% 14% / 0.8) 0%, hsl(200 22% 10% / 0.8) 100%);
+    --gradient-glow: radial-gradient(ellipse at center, hsl(195 55% 28% / 0.15) 0%, transparent 70%);
 
-    --shadow-glow: 0 0 60px hsl(199 89% 48% / 0.3);
-    --shadow-card: 0 8px 32px hsl(222 47% 2% / 0.5);
-    --shadow-elevated: 0 20px 60px hsl(222 47% 2% / 0.7);
+    --shadow-glow: 0 0 60px hsl(195 55% 28% / 0.3);
+    --shadow-card: 0 8px 32px hsl(200 25% 2% / 0.5);
+    --shadow-elevated: 0 20px 60px hsl(200 25% 2% / 0.7);
 
     --font-display: 'Outfit', system-ui, sans-serif;
     --font-body: 'Outfit', system-ui, sans-serif;
   }
 
   .dark {
-    --background: 222 47% 6%;
+    --background: 200 25% 8%;
     --foreground: 210 40% 98%;
   }
 }
