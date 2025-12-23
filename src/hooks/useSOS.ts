@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { notifySOS } from '@/lib/pushNotifications';
 
 export function useSOS(guardId: string | null, bookingId?: string) {
   const [sending, setSending] = useState(false);
@@ -68,6 +69,19 @@ export function useSOS(guardId: string | null, bookingId?: string) {
             title: '🚨 SOS EMERGENCY ALERT',
             message: message || 'Your guard has triggered an emergency alert!',
           });
+
+          // Send push notification to client
+          const { data: guard } = await supabase
+            .from('guards')
+            .select('full_name')
+            .eq('id', guardId)
+            .single();
+
+          await notifySOS(
+            booking.client_id,
+            guard?.full_name || 'Guard',
+            lat && lng ? { lat, lng } : undefined
+          );
         }
       }
 

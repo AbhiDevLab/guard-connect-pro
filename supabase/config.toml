@@ -1,1 +1,7 @@
 project_id = "utimhwqjxuutiwyfzlwa"
+
+[functions.get-mapbox-token]
+verify_jwt = true
+
+[functions.send-push-notification]
+verify_jwt = false
