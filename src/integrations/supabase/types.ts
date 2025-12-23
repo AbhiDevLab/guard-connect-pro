@@ -575,7 +575,7 @@ export type Database = {
     }
     Enums: {
       alert_type: "info" | "warning" | "success" | "error"
-      app_role: "client" | "guard"
+      app_role: "client" | "guard" | "admin"
       booking_status:
         | "pending"
         | "confirmed"
@@ -711,7 +711,7 @@ export const Constants = {
   public: {
     Enums: {
       alert_type: ["info", "warning", "success", "error"],
-      app_role: ["client", "guard"],
+      app_role: ["client", "guard", "admin"],
       booking_status: [
         "pending",
         "confirmed",
