@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Shield, MapPin, Bell, FileText, Calendar, Clock } from "lucide-react";
+import { Shield, MapPin, Bell, FileText, Calendar, Clock, LogOut } from "lucide-react";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { GuardCard, Guard } from "@/components/dashboard/GuardCard";
@@ -7,6 +7,9 @@ import { AlertCard, Alert } from "@/components/dashboard/AlertCard";
 import { MapView } from "@/components/dashboard/MapView";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 
 const mockGuards: Guard[] = [
   { id: "1", name: "James Wilson", status: "on-patrol", location: "Main Entrance", shift: "6:00 AM - 2:00 PM" },
@@ -19,6 +22,17 @@ const mockAlerts: Alert[] = [
 ];
 
 const ClientDashboard = () => {
+  const { user, role, loading, signOut } = useAuth();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!loading && !user) {
+      navigate('/auth');
+    }
+  }, [user, loading, navigate]);
+
+  const userName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Client';
+
   return (
     <DashboardLayout role="client">
       <motion.div
@@ -29,7 +43,7 @@ const ClientDashboard = () => {
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-foreground">Welcome back, Alex</h1>
+            <h1 className="text-3xl font-bold text-foreground">Welcome back, {userName}</h1>
             <p className="text-muted-foreground mt-1">Here's your security overview</p>
           </div>
           <Link to="/client/book">

@@ -59,13 +59,13 @@ export function Hero() {
             transition={{ delay: 0.4 }}
             className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16"
           >
-            <Link to="/client">
+            <Link to="/auth">
               <Button variant="hero" size="xl" className="w-full sm:w-auto">
-                Book a Guard
+                Get Started
                 <ArrowRight className="w-5 h-5" />
               </Button>
             </Link>
-            <Link to="/login">
+            <Link to="/auth">
               <Button variant="glass" size="xl" className="w-full sm:w-auto">
                 Sign In
               </Button>

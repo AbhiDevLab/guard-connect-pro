@@ -34,10 +34,10 @@ export function Navbar() {
 
           {/* Auth Buttons */}
           <div className="hidden md:flex items-center gap-3">
-            <Link to="/login">
+            <Link to="/auth">
               <Button variant="ghost" size="sm">Sign In</Button>
             </Link>
-            <Link to="/client">
+            <Link to="/auth">
               <Button variant="hero" size="sm">Get Started</Button>
             </Link>
           </div>
@@ -63,10 +63,10 @@ export function Navbar() {
               <NavLink href="#how-it-works" mobile>How it Works</NavLink>
               <NavLink href="#pricing" mobile>Pricing</NavLink>
               <div className="pt-4 border-t border-border flex flex-col gap-2">
-                <Link to="/login">
+                <Link to="/auth">
                   <Button variant="ghost" className="w-full">Sign In</Button>
                 </Link>
-                <Link to="/client">
+                <Link to="/auth">
                   <Button variant="hero" className="w-full">Get Started</Button>
                 </Link>
               </div>
