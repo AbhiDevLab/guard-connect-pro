@@ -1,18 +1,124 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { MapPin, RefreshCw, Loader2, Navigation, User, Clock, Phone } from "lucide-react";
+import { MapPin, RefreshCw, Loader2, Navigation, User, Clock, Phone, AlertCircle } from "lucide-react";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { useBookings } from "@/hooks/useBookings";
+import { useMapboxToken } from "@/hooks/useMapbox";
 import { cn } from "@/lib/utils";
+import mapboxgl from "mapbox-gl";
+import "mapbox-gl/dist/mapbox-gl.css";
 
 const LiveTracking = () => {
   const { activeBookings, loading } = useBookings();
+  const { token: mapboxToken, loading: tokenLoading, error: tokenError } = useMapboxToken();
   const [selectedBooking, setSelectedBooking] = useState<string | null>(null);
-  const [mapReady, setMapReady] = useState(false);
+  const mapContainer = useRef<HTMLDivElement>(null);
+  const map = useRef<mapboxgl.Map | null>(null);
+  const markers = useRef<mapboxgl.Marker[]>([]);
 
   // Get active bookings with assigned guards
   const trackableBookings = activeBookings.filter(b => b.guard && b.status === 'in_progress');
+
+  // Initialize map when token is ready
+  useEffect(() => {
+    if (!mapboxToken || !mapContainer.current || map.current) return;
+
+    mapboxgl.accessToken = mapboxToken;
+
+    map.current = new mapboxgl.Map({
+      container: mapContainer.current,
+      style: 'mapbox://styles/mapbox/dark-v11',
+      center: [-74.5, 40],
+      zoom: 9,
+      pitch: 45,
+    });
+
+    map.current.addControl(
+      new mapboxgl.NavigationControl({
+        visualizePitch: true,
+      }),
+      'bottom-right'
+    );
+
+    map.current.addControl(
+      new mapboxgl.GeolocateControl({
+        positionOptions: {
+          enableHighAccuracy: true
+        },
+        trackUserLocation: true,
+        showUserHeading: true
+      }),
+      'bottom-right'
+    );
+
+    return () => {
+      markers.current.forEach(m => m.remove());
+      map.current?.remove();
+      map.current = null;
+    };
+  }, [mapboxToken]);
+
+  // Add markers for guards
+  useEffect(() => {
+    if (!map.current || !trackableBookings.length) return;
+
+    // Clear existing markers
+    markers.current.forEach(m => m.remove());
+    markers.current = [];
+
+    // Add markers for each guard
+    trackableBookings.forEach((booking, index) => {
+      // Use booking location or simulated coords
+      const lng = booking.location_lng || -74.5 + (index * 0.1);
+      const lat = booking.location_lat || 40 + (index * 0.05);
+
+      const el = document.createElement('div');
+      el.className = 'guard-marker';
+      el.innerHTML = `
+        <div class="w-12 h-12 rounded-full bg-green-500 flex items-center justify-center shadow-lg cursor-pointer border-2 border-white">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+        </div>
+      `;
+
+      el.addEventListener('click', () => {
+        setSelectedBooking(booking.id);
+      });
+
+      const marker = new mapboxgl.Marker(el)
+        .setLngLat([lng, lat])
+        .setPopup(
+          new mapboxgl.Popup({ offset: 25 })
+            .setHTML(`
+              <div style="padding: 8px;">
+                <strong>${booking.guard?.full_name}</strong><br/>
+                <small>${booking.location_address}</small>
+              </div>
+            `)
+        )
+        .addTo(map.current!);
+
+      markers.current.push(marker);
+    });
+
+    // Fit map to markers
+    if (markers.current.length > 0) {
+      const bounds = new mapboxgl.LngLatBounds();
+      trackableBookings.forEach((booking, index) => {
+        const lng = booking.location_lng || -74.5 + (index * 0.1);
+        const lat = booking.location_lat || 40 + (index * 0.05);
+        bounds.extend([lng, lat]);
+      });
+      map.current.fitBounds(bounds, { padding: 80 });
+    }
+  }, [trackableBookings, mapboxToken]);
+
+  const handleRefresh = () => {
+    window.location.reload();
+  };
 
   return (
     <DashboardLayout role="client">
@@ -27,7 +133,7 @@ const LiveTracking = () => {
             <h1 className="text-3xl font-bold text-foreground">Live Tracking</h1>
             <p className="text-muted-foreground mt-1">Monitor your guards in real-time</p>
           </div>
-          <Button variant="outline">
+          <Button variant="outline" onClick={handleRefresh}>
             <RefreshCw className="w-4 h-4 mr-2" />
             Refresh
           </Button>
@@ -36,82 +142,33 @@ const LiveTracking = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Map View */}
           <div className="lg:col-span-2">
-            <div className="glass-card p-1 h-[500px] overflow-hidden relative">
-              {/* Map Placeholder - Mapbox would go here */}
-              <div className="absolute inset-0 bg-secondary/50">
-                {/* Grid pattern */}
-                <div 
-                  className="absolute inset-0 opacity-20"
-                  style={{
-                    backgroundImage: `
-                      linear-gradient(hsl(var(--primary) / 0.3) 1px, transparent 1px),
-                      linear-gradient(90deg, hsl(var(--primary) / 0.3) 1px, transparent 1px)
-                    `,
-                    backgroundSize: '50px 50px'
-                  }}
-                />
-
-                {/* Map Content */}
-                <div className="absolute inset-0 flex items-center justify-center">
-                  {loading ? (
-                    <Loader2 className="w-8 h-8 animate-spin text-primary" />
-                  ) : trackableBookings.length > 0 ? (
-                    <div className="text-center">
-                      <div className="w-20 h-20 mx-auto rounded-full bg-primary/20 flex items-center justify-center mb-4 animate-pulse-glow">
-                        <Navigation className="w-10 h-10 text-primary" />
-                      </div>
-                      <p className="text-lg font-semibold text-foreground">
-                        {trackableBookings.length} Guard{trackableBookings.length > 1 ? 's' : ''} Active
-                      </p>
-                      <p className="text-sm text-muted-foreground mt-1">
-                        Add Mapbox token for live GPS tracking
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="text-center">
-                      <div className="w-20 h-20 mx-auto rounded-full bg-muted flex items-center justify-center mb-4">
-                        <MapPin className="w-10 h-10 text-muted-foreground" />
-                      </div>
-                      <p className="text-lg font-semibold text-foreground">No Active Guards</p>
-                      <p className="text-sm text-muted-foreground mt-1">
-                        Guards will appear here during active shifts
-                      </p>
-                    </div>
-                  )}
+            <div className="glass-card p-1 h-[500px] overflow-hidden relative rounded-xl">
+              {tokenLoading || loading ? (
+                <div className="absolute inset-0 flex items-center justify-center bg-secondary/50">
+                  <Loader2 className="w-8 h-8 animate-spin text-primary" />
                 </div>
-
-                {/* Simulated Guard Markers */}
-                {trackableBookings.map((booking, index) => (
-                  <motion.div
-                    key={booking.id}
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    className={cn(
-                      "absolute w-12 h-12 rounded-full flex items-center justify-center cursor-pointer transition-all",
-                      selectedBooking === booking.id
-                        ? "bg-primary shadow-lg shadow-primary/50 scale-110 z-10"
-                        : "bg-success shadow-lg shadow-success/30"
-                    )}
-                    style={{
-                      top: `${30 + index * 20}%`,
-                      left: `${25 + index * 25}%`
-                    }}
-                    onClick={() => setSelectedBooking(booking.id)}
-                  >
-                    <User className="w-6 h-6 text-success-foreground" />
-                  </motion.div>
-                ))}
-              </div>
-
-              {/* Map Controls */}
-              <div className="absolute bottom-4 right-4 flex flex-col gap-2">
-                <Button variant="glass" size="icon">
-                  <span className="text-lg font-bold">+</span>
-                </Button>
-                <Button variant="glass" size="icon">
-                  <span className="text-lg font-bold">−</span>
-                </Button>
-              </div>
+              ) : tokenError ? (
+                <div className="absolute inset-0 flex items-center justify-center bg-secondary/50">
+                  <div className="text-center px-6">
+                    <AlertCircle className="w-12 h-12 text-destructive mx-auto mb-3" />
+                    <p className="text-foreground font-medium">Map unavailable</p>
+                    <p className="text-sm text-muted-foreground mt-1">{tokenError}</p>
+                  </div>
+                </div>
+              ) : trackableBookings.length === 0 ? (
+                <div className="absolute inset-0 flex items-center justify-center bg-secondary/50">
+                  <div className="text-center">
+                    <div className="w-20 h-20 mx-auto rounded-full bg-muted flex items-center justify-center mb-4">
+                      <MapPin className="w-10 h-10 text-muted-foreground" />
+                    </div>
+                    <p className="text-lg font-semibold text-foreground">No Active Guards</p>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      Guards will appear here during active shifts
+                    </p>
+                  </div>
+                </div>
+              ) : null}
+              <div ref={mapContainer} className="absolute inset-0 rounded-lg" />
             </div>
           </div>
 
