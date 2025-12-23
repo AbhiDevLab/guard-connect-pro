@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- GetAGuards Brand Colors -->
+    <color name="colorPrimary">#1A3A4A</color>
+    <color name="colorPrimaryDark">#0D1F2D</color>
+    <color name="colorAccent">#D4A84B</color>
+    <color name="ic_launcher_background">#1A3A4A</color>
+    <color name="splash_background">#0D1F2D</color>
+</resources>
