@@ -62,6 +62,9 @@ serve(async (req) => {
   try {
     const vapidPublicKey = Deno.env.get('VAPID_PUBLIC_KEY');
     const vapidPrivateKey = Deno.env.get('VAPID_PRIVATE_KEY');
+    const SUPABASE_URL = Deno.env.get('SUPABASE_URL');
+    const SUPABASE_ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY');
+    const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
 
     if (!vapidPublicKey || !vapidPrivateKey) {
       console.error('VAPID keys not configured');
@@ -71,9 +74,33 @@ serve(async (req) => {
       );
     }
 
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+    // Authenticate the request
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader) {
+      return new Response(
+        JSON.stringify({ error: 'Unauthorized' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Verify the user
+    const authClient = createClient(SUPABASE_URL!, SUPABASE_ANON_KEY!, {
+      global: { headers: { Authorization: authHeader } }
+    });
+
+    const { data: { user }, error: authError } = await authClient.auth.getUser();
+    if (authError || !user) {
+      console.error('Auth error:', authError);
+      return new Response(
+        JSON.stringify({ error: 'Invalid token' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    console.log('User authenticated for push notification:', user.id);
+
+    // Use service role client for operations
+    const supabase = createClient(SUPABASE_URL!, SUPABASE_SERVICE_ROLE_KEY!);
 
     const { user_ids, payload }: SendRequest = await req.json();
 
@@ -89,6 +116,64 @@ serve(async (req) => {
         JSON.stringify({ error: 'payload with title and body required' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
+    }
+
+    // Authorization check: verify sender can notify the target users
+    // Admins can send to anyone
+    const { data: adminRole } = await authClient
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", user.id)
+      .eq("role", "admin")
+      .single();
+
+    if (!adminRole) {
+      // Non-admins: verify they have a relationship with the target users
+      // Guards can notify clients of their bookings
+      // Clients can notify guards of their bookings
+      const { data: userGuard } = await supabase
+        .from("guards")
+        .select("id")
+        .eq("user_id", user.id)
+        .single();
+
+      if (userGuard) {
+        // User is a guard - can only notify clients of their bookings
+        const { data: allowedBookings } = await supabase
+          .from("bookings")
+          .select("client_id")
+          .eq("guard_id", userGuard.id)
+          .in("status", ["confirmed", "in_progress"]);
+
+        const allowedUserIds = allowedBookings?.map(b => b.client_id) || [];
+        const unauthorizedUsers = user_ids.filter(id => !allowedUserIds.includes(id));
+        
+        if (unauthorizedUsers.length > 0) {
+          console.log("Guard attempted to notify unauthorized users:", unauthorizedUsers);
+          return new Response(
+            JSON.stringify({ error: 'Not authorized to send notifications to these users' }),
+            { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          );
+        }
+      } else {
+        // User is a client - can only notify guards of their bookings
+        const { data: allowedBookings } = await supabase
+          .from("bookings")
+          .select("guard_id, guards(user_id)")
+          .eq("client_id", user.id)
+          .in("status", ["confirmed", "in_progress"]);
+
+        const allowedUserIds = allowedBookings?.map(b => (b.guards as any)?.user_id).filter(Boolean) || [];
+        const unauthorizedUsers = user_ids.filter(id => !allowedUserIds.includes(id));
+        
+        if (unauthorizedUsers.length > 0) {
+          console.log("Client attempted to notify unauthorized users:", unauthorizedUsers);
+          return new Response(
+            JSON.stringify({ error: 'Not authorized to send notifications to these users' }),
+            { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          );
+        }
+      }
     }
 
     console.log(`Sending push to ${user_ids.length} users:`, payload.title);

@@ -19,7 +19,7 @@ export function useIncidents(guardId: string | null) {
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  // Upload photo to storage
+  // Upload photo to storage - returns the file path (not public URL since bucket is private)
   const uploadPhoto = async (file: File): Promise<string | null> => {
     if (!guardId) return null;
 
@@ -35,11 +35,9 @@ export function useIncidents(guardId: string | null) {
       return null;
     }
 
-    const { data: urlData } = supabase.storage
-      .from('incidents')
-      .getPublicUrl(data.path);
-
-    return urlData.publicUrl;
+    // Return the path instead of public URL since the bucket is now private
+    // The application will generate signed URLs when displaying photos
+    return data.path;
   };
 
   // Submit incident with photos
