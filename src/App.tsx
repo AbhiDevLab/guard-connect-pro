@@ -9,6 +9,7 @@ import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import ClientDashboard from "./pages/ClientDashboard";
 import GuardDashboard from "./pages/GuardDashboard";
+import GuardProfile from "./pages/GuardProfile";
 import BookGuard from "./pages/BookGuard";
 import ServiceHistory from "./pages/ServiceHistory";
 import AlertsPage from "./pages/AlertsPage";
@@ -39,7 +40,7 @@ const App = () => (
             
             {/* Guard Routes */}
             <Route path="/guard" element={<ProtectedRoute requiredRole="guard"><GuardDashboard /></ProtectedRoute>} />
-            <Route path="/guard/*" element={<ProtectedRoute requiredRole="guard"><GuardDashboard /></ProtectedRoute>} />
+            <Route path="/guard/profile" element={<ProtectedRoute requiredRole="guard"><GuardProfile /></ProtectedRoute>} />
             
             <Route path="*" element={<NotFound />} />
           </Routes>

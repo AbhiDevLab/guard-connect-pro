@@ -243,6 +243,133 @@ export type Database = {
         }
         Relationships: []
       }
+      incidents: {
+        Row: {
+          booking_id: string | null
+          created_at: string
+          description: string
+          guard_id: string
+          id: string
+          incident_type: string
+          lat: number | null
+          lng: number | null
+          location_description: string | null
+          photo_urls: string[] | null
+          severity: string
+          shift_id: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          booking_id?: string | null
+          created_at?: string
+          description: string
+          guard_id: string
+          id?: string
+          incident_type: string
+          lat?: number | null
+          lng?: number | null
+          location_description?: string | null
+          photo_urls?: string[] | null
+          severity?: string
+          shift_id?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          booking_id?: string | null
+          created_at?: string
+          description?: string
+          guard_id?: string
+          id?: string
+          incident_type?: string
+          lat?: number | null
+          lng?: number | null
+          location_description?: string | null
+          photo_urls?: string[] | null
+          severity?: string
+          shift_id?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "incidents_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "incidents_guard_id_fkey"
+            columns: ["guard_id"]
+            isOneToOne: false
+            referencedRelation: "guards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "incidents_shift_id_fkey"
+            columns: ["shift_id"]
+            isOneToOne: false
+            referencedRelation: "shifts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      patrol_checkpoints: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          guard_id: string
+          id: string
+          lat: number | null
+          lng: number | null
+          name: string
+          notes: string | null
+          shift_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          guard_id: string
+          id?: string
+          lat?: number | null
+          lng?: number | null
+          name: string
+          notes?: string | null
+          shift_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          guard_id?: string
+          id?: string
+          lat?: number | null
+          lng?: number | null
+          name?: string
+          notes?: string | null
+          shift_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "patrol_checkpoints_guard_id_fkey"
+            columns: ["guard_id"]
+            isOneToOne: false
+            referencedRelation: "guards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "patrol_checkpoints_shift_id_fkey"
+            columns: ["shift_id"]
+            isOneToOne: false
+            referencedRelation: "shifts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -272,6 +399,111 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      shifts: {
+        Row: {
+          booking_id: string | null
+          check_in_time: string | null
+          check_out_time: string | null
+          created_at: string
+          guard_id: string
+          id: string
+          notes: string | null
+          status: string
+          total_hours: number | null
+          updated_at: string
+        }
+        Insert: {
+          booking_id?: string | null
+          check_in_time?: string | null
+          check_out_time?: string | null
+          created_at?: string
+          guard_id: string
+          id?: string
+          notes?: string | null
+          status?: string
+          total_hours?: number | null
+          updated_at?: string
+        }
+        Update: {
+          booking_id?: string | null
+          check_in_time?: string | null
+          check_out_time?: string | null
+          created_at?: string
+          guard_id?: string
+          id?: string
+          notes?: string | null
+          status?: string
+          total_hours?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shifts_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shifts_guard_id_fkey"
+            columns: ["guard_id"]
+            isOneToOne: false
+            referencedRelation: "guards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sos_alerts: {
+        Row: {
+          booking_id: string | null
+          created_at: string
+          guard_id: string
+          id: string
+          lat: number | null
+          lng: number | null
+          message: string | null
+          resolved_at: string | null
+          status: string
+        }
+        Insert: {
+          booking_id?: string | null
+          created_at?: string
+          guard_id: string
+          id?: string
+          lat?: number | null
+          lng?: number | null
+          message?: string | null
+          resolved_at?: string | null
+          status?: string
+        }
+        Update: {
+          booking_id?: string | null
+          created_at?: string
+          guard_id?: string
+          id?: string
+          lat?: number | null
+          lng?: number | null
+          message?: string | null
+          resolved_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sos_alerts_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sos_alerts_guard_id_fkey"
+            columns: ["guard_id"]
+            isOneToOne: false
+            referencedRelation: "guards"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
