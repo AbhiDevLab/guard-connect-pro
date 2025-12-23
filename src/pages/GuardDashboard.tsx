@@ -1,68 +1,57 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Shield, Clock, MapPin, AlertTriangle, CheckCircle, Camera, Bell } from "lucide-react";
+import { 
+  Shield, Clock, MapPin, AlertTriangle, CheckCircle, 
+  Camera, Bell, Play, Square, Loader2 
+} from "lucide-react";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { AlertCard, Alert } from "@/components/dashboard/AlertCard";
 import { GPSTrackingWidget } from "@/components/guard/GPSTrackingWidget";
+import { IncidentReportDialog } from "@/components/guard/IncidentReportDialog";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
+import { useShifts } from "@/hooks/useShifts";
+import { useSOS } from "@/hooks/useSOS";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
-const mockIncidents: Alert[] = [
-  { id: "1", type: "warning", title: "Suspicious Activity", message: "Reported at North Gate entrance", time: "20 mins ago" },
-  { id: "2", type: "info", title: "Patrol Checkpoint", message: "Checkpoint B completed", time: "45 mins ago", read: true },
-];
-
-interface Booking {
-  id: string;
-  location_address: string;
-  scheduled_date: string;
-  start_time: string;
-  duration_hours: number;
-  status: string;
-  service_type: string;
-}
-
 const GuardDashboard = () => {
-  const { user, loading } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
-  const [activeBooking, setActiveBooking] = useState<Booking | null>(null);
-  const [checkpoints, setCheckpoints] = useState([
-    { id: 1, name: "Main Entrance", completed: false, time: null as string | null },
-    { id: 2, name: "Parking Level 1", completed: false, time: null as string | null },
-    { id: 3, name: "Parking Level 2", completed: false, time: null as string | null },
-    { id: 4, name: "Rooftop Access", completed: false, time: null as string | null },
-  ]);
+  const { 
+    activeShift, 
+    checkpoints, 
+    loading, 
+    guardId, 
+    checkIn, 
+    checkOut, 
+    completeCheckpoint 
+  } = useShifts();
+  const { sendSOS, sending: sosSending, activeSOS, cancelSOS } = useSOS(
+    guardId, 
+    activeShift?.booking_id || undefined
+  );
+  const [activeBooking, setActiveBooking] = useState<any>(null);
+  const [incidents, setIncidents] = useState<Alert[]>([]);
 
   useEffect(() => {
-    if (!loading && !user) {
+    if (!authLoading && !user) {
       navigate('/auth');
     }
-  }, [user, loading, navigate]);
+  }, [user, authLoading, navigate]);
 
   // Fetch active booking for this guard
   useEffect(() => {
     async function fetchActiveBooking() {
-      if (!user) return;
+      if (!guardId) return;
 
-      // First get guard id
-      const { data: guard } = await supabase
-        .from('guards')
-        .select('id')
-        .eq('user_id', user.id)
-        .single();
-
-      if (!guard) return;
-
-      // Get active/in-progress booking
       const { data: booking } = await supabase
         .from('bookings')
         .select('*')
-        .eq('guard_id', guard.id)
+        .eq('guard_id', guardId)
         .in('status', ['confirmed', 'in_progress'])
         .order('scheduled_date', { ascending: true })
         .limit(1)
@@ -74,27 +63,73 @@ const GuardDashboard = () => {
     }
 
     fetchActiveBooking();
-  }, [user]);
+  }, [guardId]);
 
-  const handleCheckpoint = (checkpointId: number) => {
-    setCheckpoints(prev => prev.map(cp => {
-      if (cp.id === checkpointId && !cp.completed) {
-        toast.success(`Checkpoint ${cp.name} marked complete`);
-        return { ...cp, completed: true, time: new Date().toLocaleTimeString() };
+  // Fetch recent incidents
+  useEffect(() => {
+    async function fetchIncidents() {
+      if (!guardId) return;
+
+      const { data } = await supabase
+        .from('incidents')
+        .select('*')
+        .eq('guard_id', guardId)
+        .order('created_at', { ascending: false })
+        .limit(5);
+
+      if (data) {
+        setIncidents(data.map(inc => ({
+          id: inc.id,
+          type: inc.severity === 'critical' ? 'error' : inc.severity === 'high' ? 'warning' : 'info',
+          title: inc.title,
+          message: inc.description.slice(0, 100),
+          time: new Date(inc.created_at).toLocaleString(),
+        })));
       }
-      return cp;
-    }));
+    }
+
+    fetchIncidents();
+  }, [guardId]);
+
+  const handleCheckIn = async () => {
+    await checkIn(activeBooking?.id);
   };
 
-  const handleSOS = () => {
-    toast.error('SOS Alert Sent!', {
-      description: 'Emergency services and supervisor have been notified.',
-      duration: 10000,
-    });
+  const handleCheckOut = async () => {
+    if (window.confirm('Are you sure you want to end your shift?')) {
+      await checkOut();
+    }
+  };
+
+  const handleSOS = async () => {
+    if (activeSOS) {
+      if (window.confirm('Cancel SOS alert?')) {
+        await cancelSOS();
+      }
+    } else {
+      if (window.confirm('Send SOS Emergency Alert? This will notify supervisors and clients immediately.')) {
+        await sendSOS();
+      }
+    }
   };
 
   const userName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Guard';
-  const completedCheckpoints = checkpoints.filter(cp => cp.completed).length;
+  const completedCheckpoints = checkpoints.filter(cp => cp.completed_at).length;
+
+  // Calculate shift duration
+  const shiftDuration = activeShift?.check_in_time
+    ? ((Date.now() - new Date(activeShift.check_in_time).getTime()) / (1000 * 60 * 60)).toFixed(1)
+    : '0';
+
+  if (authLoading) {
+    return (
+      <DashboardLayout role="guard">
+        <div className="flex items-center justify-center h-96">
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        </div>
+      </DashboardLayout>
+    );
+  }
 
   return (
     <DashboardLayout role="guard">
@@ -108,16 +143,30 @@ const GuardDashboard = () => {
           <div>
             <h1 className="text-3xl font-bold text-foreground">Good Morning, {userName}</h1>
             <p className="text-muted-foreground mt-1">
-              {activeBooking ? `Your shift at ${activeBooking.location_address}` : 'No active shift'}
+              {activeShift 
+                ? `On duty at ${activeBooking?.location_address || 'your assigned location'}` 
+                : activeBooking 
+                  ? `Ready to start at ${activeBooking.location_address}`
+                  : 'No active shift'}
             </p>
           </div>
-          <Button variant="destructive" size="lg" className="gap-2" onClick={handleSOS}>
-            <AlertTriangle className="w-5 h-5" />
-            SOS Emergency
+          <Button 
+            variant={activeSOS ? "outline" : "destructive"}
+            size="lg" 
+            className="gap-2" 
+            onClick={handleSOS}
+            disabled={sosSending}
+          >
+            {sosSending ? (
+              <Loader2 className="w-5 h-5 animate-spin" />
+            ) : (
+              <AlertTriangle className="w-5 h-5" />
+            )}
+            {activeSOS ? 'Cancel SOS' : 'SOS Emergency'}
           </Button>
         </div>
 
-        {/* GPS Tracking Widget */}
+        {/* GPS Tracking + Current Shift */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2">
             {/* Current Shift Card */}
@@ -126,33 +175,55 @@ const GuardDashboard = () => {
                 <div className="flex items-center gap-4">
                   <div className={cn(
                     "w-14 h-14 rounded-2xl flex items-center justify-center",
-                    activeBooking ? "bg-success/10" : "bg-muted"
+                    activeShift ? "bg-success/10" : activeBooking ? "bg-warning/10" : "bg-muted"
                   )}>
-                    <CheckCircle className={cn(
-                      "w-7 h-7",
-                      activeBooking ? "text-success" : "text-muted-foreground"
-                    )} />
+                    {activeShift ? (
+                      <CheckCircle className="w-7 h-7 text-success" />
+                    ) : (
+                      <Clock className="w-7 h-7 text-muted-foreground" />
+                    )}
                   </div>
                   <div>
                     <h2 className="text-xl font-semibold text-foreground">
-                      {activeBooking ? 'Currently On Duty' : 'No Active Shift'}
+                      {activeShift ? 'Currently On Duty' : activeBooking ? 'Ready to Start' : 'No Active Shift'}
                     </h2>
-                    {activeBooking && (
+                    {activeShift && (
                       <p className="text-muted-foreground">
-                        {activeBooking.start_time} ({activeBooking.duration_hours}h)
+                        Started at {new Date(activeShift.check_in_time!).toLocaleTimeString()}
+                      </p>
+                    )}
+                    {!activeShift && activeBooking && (
+                      <p className="text-muted-foreground">
+                        Scheduled: {activeBooking.scheduled_date} at {activeBooking.start_time}
                       </p>
                     )}
                   </div>
                 </div>
                 <div className="flex gap-3">
-                  <Button variant="outline">
-                    <Clock className="w-4 h-4 mr-2" />
-                    Take Break
-                  </Button>
-                  <Button variant="accent">
-                    <Camera className="w-4 h-4 mr-2" />
-                    Report Incident
-                  </Button>
+                  {!activeShift ? (
+                    <Button 
+                      variant="default" 
+                      onClick={handleCheckIn}
+                      disabled={loading}
+                    >
+                      <Play className="w-4 h-4 mr-2" />
+                      Check In
+                    </Button>
+                  ) : (
+                    <Button 
+                      variant="outline" 
+                      onClick={handleCheckOut}
+                      disabled={loading}
+                    >
+                      <Square className="w-4 h-4 mr-2" />
+                      Check Out
+                    </Button>
+                  )}
+                  <IncidentReportDialog
+                    guardId={guardId}
+                    bookingId={activeBooking?.id}
+                    shiftId={activeShift?.id}
+                  />
                 </div>
               </div>
 
@@ -165,37 +236,41 @@ const GuardDashboard = () => {
               )}
 
               {/* Checkpoints */}
-              <div className="mt-6">
-                <h3 className="text-sm font-medium text-muted-foreground mb-3">Patrol Checkpoints</h3>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                  {checkpoints.map((checkpoint) => (
-                    <motion.div
-                      key={checkpoint.id}
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
-                      onClick={() => handleCheckpoint(checkpoint.id)}
-                      className={cn(
-                        "p-4 rounded-xl border transition-all cursor-pointer",
-                        checkpoint.completed
-                          ? "bg-success/10 border-success/30"
-                          : "bg-secondary border-border hover:border-primary/30"
-                      )}
-                    >
-                      <div className="flex items-center gap-2 mb-2">
-                        {checkpoint.completed ? (
-                          <CheckCircle className="w-4 h-4 text-success" />
-                        ) : (
-                          <div className="w-4 h-4 rounded-full border-2 border-muted-foreground" />
+              {activeShift && checkpoints.length > 0 && (
+                <div className="mt-6">
+                  <h3 className="text-sm font-medium text-muted-foreground mb-3">Patrol Checkpoints</h3>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    {checkpoints.map((checkpoint) => (
+                      <motion.div
+                        key={checkpoint.id}
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.98 }}
+                        onClick={() => !checkpoint.completed_at && completeCheckpoint(checkpoint.id)}
+                        className={cn(
+                          "p-4 rounded-xl border transition-all cursor-pointer",
+                          checkpoint.completed_at
+                            ? "bg-success/10 border-success/30"
+                            : "bg-secondary border-border hover:border-primary/30"
                         )}
-                        <span className="text-sm font-medium text-foreground">{checkpoint.name}</span>
-                      </div>
-                      {checkpoint.completed && checkpoint.time && (
-                        <p className="text-xs text-muted-foreground">{checkpoint.time}</p>
-                      )}
-                    </motion.div>
-                  ))}
+                      >
+                        <div className="flex items-center gap-2 mb-2">
+                          {checkpoint.completed_at ? (
+                            <CheckCircle className="w-4 h-4 text-success" />
+                          ) : (
+                            <div className="w-4 h-4 rounded-full border-2 border-muted-foreground" />
+                          )}
+                          <span className="text-sm font-medium text-foreground">{checkpoint.name}</span>
+                        </div>
+                        {checkpoint.completed_at && (
+                          <p className="text-xs text-muted-foreground">
+                            {new Date(checkpoint.completed_at).toLocaleTimeString()}
+                          </p>
+                        )}
+                      </motion.div>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           </div>
 
@@ -210,26 +285,26 @@ const GuardDashboard = () => {
           <StatCard
             icon={<Clock className="w-6 h-6" />}
             label="Hours Today"
-            value="5h 32m"
+            value={`${shiftDuration}h`}
             color="primary"
           />
           <StatCard
             icon={<MapPin className="w-6 h-6" />}
             label="Checkpoints Done"
-            value={`${completedCheckpoints} / ${checkpoints.length}`}
+            value={`${completedCheckpoints} / ${checkpoints.length || 4}`}
             color="success"
           />
           <StatCard
             icon={<AlertTriangle className="w-6 h-6" />}
             label="Incidents Reported"
-            value={0}
+            value={incidents.length}
             color="accent"
           />
           <StatCard
             icon={<Shield className="w-6 h-6" />}
-            label="Shifts This Week"
-            value={5}
-            color="primary"
+            label="Status"
+            value={activeShift ? 'On Duty' : 'Off Duty'}
+            color={activeShift ? "success" : "primary"}
           />
         </div>
 
@@ -237,32 +312,66 @@ const GuardDashboard = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div>
             <h2 className="text-xl font-semibold text-foreground mb-4">Recent Incidents</h2>
-            <div className="space-y-3">
-              {mockIncidents.map((incident) => (
-                <AlertCard key={incident.id} alert={incident} />
-              ))}
-            </div>
+            {incidents.length > 0 ? (
+              <div className="space-y-3">
+                {incidents.map((incident) => (
+                  <AlertCard key={incident.id} alert={incident} />
+                ))}
+              </div>
+            ) : (
+              <div className="glass-card p-8 text-center text-muted-foreground">
+                <Shield className="w-10 h-10 mx-auto mb-3 opacity-50" />
+                <p>No incidents reported yet</p>
+              </div>
+            )}
           </div>
 
           {/* Quick Actions */}
           <div>
             <h2 className="text-xl font-semibold text-foreground mb-4">Quick Actions</h2>
             <div className="grid grid-cols-2 gap-4">
-              <Button variant="glass" className="h-24 flex-col gap-2">
-                <Camera className="w-8 h-8" />
-                <span>Take Photo</span>
-              </Button>
-              <Button variant="glass" className="h-24 flex-col gap-2">
+              <IncidentReportDialog
+                guardId={guardId}
+                bookingId={activeBooking?.id}
+                shiftId={activeShift?.id}
+                trigger={
+                  <Button variant="glass" className="h-24 flex-col gap-2 w-full">
+                    <Camera className="w-8 h-8" />
+                    <span>Report Incident</span>
+                  </Button>
+                }
+              />
+              <Button 
+                variant="glass" 
+                className="h-24 flex-col gap-2"
+                onClick={() => navigate('/guard/profile')}
+              >
                 <Bell className="w-8 h-8" />
-                <span>Report Issue</span>
+                <span>My Profile</span>
               </Button>
-              <Button variant="glass" className="h-24 flex-col gap-2">
+              <Button 
+                variant="glass" 
+                className="h-24 flex-col gap-2"
+                onClick={() => {
+                  const uncompletedCheckpoint = checkpoints.find(cp => !cp.completed_at);
+                  if (uncompletedCheckpoint) {
+                    completeCheckpoint(uncompletedCheckpoint.id);
+                  } else {
+                    toast.info('All checkpoints completed!');
+                  }
+                }}
+                disabled={!activeShift}
+              >
                 <MapPin className="w-8 h-8" />
                 <span>Mark Checkpoint</span>
               </Button>
-              <Button variant="glass" className="h-24 flex-col gap-2">
-                <Clock className="w-8 h-8" />
-                <span>End Shift</span>
+              <Button 
+                variant="glass" 
+                className="h-24 flex-col gap-2"
+                onClick={activeShift ? handleCheckOut : handleCheckIn}
+              >
+                {activeShift ? <Square className="w-8 h-8" /> : <Play className="w-8 h-8" />}
+                <span>{activeShift ? 'End Shift' : 'Start Shift'}</span>
               </Button>
             </div>
           </div>
