@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { notifyIncident } from '@/lib/pushNotifications';
 
 interface IncidentData {
   incident_type: string;
@@ -92,6 +93,13 @@ export function useIncidents(guardId: string | null) {
             title: `Incident Reported: ${incidentData.title}`,
             message: incidentData.description.slice(0, 200),
           });
+
+          // Send push notification to client
+          await notifyIncident(
+            booking.client_id,
+            incidentData.title,
+            incidentData.severity
+          );
         }
       }
 

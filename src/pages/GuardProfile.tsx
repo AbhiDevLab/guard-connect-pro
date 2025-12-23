@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { 
   User, Phone, Star, Clock, Shield, MapPin, 
-  Camera, Edit2, Save, Loader2, Calendar, DollarSign 
+  Camera, Edit2, Save, Loader2, Calendar, DollarSign, Bell
 } from "lucide-react";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
+import { NotificationSettings } from "@/components/notifications/NotificationSettings";
 
 interface GuardProfile {
   id: string;
@@ -179,6 +180,7 @@ const GuardProfile = () => {
             <TabsTrigger value="profile">Profile</TabsTrigger>
             <TabsTrigger value="history">Shift History</TabsTrigger>
             <TabsTrigger value="earnings">Earnings</TabsTrigger>
+            <TabsTrigger value="notifications">Notifications</TabsTrigger>
           </TabsList>
 
           {/* Profile Tab */}
@@ -343,6 +345,11 @@ const GuardProfile = () => {
                 <p className="text-muted-foreground">Completed Shifts</p>
               </div>
             </div>
+          </TabsContent>
+
+          {/* Notifications Tab */}
+          <TabsContent value="notifications">
+            <NotificationSettings />
           </TabsContent>
         </Tabs>
       </motion.div>
