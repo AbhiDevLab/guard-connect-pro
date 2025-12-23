@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Shield, MapPin, Bell, FileText, Calendar, Clock, Loader2, Heart, RefreshCw } from "lucide-react";
+import { Shield, MapPin, Bell, FileText, Calendar, Clock, Loader2, Heart, RefreshCw, Users } from "lucide-react";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { Button } from "@/components/ui/button";
@@ -251,11 +251,17 @@ const ClientDashboard = () => {
         {/* Quick Actions */}
         <div className="glass-card p-6">
           <h2 className="text-xl font-semibold text-foreground mb-4">Quick Actions</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
             <Link to="/client/book">
               <Button variant="glass" className="w-full h-20 flex-col gap-2">
                 <Calendar className="w-6 h-6" />
                 <span>Book Guard</span>
+              </Button>
+            </Link>
+            <Link to="/client/browse">
+              <Button variant="glass" className="w-full h-20 flex-col gap-2">
+                <Users className="w-6 h-6" />
+                <span>Browse Guards</span>
               </Button>
             </Link>
             <Link to="/client/tracking">

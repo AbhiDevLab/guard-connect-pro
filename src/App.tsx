@@ -18,6 +18,7 @@ import Auth from "./pages/Auth";
 // Lazy load client pages
 const ClientDashboard = lazy(() => import("./pages/ClientDashboard"));
 const BookGuard = lazy(() => import("./pages/BookGuard"));
+const BrowseGuards = lazy(() => import("./pages/BrowseGuards"));
 const LiveTracking = lazy(() => import("./pages/LiveTracking"));
 const ServiceHistory = lazy(() => import("./pages/ServiceHistory"));
 const AlertsPage = lazy(() => import("./pages/AlertsPage"));
@@ -75,6 +76,7 @@ const App = () => {
                 {/* Client Routes */}
                 <Route path="/client" element={<ProtectedRoute requiredRole="client"><ClientDashboard /></ProtectedRoute>} />
                 <Route path="/client/book" element={<ProtectedRoute requiredRole="client"><BookGuard /></ProtectedRoute>} />
+                <Route path="/client/browse" element={<ProtectedRoute requiredRole="client"><BrowseGuards /></ProtectedRoute>} />
                 <Route path="/client/tracking" element={<ProtectedRoute requiredRole="client"><LiveTracking /></ProtectedRoute>} />
                 <Route path="/client/history" element={<ProtectedRoute requiredRole="client"><ServiceHistory /></ProtectedRoute>} />
                 <Route path="/client/alerts" element={<ProtectedRoute requiredRole="client"><AlertsPage /></ProtectedRoute>} />
