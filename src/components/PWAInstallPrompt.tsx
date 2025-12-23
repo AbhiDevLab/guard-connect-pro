@@ -1,6 +1,7 @@
-import { Download, X } from "lucide-react";
+import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePWAInstall } from "@/hooks/usePWAInstall";
+import logo from "@/assets/logo.png";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -49,8 +50,8 @@ export function PWAInstallPrompt() {
       >
         <div className="bg-card border border-border rounded-xl p-4 shadow-xl">
           <div className="flex items-start gap-3">
-            <div className="bg-primary/10 p-2 rounded-lg shrink-0">
-              <Download className="w-6 h-6 text-primary" />
+            <div className="shrink-0">
+              <img src={logo} alt="GetAGuards" className="w-10 h-10 rounded-lg" />
             </div>
             <div className="flex-1 min-w-0">
               <h3 className="font-semibold text-foreground text-sm">Install GetAGuards</h3>
