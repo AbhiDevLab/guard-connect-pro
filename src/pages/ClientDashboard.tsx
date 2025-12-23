@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Shield, MapPin, Bell, FileText, Calendar, Clock, Loader2 } from "lucide-react";
+import { Shield, MapPin, Bell, FileText, Calendar, Clock, Loader2, Heart, RefreshCw } from "lucide-react";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,10 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useBookings } from "@/hooks/useBookings";
 import { useAlerts } from "@/hooks/useAlerts";
+import { useFavoriteGuards } from "@/hooks/useFavoriteGuards";
+import { useRecurringBookings } from "@/hooks/useRecurringBookings";
+import { FavoriteGuardsList } from "@/components/client/FavoriteGuards";
+import { RecurringBookingsList } from "@/components/client/RecurringBookings";
 import { useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns";
@@ -24,6 +28,8 @@ const ClientDashboard = () => {
   const navigate = useNavigate();
   const { activeBookings, completedBookings, loading: bookingsLoading } = useBookings();
   const { alerts, unreadCount } = useAlerts();
+  const { favorites } = useFavoriteGuards();
+  const { recurringBookings } = useRecurringBookings();
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -214,6 +220,31 @@ const ClientDashboard = () => {
                 <p className="text-sm text-muted-foreground">No alerts yet</p>
               </div>
             )}
+          </div>
+        </div>
+
+        {/* Favorites and Recurring Bookings */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Favorite Guards */}
+          <div>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-semibold text-foreground flex items-center gap-2">
+                <Heart className="w-5 h-5 text-destructive" />
+                Favorite Guards
+              </h2>
+            </div>
+            <FavoriteGuardsList />
+          </div>
+
+          {/* Recurring Bookings */}
+          <div>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-semibold text-foreground flex items-center gap-2">
+                <RefreshCw className="w-5 h-5 text-primary" />
+                Recurring Bookings
+              </h2>
+            </div>
+            <RecurringBookingsList />
           </div>
         </div>
 
