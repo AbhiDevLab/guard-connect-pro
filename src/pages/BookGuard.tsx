@@ -1,26 +1,28 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Calendar, MapPin, Clock, Shield, Users, CheckCircle, ArrowRight, ArrowLeft } from "lucide-react";
+import { Calendar, MapPin, Clock, Shield, Users, CheckCircle, ArrowRight, ArrowLeft, Loader2 } from "lucide-react";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { useNavigate } from "react-router-dom";
-import { useToast } from "@/hooks/use-toast";
+import { useBookings, CreateBookingData } from "@/hooks/useBookings";
 
 const serviceTypes = [
-  { id: "event", icon: Calendar, label: "Event Security", description: "Conferences, parties, concerts" },
-  { id: "residential", icon: Shield, label: "Residential", description: "Home & apartment protection" },
-  { id: "commercial", icon: MapPin, label: "Commercial", description: "Office & retail security" },
-  { id: "personal", icon: Users, label: "Personal", description: "VIP & executive protection" },
+  { id: "event" as const, icon: Calendar, label: "Event Security", description: "Conferences, parties, concerts" },
+  { id: "residential" as const, icon: Shield, label: "Residential", description: "Home & apartment protection" },
+  { id: "commercial" as const, icon: MapPin, label: "Commercial", description: "Office & retail security" },
+  { id: "personal" as const, icon: Users, label: "Personal", description: "VIP & executive protection" },
 ];
 
 const BookGuard = () => {
   const navigate = useNavigate();
-  const { toast } = useToast();
+  const { createBooking } = useBookings();
   const [step, setStep] = useState(1);
-  const [selectedService, setSelectedService] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [selectedService, setSelectedService] = useState<CreateBookingData['service_type'] | "">("");
   const [formData, setFormData] = useState({
     location: "",
     date: "",
@@ -30,13 +32,28 @@ const BookGuard = () => {
     notes: "",
   });
 
-  const handleSubmit = () => {
-    toast({
-      title: "Booking Confirmed!",
-      description: "Your guard has been assigned and will arrive shortly.",
+  const handleSubmit = async () => {
+    if (!selectedService) return;
+    
+    setLoading(true);
+    const { error } = await createBooking({
+      service_type: selectedService,
+      location_address: formData.location,
+      scheduled_date: formData.date,
+      start_time: formData.startTime,
+      duration_hours: parseInt(formData.duration),
+      num_guards: parseInt(formData.guards),
+      notes: formData.notes || undefined
     });
-    navigate("/client");
+    
+    setLoading(false);
+    
+    if (!error) {
+      navigate("/client");
+    }
   };
+
+  const totalAmount = parseInt(formData.duration) * parseInt(formData.guards) * 25;
 
   return (
     <DashboardLayout role="client">
@@ -121,22 +138,23 @@ const BookGuard = () => {
             <h2 className="text-xl font-semibold text-foreground">Booking Details</h2>
             <div className="glass-card p-6 space-y-4">
               <div>
-                <Label htmlFor="location">Location Address</Label>
+                <Label htmlFor="location">Location Address *</Label>
                 <div className="relative mt-1">
                   <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <Input
                     id="location"
-                    placeholder="Enter your address"
+                    placeholder="Enter your full address"
                     value={formData.location}
                     onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                     className="pl-10"
+                    required
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="date">Date</Label>
+                  <Label htmlFor="date">Date *</Label>
                   <div className="relative mt-1">
                     <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                     <Input
@@ -145,11 +163,13 @@ const BookGuard = () => {
                       value={formData.date}
                       onChange={(e) => setFormData({ ...formData, date: e.target.value })}
                       className="pl-10"
+                      min={new Date().toISOString().split('T')[0]}
+                      required
                     />
                   </div>
                 </div>
                 <div>
-                  <Label htmlFor="time">Start Time</Label>
+                  <Label htmlFor="time">Start Time *</Label>
                   <div className="relative mt-1">
                     <Clock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                     <Input
@@ -158,6 +178,7 @@ const BookGuard = () => {
                       value={formData.startTime}
                       onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
                       className="pl-10"
+                      required
                     />
                   </div>
                 </div>
@@ -165,7 +186,7 @@ const BookGuard = () => {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="duration">Duration (hours)</Label>
+                  <Label htmlFor="duration">Duration (hours) *</Label>
                   <Input
                     id="duration"
                     type="number"
@@ -174,10 +195,11 @@ const BookGuard = () => {
                     value={formData.duration}
                     onChange={(e) => setFormData({ ...formData, duration: e.target.value })}
                     className="mt-1"
+                    required
                   />
                 </div>
                 <div>
-                  <Label htmlFor="guards">Number of Guards</Label>
+                  <Label htmlFor="guards">Number of Guards *</Label>
                   <Input
                     id="guards"
                     type="number"
@@ -186,8 +208,21 @@ const BookGuard = () => {
                     value={formData.guards}
                     onChange={(e) => setFormData({ ...formData, guards: e.target.value })}
                     className="mt-1"
+                    required
                   />
                 </div>
+              </div>
+
+              <div>
+                <Label htmlFor="notes">Special Instructions (Optional)</Label>
+                <Textarea
+                  id="notes"
+                  placeholder="Any special requirements or instructions for the guard..."
+                  value={formData.notes}
+                  onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+                  className="mt-1"
+                  rows={3}
+                />
               </div>
             </div>
 
@@ -200,7 +235,7 @@ const BookGuard = () => {
                 variant="hero"
                 size="lg"
                 onClick={() => setStep(3)}
-                disabled={!formData.location || !formData.date}
+                disabled={!formData.location || !formData.date || !formData.startTime}
               >
                 Continue
                 <ArrowRight className="w-4 h-4" />
@@ -220,13 +255,11 @@ const BookGuard = () => {
             <div className="glass-card-elevated p-6 space-y-4">
               <div className="flex items-center gap-4 pb-4 border-b border-border">
                 <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center">
-                  {serviceTypes.find(s => s.id === selectedService)?.icon && (
-                    <Shield className="w-8 h-8 text-primary" />
-                  )}
+                  <Shield className="w-8 h-8 text-primary" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-semibold text-foreground">
-                    {serviceTypes.find(s => s.id === selectedService)?.label}
+                  <h3 className="text-lg font-semibold text-foreground capitalize">
+                    {selectedService} Security
                   </h3>
                   <p className="text-muted-foreground">{formData.guards} guard(s) for {formData.duration} hours</p>
                 </div>
@@ -239,7 +272,7 @@ const BookGuard = () => {
                 </div>
                 <div className="flex items-center gap-3">
                   <Calendar className="w-4 h-4 text-muted-foreground" />
-                  <span className="text-foreground">{formData.date}</span>
+                  <span className="text-foreground">{new Date(formData.date).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <Clock className="w-4 h-4 text-muted-foreground" />
@@ -247,10 +280,25 @@ const BookGuard = () => {
                 </div>
               </div>
 
+              {formData.notes && (
+                <div className="pt-4 border-t border-border">
+                  <p className="text-sm text-muted-foreground mb-1">Special Instructions:</p>
+                  <p className="text-sm text-foreground">{formData.notes}</p>
+                </div>
+              )}
+
               <div className="pt-4 border-t border-border">
-                <div className="flex items-center justify-between text-lg font-semibold">
-                  <span className="text-foreground">Estimated Total</span>
-                  <span className="gradient-text">${parseInt(formData.duration) * parseInt(formData.guards) * 25}</span>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-muted-foreground">Rate per guard/hour</span>
+                  <span className="text-foreground">$25.00</span>
+                </div>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-muted-foreground">Guards × Hours</span>
+                  <span className="text-foreground">{formData.guards} × {formData.duration}</span>
+                </div>
+                <div className="flex items-center justify-between text-lg font-semibold pt-2 border-t border-border">
+                  <span className="text-foreground">Total</span>
+                  <span className="gradient-text">${totalAmount.toFixed(2)}</span>
                 </div>
               </div>
             </div>
@@ -260,9 +308,23 @@ const BookGuard = () => {
                 <ArrowLeft className="w-4 h-4 mr-2" />
                 Back
               </Button>
-              <Button variant="accent" size="lg" onClick={handleSubmit}>
-                Confirm Booking
-                <CheckCircle className="w-4 h-4" />
+              <Button 
+                variant="accent" 
+                size="lg" 
+                onClick={handleSubmit}
+                disabled={loading}
+              >
+                {loading ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    Processing...
+                  </>
+                ) : (
+                  <>
+                    Confirm Booking
+                    <CheckCircle className="w-4 h-4" />
+                  </>
+                )}
               </Button>
             </div>
           </motion.div>

@@ -1,0 +1,203 @@
+import { useState, useEffect } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/contexts/AuthContext';
+import { useToast } from '@/hooks/use-toast';
+
+export interface Booking {
+  id: string;
+  client_id: string;
+  guard_id: string | null;
+  service_type: 'event' | 'residential' | 'commercial' | 'personal';
+  status: 'pending' | 'confirmed' | 'in_progress' | 'completed' | 'cancelled';
+  location_address: string;
+  location_lat: number | null;
+  location_lng: number | null;
+  scheduled_date: string;
+  start_time: string;
+  duration_hours: number;
+  num_guards: number;
+  total_amount: number | null;
+  notes: string | null;
+  payment_status: string;
+  payment_intent_id: string | null;
+  created_at: string;
+  updated_at: string;
+  guard?: {
+    id: string;
+    full_name: string;
+    phone: string | null;
+    avatar_url: string | null;
+    rating: number;
+    current_lat: number | null;
+    current_lng: number | null;
+  };
+}
+
+export interface CreateBookingData {
+  service_type: 'event' | 'residential' | 'commercial' | 'personal';
+  location_address: string;
+  scheduled_date: string;
+  start_time: string;
+  duration_hours: number;
+  num_guards: number;
+  notes?: string;
+}
+
+export function useBookings() {
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
+
+  const fetchBookings = async () => {
+    if (!user) return;
+    
+    try {
+      setLoading(true);
+      const { data, error } = await supabase
+        .from('bookings')
+        .select(`
+          *,
+          guard:guards(id, full_name, phone, avatar_url, rating, current_lat, current_lng)
+        `)
+        .eq('client_id', user.id)
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+      setBookings(data as Booking[] || []);
+    } catch (err) {
+      setError(err as Error);
+      console.error('Error fetching bookings:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const createBooking = async (bookingData: CreateBookingData) => {
+    if (!user) return { error: new Error('Not authenticated') };
+
+    try {
+      const totalAmount = bookingData.duration_hours * bookingData.num_guards * 25; // $25/hour/guard
+
+      const { data, error } = await supabase
+        .from('bookings')
+        .insert({
+          client_id: user.id,
+          service_type: bookingData.service_type,
+          location_address: bookingData.location_address,
+          scheduled_date: bookingData.scheduled_date,
+          start_time: bookingData.start_time,
+          duration_hours: bookingData.duration_hours,
+          num_guards: bookingData.num_guards,
+          total_amount: totalAmount,
+          notes: bookingData.notes || null,
+          status: 'pending',
+          payment_status: 'unpaid'
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      // Create alert for booking
+      await supabase.from('alerts').insert({
+        user_id: user.id,
+        booking_id: data.id,
+        type: 'info',
+        title: 'Booking Created',
+        message: `Your ${bookingData.service_type} security booking has been created for ${bookingData.scheduled_date}.`
+      });
+
+      toast({
+        title: "Booking Created!",
+        description: "Your guard booking has been submitted successfully."
+      });
+
+      await fetchBookings();
+      return { data, error: null };
+    } catch (err) {
+      toast({
+        title: "Booking Failed",
+        description: (err as Error).message,
+        variant: "destructive"
+      });
+      return { data: null, error: err as Error };
+    }
+  };
+
+  const cancelBooking = async (bookingId: string) => {
+    if (!user) return;
+
+    try {
+      const { error } = await supabase
+        .from('bookings')
+        .update({ status: 'cancelled' })
+        .eq('id', bookingId)
+        .eq('client_id', user.id);
+
+      if (error) throw error;
+
+      toast({
+        title: "Booking Cancelled",
+        description: "Your booking has been cancelled."
+      });
+
+      await fetchBookings();
+    } catch (err) {
+      toast({
+        title: "Error",
+        description: (err as Error).message,
+        variant: "destructive"
+      });
+    }
+  };
+
+  useEffect(() => {
+    fetchBookings();
+  }, [user]);
+
+  // Real-time subscription for booking updates
+  useEffect(() => {
+    if (!user) return;
+
+    const channel = supabase
+      .channel('bookings-changes')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'bookings',
+          filter: `client_id=eq.${user.id}`
+        },
+        () => {
+          fetchBookings();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [user]);
+
+  const activeBookings = bookings.filter(b => 
+    ['pending', 'confirmed', 'in_progress'].includes(b.status)
+  );
+  
+  const completedBookings = bookings.filter(b => 
+    ['completed', 'cancelled'].includes(b.status)
+  );
+
+  return {
+    bookings,
+    activeBookings,
+    completedBookings,
+    loading,
+    error,
+    createBooking,
+    cancelBooking,
+    refetch: fetchBookings
+  };
+}
