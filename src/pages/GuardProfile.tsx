@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { 
   User, Phone, Star, Clock, Shield, MapPin, 
-  Camera, Edit2, Save, Loader2, Calendar, DollarSign, Bell
+  Camera, Edit2, Save, Loader2, Calendar, DollarSign, Bell, Award, BadgeCheck
 } from "lucide-react";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { NotificationSettings } from "@/components/notifications/NotificationSettings";
+import { VerificationWidget } from "@/components/guard/VerificationWidget";
+import { CertificationsWidget } from "@/components/guard/CertificationsWidget";
+import { AvailabilityCalendar } from "@/components/guard/AvailabilityCalendar";
 
 interface GuardProfile {
   id: string;
@@ -176,9 +179,12 @@ const GuardProfile = () => {
         </div>
 
         <Tabs defaultValue="profile" className="space-y-6">
-          <TabsList>
+          <TabsList className="flex-wrap h-auto gap-1">
             <TabsTrigger value="profile">Profile</TabsTrigger>
-            <TabsTrigger value="history">Shift History</TabsTrigger>
+            <TabsTrigger value="verification">Verification</TabsTrigger>
+            <TabsTrigger value="certifications">Certifications</TabsTrigger>
+            <TabsTrigger value="availability">Availability</TabsTrigger>
+            <TabsTrigger value="history">History</TabsTrigger>
             <TabsTrigger value="earnings">Earnings</TabsTrigger>
             <TabsTrigger value="notifications">Notifications</TabsTrigger>
           </TabsList>
@@ -268,6 +274,21 @@ const GuardProfile = () => {
                 </div>
               </div>
             </div>
+          </TabsContent>
+
+          {/* Verification Tab */}
+          <TabsContent value="verification">
+            {profile && <VerificationWidget guardId={profile.id} />}
+          </TabsContent>
+
+          {/* Certifications Tab */}
+          <TabsContent value="certifications">
+            {profile && <CertificationsWidget guardId={profile.id} />}
+          </TabsContent>
+
+          {/* Availability Tab */}
+          <TabsContent value="availability">
+            {profile && <AvailabilityCalendar guardId={profile.id} />}
           </TabsContent>
 
           {/* Shift History Tab */}

@@ -210,6 +210,135 @@ export type Database = {
         }
         Relationships: []
       }
+      favorite_guards: {
+        Row: {
+          client_id: string
+          created_at: string
+          guard_id: string
+          id: string
+        }
+        Insert: {
+          client_id: string
+          created_at?: string
+          guard_id: string
+          id?: string
+        }
+        Update: {
+          client_id?: string
+          created_at?: string
+          guard_id?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "favorite_guards_guard_id_fkey"
+            columns: ["guard_id"]
+            isOneToOne: false
+            referencedRelation: "guards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      guard_availability: {
+        Row: {
+          created_at: string
+          day_of_week: number
+          end_time: string
+          guard_id: string
+          id: string
+          is_available: boolean | null
+          start_time: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          day_of_week: number
+          end_time: string
+          guard_id: string
+          id?: string
+          is_available?: boolean | null
+          start_time: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          day_of_week?: number
+          end_time?: string
+          guard_id?: string
+          id?: string
+          is_available?: boolean | null
+          start_time?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guard_availability_guard_id_fkey"
+            columns: ["guard_id"]
+            isOneToOne: false
+            referencedRelation: "guards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      guard_certifications: {
+        Row: {
+          certificate_number: string | null
+          certification_name: string
+          certification_type: string
+          created_at: string
+          document_url: string | null
+          expiry_date: string | null
+          guard_id: string
+          id: string
+          is_verified: boolean | null
+          issued_date: string | null
+          issuing_authority: string | null
+          updated_at: string
+          verified_at: string | null
+          verified_by: string | null
+        }
+        Insert: {
+          certificate_number?: string | null
+          certification_name: string
+          certification_type: string
+          created_at?: string
+          document_url?: string | null
+          expiry_date?: string | null
+          guard_id: string
+          id?: string
+          is_verified?: boolean | null
+          issued_date?: string | null
+          issuing_authority?: string | null
+          updated_at?: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Update: {
+          certificate_number?: string | null
+          certification_name?: string
+          certification_type?: string
+          created_at?: string
+          document_url?: string | null
+          expiry_date?: string | null
+          guard_id?: string
+          id?: string
+          is_verified?: boolean | null
+          issued_date?: string | null
+          issuing_authority?: string | null
+          updated_at?: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guard_certifications_guard_id_fkey"
+            columns: ["guard_id"]
+            isOneToOne: false
+            referencedRelation: "guards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       guard_locations: {
         Row: {
           booking_id: string | null
@@ -247,6 +376,122 @@ export type Database = {
             foreignKeyName: "guard_locations_guard_id_fkey"
             columns: ["guard_id"]
             isOneToOne: false
+            referencedRelation: "guards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      guard_reviews: {
+        Row: {
+          booking_id: string
+          client_id: string
+          communication_rating: number | null
+          created_at: string
+          guard_id: string
+          id: string
+          professionalism_rating: number | null
+          punctuality_rating: number | null
+          rating: number
+          review_text: string | null
+          updated_at: string
+        }
+        Insert: {
+          booking_id: string
+          client_id: string
+          communication_rating?: number | null
+          created_at?: string
+          guard_id: string
+          id?: string
+          professionalism_rating?: number | null
+          punctuality_rating?: number | null
+          rating: number
+          review_text?: string | null
+          updated_at?: string
+        }
+        Update: {
+          booking_id?: string
+          client_id?: string
+          communication_rating?: number | null
+          created_at?: string
+          guard_id?: string
+          id?: string
+          professionalism_rating?: number | null
+          punctuality_rating?: number | null
+          rating?: number
+          review_text?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guard_reviews_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: true
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "guard_reviews_guard_id_fkey"
+            columns: ["guard_id"]
+            isOneToOne: false
+            referencedRelation: "guards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      guard_verifications: {
+        Row: {
+          address_document_url: string | null
+          address_verified: boolean | null
+          background_check_completed_at: string | null
+          background_check_status: string | null
+          created_at: string
+          guard_id: string
+          id: string
+          identity_document_url: string | null
+          identity_verified: boolean | null
+          rejection_reason: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: Database["public"]["Enums"]["verification_status"]
+          updated_at: string
+        }
+        Insert: {
+          address_document_url?: string | null
+          address_verified?: boolean | null
+          background_check_completed_at?: string | null
+          background_check_status?: string | null
+          created_at?: string
+          guard_id: string
+          id?: string
+          identity_document_url?: string | null
+          identity_verified?: boolean | null
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: Database["public"]["Enums"]["verification_status"]
+          updated_at?: string
+        }
+        Update: {
+          address_document_url?: string | null
+          address_verified?: boolean | null
+          background_check_completed_at?: string | null
+          background_check_status?: string | null
+          created_at?: string
+          guard_id?: string
+          id?: string
+          identity_document_url?: string | null
+          identity_verified?: boolean | null
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: Database["public"]["Enums"]["verification_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guard_verifications_guard_id_fkey"
+            columns: ["guard_id"]
+            isOneToOne: true
             referencedRelation: "guards"
             referencedColumns: ["id"]
           },
@@ -607,6 +852,77 @@ export type Database = {
         }
         Relationships: []
       }
+      recurring_bookings: {
+        Row: {
+          client_id: string
+          created_at: string
+          duration_hours: number
+          end_date: string | null
+          frequency: Database["public"]["Enums"]["recurrence_frequency"]
+          id: string
+          is_active: boolean | null
+          location_address: string
+          location_lat: number | null
+          location_lng: number | null
+          next_booking_date: string | null
+          notes: string | null
+          num_guards: number | null
+          preferred_guard_id: string | null
+          service_type: Database["public"]["Enums"]["service_type"]
+          start_date: string
+          start_time: string
+          updated_at: string
+        }
+        Insert: {
+          client_id: string
+          created_at?: string
+          duration_hours: number
+          end_date?: string | null
+          frequency: Database["public"]["Enums"]["recurrence_frequency"]
+          id?: string
+          is_active?: boolean | null
+          location_address: string
+          location_lat?: number | null
+          location_lng?: number | null
+          next_booking_date?: string | null
+          notes?: string | null
+          num_guards?: number | null
+          preferred_guard_id?: string | null
+          service_type: Database["public"]["Enums"]["service_type"]
+          start_date: string
+          start_time: string
+          updated_at?: string
+        }
+        Update: {
+          client_id?: string
+          created_at?: string
+          duration_hours?: number
+          end_date?: string | null
+          frequency?: Database["public"]["Enums"]["recurrence_frequency"]
+          id?: string
+          is_active?: boolean | null
+          location_address?: string
+          location_lat?: number | null
+          location_lng?: number | null
+          next_booking_date?: string | null
+          notes?: string | null
+          num_guards?: number | null
+          preferred_guard_id?: string | null
+          service_type?: Database["public"]["Enums"]["service_type"]
+          start_date?: string
+          start_time?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recurring_bookings_preferred_guard_id_fkey"
+            columns: ["preferred_guard_id"]
+            isOneToOne: false
+            referencedRelation: "guards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       shifts: {
         Row: {
           booking_id: string | null
@@ -759,7 +1075,9 @@ export type Database = {
         | "in_progress"
         | "completed"
         | "cancelled"
+      recurrence_frequency: "daily" | "weekly" | "biweekly" | "monthly"
       service_type: "event" | "residential" | "commercial" | "personal"
+      verification_status: "pending" | "in_review" | "approved" | "rejected"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -896,7 +1214,9 @@ export const Constants = {
         "completed",
         "cancelled",
       ],
+      recurrence_frequency: ["daily", "weekly", "biweekly", "monthly"],
       service_type: ["event", "residential", "commercial", "personal"],
+      verification_status: ["pending", "in_review", "approved", "rejected"],
     },
   },
 } as const
