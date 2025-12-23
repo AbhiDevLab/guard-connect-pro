@@ -117,6 +117,10 @@ export function useGuardReviews(guardId?: string) {
     return { canReview: !data, existingReviewId: data?.id };
   };
 
+  const hasReviewedBooking = (bookingId: string) => {
+    return reviews.some(r => r.booking_id === bookingId);
+  };
+
   const averageRating = reviews.length > 0
     ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length
     : 0;
@@ -127,6 +131,7 @@ export function useGuardReviews(guardId?: string) {
     createReview,
     updateReview,
     checkCanReview,
+    hasReviewedBooking,
     averageRating,
     refetch: fetchReviews
   };

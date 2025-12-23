@@ -1,8 +1,11 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { Clock, MapPin, Calendar, X, CheckCircle, Loader2 } from "lucide-react";
+import { Clock, MapPin, Calendar, X, CheckCircle, Loader2, Star } from "lucide-react";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { useBookings, Booking } from "@/hooks/useBookings";
+import { useGuardReviews } from "@/hooks/useGuardReviews";
+import { ReviewDialog } from "@/components/client/ReviewDialog";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 
@@ -24,6 +27,8 @@ const statusLabels = {
 
 const ServiceHistory = () => {
   const { completedBookings, activeBookings, loading, cancelBooking } = useBookings();
+  const { reviews, hasReviewedBooking } = useGuardReviews();
+  const [reviewBooking, setReviewBooking] = useState<Booking | null>(null);
 
   const BookingCard = ({ booking }: { booking: Booking }) => (
     <motion.div
@@ -100,6 +105,21 @@ const ServiceHistory = () => {
               Cancel
             </Button>
           )}
+          {booking.status === 'completed' && booking.guard && !hasReviewedBooking(booking.id) && (
+            <Button 
+              variant="outline" 
+              size="sm"
+              onClick={() => setReviewBooking(booking)}
+            >
+              <Star className="w-4 h-4 mr-1" />
+              Review
+            </Button>
+          )}
+          {booking.status === 'completed' && hasReviewedBooking(booking.id) && (
+            <span className="text-xs text-success flex items-center gap-1">
+              <CheckCircle className="w-3 h-3" /> Reviewed
+            </span>
+          )}
         </div>
       </div>
     </motion.div>
@@ -155,6 +175,16 @@ const ServiceHistory = () => {
               )}
             </div>
           </>
+        )}
+
+        {reviewBooking && reviewBooking.guard && (
+          <ReviewDialog
+            open={!!reviewBooking}
+            onOpenChange={(open) => !open && setReviewBooking(null)}
+            bookingId={reviewBooking.id}
+            guardId={reviewBooking.guard.id}
+            guardName={reviewBooking.guard.full_name}
+          />
         )}
       </motion.div>
     </DashboardLayout>
