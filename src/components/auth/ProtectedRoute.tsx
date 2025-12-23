@@ -5,7 +5,7 @@ import { Loader2 } from 'lucide-react';
 
 interface ProtectedRouteProps {
   children: ReactNode;
-  requiredRole?: 'client' | 'guard';
+  requiredRole?: 'client' | 'guard' | 'admin';
 }
 
 export function ProtectedRoute({ children, requiredRole }: ProtectedRouteProps) {
@@ -29,6 +29,8 @@ export function ProtectedRoute({ children, requiredRole }: ProtectedRouteProps) 
       return <Navigate to="/client" replace />;
     } else if (role === 'guard') {
       return <Navigate to="/guard" replace />;
+    } else if (role === 'admin') {
+      return <Navigate to="/admin" replace />;
     }
     // If no role assigned yet, redirect to auth
     return <Navigate to="/auth" replace />;
