@@ -1,13 +1,13 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Calendar, MapPin, Clock, Shield, Users, CheckCircle, ArrowRight, ArrowLeft, Loader2 } from "lucide-react";
+import { Calendar, MapPin, Clock, Shield, Users, CheckCircle, ArrowRight, ArrowLeft, Loader2, Star } from "lucide-react";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useBookings, CreateBookingData } from "@/hooks/useBookings";
 
 const serviceTypes = [
@@ -17,19 +17,33 @@ const serviceTypes = [
   { id: "personal" as const, icon: Users, label: "Personal", description: "VIP & executive protection" },
 ];
 
+interface LocationState {
+  preferredGuardId?: string;
+  preferredGuardName?: string;
+}
+
 const BookGuard = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { createBooking } = useBookings();
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [selectedService, setSelectedService] = useState<CreateBookingData['service_type'] | "">("");
+  
+  // Get preferred guard from navigation state
+  const locationState = location.state as LocationState | null;
+  const preferredGuard = locationState?.preferredGuardId ? {
+    id: locationState.preferredGuardId,
+    name: locationState.preferredGuardName || 'Selected Guard'
+  } : null;
+
   const [formData, setFormData] = useState({
     location: "",
     date: "",
     startTime: "",
     duration: "4",
     guards: "1",
-    notes: "",
+    notes: preferredGuard ? `Preferred guard: ${preferredGuard.name}` : "",
   });
 
   const handleSubmit = async () => {
@@ -66,6 +80,12 @@ const BookGuard = () => {
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-foreground">Book a Guard</h1>
           <p className="text-muted-foreground mt-1">Complete the steps below to book your security service</p>
+          {preferredGuard && (
+            <div className="mt-3 flex items-center gap-2 px-4 py-2 rounded-lg bg-primary/10 text-primary w-fit">
+              <Star className="w-4 h-4" />
+              <span className="text-sm font-medium">Booking with: {preferredGuard.name}</span>
+            </div>
+          )}
         </div>
 
         {/* Progress */}
