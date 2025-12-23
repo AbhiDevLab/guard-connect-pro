@@ -6,71 +6,71 @@
 
 @layer base {
   :root {
-    --background: 200 25% 8%;
-    --foreground: 210 40% 98%;
+    --background: 30 15% 8%;
+    --foreground: 45 30% 96%;
 
-    --card: 200 22% 12%;
-    --card-foreground: 210 40% 98%;
+    --card: 30 12% 12%;
+    --card-foreground: 45 30% 96%;
 
-    --popover: 200 22% 12%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 30 12% 12%;
+    --popover-foreground: 45 30% 96%;
 
-    /* Dark teal from logo */
-    --primary: 195 55% 28%;
-    --primary-foreground: 210 40% 98%;
+    /* Yellow/Orange from logo as primary */
+    --primary: 38 85% 50%;
+    --primary-foreground: 30 15% 8%;
 
-    --secondary: 200 22% 18%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 30 12% 18%;
+    --secondary-foreground: 45 30% 96%;
 
-    --muted: 200 18% 22%;
-    --muted-foreground: 200 15% 60%;
+    --muted: 30 10% 22%;
+    --muted-foreground: 35 15% 55%;
 
-    /* Orange/amber from logo */
-    --accent: 32 85% 52%;
-    --accent-foreground: 200 25% 8%;
+    /* Teal from logo as accent */
+    --accent: 195 55% 32%;
+    --accent-foreground: 45 30% 96%;
 
     --destructive: 0 72% 51%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive-foreground: 45 30% 96%;
 
     --success: 142 76% 36%;
-    --success-foreground: 210 40% 98%;
+    --success-foreground: 45 30% 96%;
 
-    --warning: 32 85% 52%;
-    --warning-foreground: 200 25% 8%;
+    --warning: 38 85% 50%;
+    --warning-foreground: 30 15% 8%;
 
-    --border: 200 20% 20%;
-    --input: 200 20% 20%;
-    --ring: 195 55% 28%;
+    --border: 30 12% 20%;
+    --input: 30 12% 20%;
+    --ring: 38 85% 50%;
 
     --radius: 0.75rem;
 
-    --sidebar-background: 200 25% 10%;
-    --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 195 55% 28%;
-    --sidebar-primary-foreground: 210 40% 98%;
-    --sidebar-accent: 200 22% 18%;
-    --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 200 20% 20%;
-    --sidebar-ring: 195 55% 28%;
+    --sidebar-background: 30 15% 10%;
+    --sidebar-foreground: 45 30% 96%;
+    --sidebar-primary: 38 85% 50%;
+    --sidebar-primary-foreground: 30 15% 8%;
+    --sidebar-accent: 30 12% 18%;
+    --sidebar-accent-foreground: 45 30% 96%;
+    --sidebar-border: 30 12% 20%;
+    --sidebar-ring: 38 85% 50%;
 
-    /* Gradients using logo colors - teal to darker teal, orange accent */
-    --gradient-primary: linear-gradient(135deg, hsl(195 55% 28%) 0%, hsl(195 60% 22%) 100%);
-    --gradient-accent: linear-gradient(135deg, hsl(32 85% 52%) 0%, hsl(25 90% 48%) 100%);
-    --gradient-dark: linear-gradient(180deg, hsl(200 25% 10%) 0%, hsl(200 25% 5%) 100%);
-    --gradient-card: linear-gradient(135deg, hsl(200 22% 14% / 0.8) 0%, hsl(200 22% 10% / 0.8) 100%);
-    --gradient-glow: radial-gradient(ellipse at center, hsl(195 55% 28% / 0.15) 0%, transparent 70%);
+    /* Gradients using yellow/orange primary */
+    --gradient-primary: linear-gradient(135deg, hsl(38 85% 50%) 0%, hsl(28 90% 45%) 100%);
+    --gradient-accent: linear-gradient(135deg, hsl(195 55% 32%) 0%, hsl(195 60% 25%) 100%);
+    --gradient-dark: linear-gradient(180deg, hsl(30 15% 10%) 0%, hsl(30 15% 5%) 100%);
+    --gradient-card: linear-gradient(135deg, hsl(30 12% 14% / 0.8) 0%, hsl(30 12% 10% / 0.8) 100%);
+    --gradient-glow: radial-gradient(ellipse at center, hsl(38 85% 50% / 0.15) 0%, transparent 70%);
 
-    --shadow-glow: 0 0 60px hsl(195 55% 28% / 0.3);
-    --shadow-card: 0 8px 32px hsl(200 25% 2% / 0.5);
-    --shadow-elevated: 0 20px 60px hsl(200 25% 2% / 0.7);
+    --shadow-glow: 0 0 60px hsl(38 85% 50% / 0.3);
+    --shadow-card: 0 8px 32px hsl(30 15% 2% / 0.5);
+    --shadow-elevated: 0 20px 60px hsl(30 15% 2% / 0.7);
 
     --font-display: 'Outfit', system-ui, sans-serif;
     --font-body: 'Outfit', system-ui, sans-serif;
   }
 
   .dark {
-    --background: 200 25% 8%;
-    --foreground: 210 40% 98%;
+    --background: 30 15% 8%;
+    --foreground: 45 30% 96%;
   }
 }
 
@@ -162,8 +162,8 @@
 }
 
 @keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 20px hsl(199 89% 48% / 0.3); }
-  50% { box-shadow: 0 0 40px hsl(199 89% 48% / 0.6); }
+  0%, 100% { box-shadow: 0 0 20px hsl(38 85% 50% / 0.3); }
+  50% { box-shadow: 0 0 40px hsl(38 85% 50% / 0.6); }
 }
 
 @keyframes slide-up {
