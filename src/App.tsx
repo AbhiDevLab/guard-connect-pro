@@ -18,6 +18,11 @@ import ServiceHistory from "./pages/ServiceHistory";
 import AlertsPage from "./pages/AlertsPage";
 import SupportChat from "./pages/SupportChat";
 import LiveTracking from "./pages/LiveTracking";
+import AdminDashboard from "./pages/AdminDashboard";
+import AdminGuards from "./pages/AdminGuards";
+import AdminAnalytics from "./pages/AdminAnalytics";
+import AdminReports from "./pages/AdminReports";
+import AdminAnomalies from "./pages/AdminAnomalies";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -26,7 +31,6 @@ const App = () => {
   const [showSplash, setShowSplash] = useState(true);
 
   useEffect(() => {
-    // Check if splash was already shown this session
     const splashShown = sessionStorage.getItem("splashShown");
     if (splashShown) {
       setShowSplash(false);
@@ -63,6 +67,13 @@ const App = () => {
               {/* Guard Routes */}
               <Route path="/guard" element={<ProtectedRoute requiredRole="guard"><GuardDashboard /></ProtectedRoute>} />
               <Route path="/guard/profile" element={<ProtectedRoute requiredRole="guard"><GuardProfile /></ProtectedRoute>} />
+              
+              {/* Admin Routes */}
+              <Route path="/admin" element={<ProtectedRoute requiredRole="admin"><AdminDashboard /></ProtectedRoute>} />
+              <Route path="/admin/guards" element={<ProtectedRoute requiredRole="admin"><AdminGuards /></ProtectedRoute>} />
+              <Route path="/admin/analytics" element={<ProtectedRoute requiredRole="admin"><AdminAnalytics /></ProtectedRoute>} />
+              <Route path="/admin/reports" element={<ProtectedRoute requiredRole="admin"><AdminReports /></ProtectedRoute>} />
+              <Route path="/admin/anomalies" element={<ProtectedRoute requiredRole="admin"><AdminAnomalies /></ProtectedRoute>} />
               
               <Route path="*" element={<NotFound />} />
             </Routes>

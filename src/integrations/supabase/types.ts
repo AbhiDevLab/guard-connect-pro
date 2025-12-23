@@ -55,6 +55,63 @@ export type Database = {
           },
         ]
       }
+      anomaly_alerts: {
+        Row: {
+          ai_confidence: number | null
+          alert_type: string
+          booking_id: string | null
+          created_at: string
+          description: string
+          guard_id: string | null
+          id: string
+          resolved_at: string | null
+          resolved_by: string | null
+          severity: string
+          status: string
+        }
+        Insert: {
+          ai_confidence?: number | null
+          alert_type: string
+          booking_id?: string | null
+          created_at?: string
+          description: string
+          guard_id?: string | null
+          id?: string
+          resolved_at?: string | null
+          resolved_by?: string | null
+          severity?: string
+          status?: string
+        }
+        Update: {
+          ai_confidence?: number | null
+          alert_type?: string
+          booking_id?: string | null
+          created_at?: string
+          description?: string
+          guard_id?: string | null
+          id?: string
+          resolved_at?: string | null
+          resolved_by?: string | null
+          severity?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "anomaly_alerts_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "anomaly_alerts_guard_id_fkey"
+            columns: ["guard_id"]
+            isOneToOne: false
+            referencedRelation: "guards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bookings: {
         Row: {
           client_id: string
@@ -319,6 +376,69 @@ export type Database = {
           },
         ]
       }
+      invoices: {
+        Row: {
+          amount: number
+          booking_id: string | null
+          client_id: string
+          created_at: string
+          due_date: string | null
+          guard_id: string | null
+          id: string
+          invoice_number: string
+          paid_at: string | null
+          status: string
+          tax_amount: number | null
+          total_amount: number
+          updated_at: string
+        }
+        Insert: {
+          amount: number
+          booking_id?: string | null
+          client_id: string
+          created_at?: string
+          due_date?: string | null
+          guard_id?: string | null
+          id?: string
+          invoice_number: string
+          paid_at?: string | null
+          status?: string
+          tax_amount?: number | null
+          total_amount: number
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          booking_id?: string | null
+          client_id?: string
+          created_at?: string
+          due_date?: string | null
+          guard_id?: string | null
+          id?: string
+          invoice_number?: string
+          paid_at?: string | null
+          status?: string
+          tax_amount?: number | null
+          total_amount?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoices_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoices_guard_id_fkey"
+            columns: ["guard_id"]
+            isOneToOne: false
+            referencedRelation: "guards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       patrol_checkpoints: {
         Row: {
           completed_at: string | null
@@ -366,6 +486,63 @@ export type Database = {
             columns: ["shift_id"]
             isOneToOne: false
             referencedRelation: "shifts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      patrol_routes: {
+        Row: {
+          booking_id: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          estimated_duration_minutes: number | null
+          guard_id: string | null
+          id: string
+          name: string
+          status: string
+          updated_at: string
+          waypoints: Json
+        }
+        Insert: {
+          booking_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          estimated_duration_minutes?: number | null
+          guard_id?: string | null
+          id?: string
+          name: string
+          status?: string
+          updated_at?: string
+          waypoints?: Json
+        }
+        Update: {
+          booking_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          estimated_duration_minutes?: number | null
+          guard_id?: string | null
+          id?: string
+          name?: string
+          status?: string
+          updated_at?: string
+          waypoints?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "patrol_routes_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "patrol_routes_guard_id_fkey"
+            columns: ["guard_id"]
+            isOneToOne: false
+            referencedRelation: "guards"
             referencedColumns: ["id"]
           },
         ]
