@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'app.lovable.7039f3aa60654675964db3ce55bb435a',
+  appId: 'com.getaguards.app',
   appName: 'GetAGuards',
   webDir: 'dist',
   server: {
