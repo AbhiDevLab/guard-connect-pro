@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Shield, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
+import logo from "@/assets/logo.png";
 
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -16,13 +17,8 @@ export function Navbar() {
           className="glass-card px-6 py-3 flex items-center justify-between"
         >
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-blue-600 flex items-center justify-center shadow-lg shadow-primary/25">
-              <Shield className="w-5 h-5 text-primary-foreground" />
-            </div>
-            <span className="text-xl font-bold text-foreground">
-              Get<span className="text-primary">A</span>Guards
-            </span>
+          <Link to="/" className="flex items-center gap-2">
+            <img src={logo} alt="GetAGuards" className="h-10 w-auto" />
           </Link>
 
           {/* Desktop Nav */}

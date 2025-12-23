@@ -89,8 +89,8 @@ export default {
           "50%": { transform: "translateY(-20px)" },
         },
         "pulse-glow": {
-          "0%, 100%": { boxShadow: "0 0 20px hsl(199 89% 48% / 0.3)" },
-          "50%": { boxShadow: "0 0 40px hsl(199 89% 48% / 0.6)" },
+          "0%, 100%": { boxShadow: "0 0 20px hsl(195 55% 28% / 0.3)" },
+          "50%": { boxShadow: "0 0 40px hsl(195 55% 28% / 0.6)" },
         },
         "slide-up": {
           from: { opacity: "0", transform: "translateY(30px)" },
