@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Shield, Mail, Lock, ArrowRight, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,7 @@ type UserRole = "client" | "guard";
 
 const Auth = () => {
   const navigate = useNavigate();
-  const { signIn, signUp, role: userRole } = useAuth();
+  const { signIn, signUp, user, role: userRole, loading: authLoading } = useAuth();
   const { toast } = useToast();
   
   const [isLogin, setIsLogin] = useState(true);
@@ -22,6 +22,19 @@ const Auth = () => {
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [loading, setLoading] = useState(false);
+
+  // Redirect if already authenticated
+  useEffect(() => {
+    if (user && userRole && !authLoading) {
+      if (userRole === 'admin') {
+        navigate('/admin', { replace: true });
+      } else if (userRole === 'guard') {
+        navigate('/guard', { replace: true });
+      } else if (userRole === 'client') {
+        navigate('/client', { replace: true });
+      }
+    }
+  }, [user, userRole, authLoading, navigate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -41,7 +54,7 @@ const Auth = () => {
             title: "Welcome back!",
             description: "Successfully signed in."
           });
-          // Navigation will be handled by auth state change
+          // Navigation will be handled by the useEffect above after role is fetched
         }
       } else {
         if (!fullName.trim()) {
@@ -67,7 +80,7 @@ const Auth = () => {
             description: `Welcome to GetAGuards as a ${selectedRole}.`
           });
           // Navigate to appropriate dashboard
-          navigate(`/${selectedRole}`);
+          navigate(`/${selectedRole}`, { replace: true });
         }
       }
     } catch (error) {
