@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -9,23 +9,35 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { SplashScreen } from "@/components/SplashScreen";
 import { PWAInstallPrompt } from "@/components/PWAInstallPrompt";
+import { PageLoader } from "@/components/PageLoader";
+
+// Eagerly load critical pages
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
-import ClientDashboard from "./pages/ClientDashboard";
-import GuardDashboard from "./pages/GuardDashboard";
-import GuardProfile from "./pages/GuardProfile";
-import BookGuard from "./pages/BookGuard";
-import ServiceHistory from "./pages/ServiceHistory";
-import AlertsPage from "./pages/AlertsPage";
-import SupportChat from "./pages/SupportChat";
-import LiveTracking from "./pages/LiveTracking";
-import AdminDashboard from "./pages/AdminDashboard";
-import AdminGuards from "./pages/AdminGuards";
-import AdminAnalytics from "./pages/AdminAnalytics";
-import AdminReports from "./pages/AdminReports";
-import AdminAnomalies from "./pages/AdminAnomalies";
-import Install from "./pages/Install";
-import NotFound from "./pages/NotFound";
+
+// Lazy load client pages
+const ClientDashboard = lazy(() => import("./pages/ClientDashboard"));
+const BookGuard = lazy(() => import("./pages/BookGuard"));
+const LiveTracking = lazy(() => import("./pages/LiveTracking"));
+const ServiceHistory = lazy(() => import("./pages/ServiceHistory"));
+const AlertsPage = lazy(() => import("./pages/AlertsPage"));
+const SupportChat = lazy(() => import("./pages/SupportChat"));
+
+// Lazy load guard pages
+const GuardDashboard = lazy(() => import("./pages/GuardDashboard"));
+const GuardProfile = lazy(() => import("./pages/GuardProfile"));
+
+// Lazy load admin pages
+const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
+const AdminGuards = lazy(() => import("./pages/AdminGuards"));
+const AdminAnalytics = lazy(() => import("./pages/AdminAnalytics"));
+const AdminReports = lazy(() => import("./pages/AdminReports"));
+const AdminAnomalies = lazy(() => import("./pages/AdminAnomalies"));
+
+// Lazy load utility pages
+const Install = lazy(() => import("./pages/Install"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+
 const queryClient = new QueryClient();
 
 const App = () => {
@@ -54,32 +66,34 @@ const App = () => {
         </AnimatePresence>
         <BrowserRouter>
           <AuthProvider>
-            <Routes>
-              <Route path="/" element={<Index />} />
-              <Route path="/install" element={<Install />} />
-              <Route path="/auth" element={<Auth />} />
-              
-              {/* Client Routes */}
-              <Route path="/client" element={<ProtectedRoute requiredRole="client"><ClientDashboard /></ProtectedRoute>} />
-              <Route path="/client/book" element={<ProtectedRoute requiredRole="client"><BookGuard /></ProtectedRoute>} />
-              <Route path="/client/tracking" element={<ProtectedRoute requiredRole="client"><LiveTracking /></ProtectedRoute>} />
-              <Route path="/client/history" element={<ProtectedRoute requiredRole="client"><ServiceHistory /></ProtectedRoute>} />
-              <Route path="/client/alerts" element={<ProtectedRoute requiredRole="client"><AlertsPage /></ProtectedRoute>} />
-              <Route path="/client/chat" element={<ProtectedRoute requiredRole="client"><SupportChat /></ProtectedRoute>} />
-              
-              {/* Guard Routes */}
-              <Route path="/guard" element={<ProtectedRoute requiredRole="guard"><GuardDashboard /></ProtectedRoute>} />
-              <Route path="/guard/profile" element={<ProtectedRoute requiredRole="guard"><GuardProfile /></ProtectedRoute>} />
-              
-              {/* Admin Routes */}
-              <Route path="/admin" element={<ProtectedRoute requiredRole="admin"><AdminDashboard /></ProtectedRoute>} />
-              <Route path="/admin/guards" element={<ProtectedRoute requiredRole="admin"><AdminGuards /></ProtectedRoute>} />
-              <Route path="/admin/analytics" element={<ProtectedRoute requiredRole="admin"><AdminAnalytics /></ProtectedRoute>} />
-              <Route path="/admin/reports" element={<ProtectedRoute requiredRole="admin"><AdminReports /></ProtectedRoute>} />
-              <Route path="/admin/anomalies" element={<ProtectedRoute requiredRole="admin"><AdminAnomalies /></ProtectedRoute>} />
-              
-              <Route path="*" element={<NotFound />} />
-            </Routes>
+            <Suspense fallback={<PageLoader />}>
+              <Routes>
+                <Route path="/" element={<Index />} />
+                <Route path="/install" element={<Install />} />
+                <Route path="/auth" element={<Auth />} />
+                
+                {/* Client Routes */}
+                <Route path="/client" element={<ProtectedRoute requiredRole="client"><ClientDashboard /></ProtectedRoute>} />
+                <Route path="/client/book" element={<ProtectedRoute requiredRole="client"><BookGuard /></ProtectedRoute>} />
+                <Route path="/client/tracking" element={<ProtectedRoute requiredRole="client"><LiveTracking /></ProtectedRoute>} />
+                <Route path="/client/history" element={<ProtectedRoute requiredRole="client"><ServiceHistory /></ProtectedRoute>} />
+                <Route path="/client/alerts" element={<ProtectedRoute requiredRole="client"><AlertsPage /></ProtectedRoute>} />
+                <Route path="/client/chat" element={<ProtectedRoute requiredRole="client"><SupportChat /></ProtectedRoute>} />
+                
+                {/* Guard Routes */}
+                <Route path="/guard" element={<ProtectedRoute requiredRole="guard"><GuardDashboard /></ProtectedRoute>} />
+                <Route path="/guard/profile" element={<ProtectedRoute requiredRole="guard"><GuardProfile /></ProtectedRoute>} />
+                
+                {/* Admin Routes */}
+                <Route path="/admin" element={<ProtectedRoute requiredRole="admin"><AdminDashboard /></ProtectedRoute>} />
+                <Route path="/admin/guards" element={<ProtectedRoute requiredRole="admin"><AdminGuards /></ProtectedRoute>} />
+                <Route path="/admin/analytics" element={<ProtectedRoute requiredRole="admin"><AdminAnalytics /></ProtectedRoute>} />
+                <Route path="/admin/reports" element={<ProtectedRoute requiredRole="admin"><AdminReports /></ProtectedRoute>} />
+                <Route path="/admin/anomalies" element={<ProtectedRoute requiredRole="admin"><AdminAnomalies /></ProtectedRoute>} />
+                
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Suspense>
           </AuthProvider>
         </BrowserRouter>
       </TooltipProvider>
