@@ -11,6 +11,7 @@ import { useFavoriteGuards } from "@/hooks/useFavoriteGuards";
 import { useRecurringBookings } from "@/hooks/useRecurringBookings";
 import { FavoriteGuardsList } from "@/components/client/FavoriteGuards";
 import { RecurringBookingsList } from "@/components/client/RecurringBookings";
+import { SOSButton } from "@/components/client/SOSButton";
 import { useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns";
@@ -56,12 +57,18 @@ const ClientDashboard = () => {
             <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Welcome back, {userName}</h1>
             <p className="text-muted-foreground mt-1 text-sm sm:text-base">Here's your security overview</p>
           </div>
-          <Link to="/client/book">
-            <Button variant="hero" size="lg">
-              <Calendar className="w-5 h-5" />
-              Book a Guard
-            </Button>
-          </Link>
+          <div className="flex items-center gap-3">
+            {/* SOS Button */}
+            <SOSButton 
+              bookingId={activeBookings.find(b => b.status === 'in_progress')?.id}
+            />
+            <Link to="/client/book">
+              <Button variant="hero" size="lg">
+                <Calendar className="w-5 h-5" />
+                Book a Guard
+              </Button>
+            </Link>
+          </div>
         </div>
 
         {/* Stats */}
