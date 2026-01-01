@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { ThemeProvider } from "@/contexts/ThemeContext";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { SplashScreen } from "@/components/SplashScreen";
 import { PWAInstallPrompt } from "@/components/PWAInstallPrompt";
@@ -23,6 +24,7 @@ const LiveTracking = lazy(() => import("./pages/LiveTracking"));
 const ServiceHistory = lazy(() => import("./pages/ServiceHistory"));
 const AlertsPage = lazy(() => import("./pages/AlertsPage"));
 const SupportChat = lazy(() => import("./pages/SupportChat"));
+const Settings = lazy(() => import("./pages/Settings"));
 
 // Lazy load guard pages
 const GuardDashboard = lazy(() => import("./pages/GuardDashboard"));
@@ -58,47 +60,52 @@ const App = () => {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <PWAInstallPrompt />
-        <AnimatePresence mode="wait">
-          {showSplash && <SplashScreen onComplete={handleSplashComplete} />}
-        </AnimatePresence>
-        <BrowserRouter>
-          <AuthProvider>
-            <Suspense fallback={<PageLoader />}>
-              <Routes>
-                <Route path="/" element={<Index />} />
-                <Route path="/install" element={<Install />} />
-                <Route path="/auth" element={<Auth />} />
-                
-                {/* Client Routes */}
-                <Route path="/client" element={<ProtectedRoute requiredRole="client"><ClientDashboard /></ProtectedRoute>} />
-                <Route path="/client/book" element={<ProtectedRoute requiredRole="client"><BookGuard /></ProtectedRoute>} />
-                <Route path="/client/browse" element={<ProtectedRoute requiredRole="client"><BrowseGuards /></ProtectedRoute>} />
-                <Route path="/client/tracking" element={<ProtectedRoute requiredRole="client"><LiveTracking /></ProtectedRoute>} />
-                <Route path="/client/history" element={<ProtectedRoute requiredRole="client"><ServiceHistory /></ProtectedRoute>} />
-                <Route path="/client/alerts" element={<ProtectedRoute requiredRole="client"><AlertsPage /></ProtectedRoute>} />
-                <Route path="/client/chat" element={<ProtectedRoute requiredRole="client"><SupportChat /></ProtectedRoute>} />
-                
-                {/* Guard Routes */}
-                <Route path="/guard" element={<ProtectedRoute requiredRole="guard"><GuardDashboard /></ProtectedRoute>} />
-                <Route path="/guard/profile" element={<ProtectedRoute requiredRole="guard"><GuardProfile /></ProtectedRoute>} />
-                
-                {/* Admin Routes */}
-                <Route path="/admin" element={<ProtectedRoute requiredRole="admin"><AdminDashboard /></ProtectedRoute>} />
-                <Route path="/admin/guards" element={<ProtectedRoute requiredRole="admin"><AdminGuards /></ProtectedRoute>} />
-                <Route path="/admin/analytics" element={<ProtectedRoute requiredRole="admin"><AdminAnalytics /></ProtectedRoute>} />
-                <Route path="/admin/reports" element={<ProtectedRoute requiredRole="admin"><AdminReports /></ProtectedRoute>} />
-                <Route path="/admin/anomalies" element={<ProtectedRoute requiredRole="admin"><AdminAnomalies /></ProtectedRoute>} />
-                
-                <Route path="*" element={<NotFound />} />
-              </Routes>
-            </Suspense>
-          </AuthProvider>
-        </BrowserRouter>
-      </TooltipProvider>
+      <ThemeProvider>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
+          <PWAInstallPrompt />
+          <AnimatePresence mode="wait">
+            {showSplash && <SplashScreen onComplete={handleSplashComplete} />}
+          </AnimatePresence>
+          <BrowserRouter>
+            <AuthProvider>
+              <Suspense fallback={<PageLoader />}>
+                <Routes>
+                  <Route path="/" element={<Index />} />
+                  <Route path="/install" element={<Install />} />
+                  <Route path="/auth" element={<Auth />} />
+                  
+                  {/* Client Routes */}
+                  <Route path="/client" element={<ProtectedRoute requiredRole="client"><ClientDashboard /></ProtectedRoute>} />
+                  <Route path="/client/book" element={<ProtectedRoute requiredRole="client"><BookGuard /></ProtectedRoute>} />
+                  <Route path="/client/browse" element={<ProtectedRoute requiredRole="client"><BrowseGuards /></ProtectedRoute>} />
+                  <Route path="/client/tracking" element={<ProtectedRoute requiredRole="client"><LiveTracking /></ProtectedRoute>} />
+                  <Route path="/client/history" element={<ProtectedRoute requiredRole="client"><ServiceHistory /></ProtectedRoute>} />
+                  <Route path="/client/alerts" element={<ProtectedRoute requiredRole="client"><AlertsPage /></ProtectedRoute>} />
+                  <Route path="/client/chat" element={<ProtectedRoute requiredRole="client"><SupportChat /></ProtectedRoute>} />
+                  
+                  {/* Settings Route - accessible by all roles */}
+                  <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
+                  
+                  {/* Guard Routes */}
+                  <Route path="/guard" element={<ProtectedRoute requiredRole="guard"><GuardDashboard /></ProtectedRoute>} />
+                  <Route path="/guard/profile" element={<ProtectedRoute requiredRole="guard"><GuardProfile /></ProtectedRoute>} />
+                  
+                  {/* Admin Routes */}
+                  <Route path="/admin" element={<ProtectedRoute requiredRole="admin"><AdminDashboard /></ProtectedRoute>} />
+                  <Route path="/admin/guards" element={<ProtectedRoute requiredRole="admin"><AdminGuards /></ProtectedRoute>} />
+                  <Route path="/admin/analytics" element={<ProtectedRoute requiredRole="admin"><AdminAnalytics /></ProtectedRoute>} />
+                  <Route path="/admin/reports" element={<ProtectedRoute requiredRole="admin"><AdminReports /></ProtectedRoute>} />
+                  <Route path="/admin/anomalies" element={<ProtectedRoute requiredRole="admin"><AdminAnomalies /></ProtectedRoute>} />
+                  
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
+              </Suspense>
+            </AuthProvider>
+          </BrowserRouter>
+        </TooltipProvider>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 };
