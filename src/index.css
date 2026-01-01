@@ -72,6 +72,51 @@
     --background: 30 15% 8%;
     --foreground: 45 30% 96%;
   }
+
+  .light {
+    --background: 45 30% 96%;
+    --foreground: 30 15% 12%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 30 15% 12%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 30 15% 12%;
+
+    --primary: 38 85% 50%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 30 12% 92%;
+    --secondary-foreground: 30 15% 12%;
+
+    --muted: 30 10% 88%;
+    --muted-foreground: 30 15% 40%;
+
+    --accent: 195 55% 40%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 142 76% 36%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 38 85% 50%;
+    --warning-foreground: 30 15% 8%;
+
+    --border: 30 12% 85%;
+    --input: 30 12% 85%;
+    --ring: 38 85% 50%;
+
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 30 15% 12%;
+    --sidebar-primary: 38 85% 50%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 30 12% 92%;
+    --sidebar-accent-foreground: 30 15% 12%;
+    --sidebar-border: 30 12% 85%;
+    --sidebar-ring: 38 85% 50%;
+  }
 }
 
 @layer base {
@@ -85,8 +130,15 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    background: var(--gradient-dark);
     min-height: 100vh;
+  }
+
+  .dark body {
+    background: var(--gradient-dark);
+  }
+
+  .light body {
+    background: linear-gradient(180deg, hsl(45 30% 96%) 0%, hsl(30 12% 92%) 100%);
   }
 
   h1, h2, h3, h4, h5, h6 {
