@@ -210,6 +210,36 @@ export type Database = {
         }
         Relationships: []
       }
+      emergency_contacts: {
+        Row: {
+          client_id: string
+          contact_name: string
+          created_at: string
+          id: string
+          phone_number: string
+          priority: number
+          updated_at: string
+        }
+        Insert: {
+          client_id: string
+          contact_name: string
+          created_at?: string
+          id?: string
+          phone_number: string
+          priority: number
+          updated_at?: string
+        }
+        Update: {
+          client_id?: string
+          contact_name?: string
+          created_at?: string
+          id?: string
+          phone_number?: string
+          priority?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       favorite_guards: {
         Row: {
           client_id: string
