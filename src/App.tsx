@@ -25,6 +25,7 @@ const ServiceHistory = lazy(() => import("./pages/ServiceHistory"));
 const AlertsPage = lazy(() => import("./pages/AlertsPage"));
 const SupportChat = lazy(() => import("./pages/SupportChat"));
 const Settings = lazy(() => import("./pages/Settings"));
+const Subscription = lazy(() => import("./pages/Subscription"));
 
 // Lazy load guard pages
 const GuardDashboard = lazy(() => import("./pages/GuardDashboard"));
@@ -87,6 +88,7 @@ const App = () => {
                   
                   {/* Settings Route - accessible by all roles */}
                   <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
+                  <Route path="/subscription" element={<ProtectedRoute requiredRole="client"><Subscription /></ProtectedRoute>} />
                   
                   {/* Guard Routes */}
                   <Route path="/guard" element={<ProtectedRoute requiredRole="guard"><GuardDashboard /></ProtectedRoute>} />
