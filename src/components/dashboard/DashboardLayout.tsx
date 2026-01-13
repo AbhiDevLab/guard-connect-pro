@@ -12,7 +12,8 @@ import {
   FileText,
   Menu,
   X,
-  CreditCard
+  CreditCard,
+  Receipt
 } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -33,6 +34,7 @@ const navItems = {
     { icon: Bell, label: "Alerts", path: "/client/alerts" },
     { icon: MessageSquare, label: "Chat", path: "/client/chat" },
     { icon: CreditCard, label: "Subscription", path: "/subscription" },
+    { icon: Receipt, label: "Billing", path: "/billing" },
   ],
   guard: [
     { icon: Home, label: "Dashboard", path: "/guard" },
