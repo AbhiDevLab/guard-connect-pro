@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Shield, MapPin, Bell, FileText, Calendar, Clock, Loader2, Heart, RefreshCw, Users, Crown } from "lucide-react";
+import { Shield, MapPin, Bell, FileText, Calendar, Clock, Loader2, Heart, RefreshCw, Users, Crown, CreditCard, ArrowRight } from "lucide-react";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { Button } from "@/components/ui/button";
@@ -16,7 +16,8 @@ import { RecurringBookingsList } from "@/components/client/RecurringBookings";
 import { SOSButton } from "@/components/client/SOSButton";
 import { useEffect } from "react";
 import { cn } from "@/lib/utils";
-import { formatDistanceToNow } from "date-fns";
+import { formatDistanceToNow, format } from "date-fns";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 const statusColors = {
   pending: "bg-accent/10 text-accent border-accent/30",
@@ -33,7 +34,7 @@ const ClientDashboard = () => {
   const { alerts, unreadCount } = useAlerts();
   const { favorites } = useFavoriteGuards();
   const { recurringBookings } = useRecurringBookings();
-  const { subscribed, tier, tierConfig, getDiscount } = useSubscription();
+  const { subscribed, tier, tierConfig, getDiscount, subscriptionEnd, openCustomerPortal } = useSubscription();
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -256,6 +257,102 @@ const ClientDashboard = () => {
             )}
           </div>
         </div>
+
+        {/* Subscription Status Card */}
+        <Card className={cn(
+          "border-2",
+          subscribed && tier === 'enterprise' && "border-amber-500/30 bg-gradient-to-br from-amber-500/5 to-yellow-500/5",
+          subscribed && tier === 'professional' && "border-purple-500/30 bg-gradient-to-br from-purple-500/5 to-indigo-500/5",
+          subscribed && tier === 'basic' && "border-blue-500/30 bg-gradient-to-br from-blue-500/5 to-cyan-500/5",
+          !subscribed && "border-border"
+        )}>
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <CreditCard className="w-5 h-5" />
+              Subscription Status
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {subscribed && tierConfig ? (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Crown className={cn(
+                      "w-5 h-5",
+                      tier === 'enterprise' && "text-amber-500",
+                      tier === 'professional' && "text-purple-500",
+                      tier === 'basic' && "text-blue-500"
+                    )} />
+                    <span className="font-semibold text-foreground">{tierConfig.name} Plan</span>
+                  </div>
+                  <Badge 
+                    variant="default" 
+                    className={cn(
+                      tier === 'enterprise' && "bg-amber-500/10 text-amber-500 border border-amber-500/30",
+                      tier === 'professional' && "bg-purple-500/10 text-purple-500 border border-purple-500/30",
+                      tier === 'basic' && "bg-blue-500/10 text-blue-500 border border-blue-500/30"
+                    )}
+                  >
+                    {getDiscount()}% Discount
+                  </Badge>
+                </div>
+                
+                <div className="grid grid-cols-2 gap-4 pt-2 border-t border-border">
+                  <div>
+                    <p className="text-xs text-muted-foreground">Monthly Price</p>
+                    <p className="text-lg font-semibold text-foreground">${tierConfig.price}/mo</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-muted-foreground">Renewal Date</p>
+                    <p className="text-lg font-semibold text-foreground">
+                      {subscriptionEnd ? format(new Date(subscriptionEnd), 'MMM d, yyyy') : 'N/A'}
+                    </p>
+                  </div>
+                </div>
+
+                {subscriptionEnd && (
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Clock className="w-4 h-4" />
+                    <span>Renews {formatDistanceToNow(new Date(subscriptionEnd), { addSuffix: true })}</span>
+                  </div>
+                )}
+
+                <div className="flex gap-2 pt-2">
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="flex-1"
+                    onClick={() => openCustomerPortal()}
+                  >
+                    Manage Subscription
+                  </Button>
+                  <Link to="/subscription" className="flex-1">
+                    <Button variant="glass" size="sm" className="w-full">
+                      Change Plan
+                      <ArrowRight className="w-4 h-4 ml-1" />
+                    </Button>
+                  </Link>
+                </div>
+              </div>
+            ) : (
+              <div className="text-center py-4">
+                <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center mx-auto mb-3">
+                  <Crown className="w-6 h-6 text-muted-foreground" />
+                </div>
+                <p className="font-medium text-foreground mb-1">Free Plan</p>
+                <p className="text-sm text-muted-foreground mb-4">
+                  Upgrade to get up to 15% off on all bookings
+                </p>
+                <Link to="/subscription">
+                  <Button variant="hero" size="sm">
+                    View Plans
+                    <ArrowRight className="w-4 h-4 ml-1" />
+                  </Button>
+                </Link>
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
         {/* Favorites and Recurring Bookings */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
