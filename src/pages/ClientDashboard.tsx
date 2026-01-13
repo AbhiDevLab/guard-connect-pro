@@ -1,14 +1,16 @@
 import { motion } from "framer-motion";
-import { Shield, MapPin, Bell, FileText, Calendar, Clock, Loader2, Heart, RefreshCw, Users } from "lucide-react";
+import { Shield, MapPin, Bell, FileText, Calendar, Clock, Loader2, Heart, RefreshCw, Users, Crown } from "lucide-react";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useBookings } from "@/hooks/useBookings";
 import { useAlerts } from "@/hooks/useAlerts";
 import { useFavoriteGuards } from "@/hooks/useFavoriteGuards";
 import { useRecurringBookings } from "@/hooks/useRecurringBookings";
+import { useSubscription } from "@/hooks/useSubscription";
 import { FavoriteGuardsList } from "@/components/client/FavoriteGuards";
 import { RecurringBookingsList } from "@/components/client/RecurringBookings";
 import { SOSButton } from "@/components/client/SOSButton";
@@ -31,6 +33,7 @@ const ClientDashboard = () => {
   const { alerts, unreadCount } = useAlerts();
   const { favorites } = useFavoriteGuards();
   const { recurringBookings } = useRecurringBookings();
+  const { subscribed, tier, tierConfig, getDiscount } = useSubscription();
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -54,7 +57,31 @@ const ClientDashboard = () => {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Welcome back, {userName}</h1>
+            <div className="flex items-center gap-3 flex-wrap">
+              <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Welcome back, {userName}</h1>
+              {subscribed && tierConfig ? (
+                <Link to="/subscription">
+                  <Badge 
+                    variant="default" 
+                    className={cn(
+                      "cursor-pointer hover:opacity-80 transition-opacity flex items-center gap-1.5",
+                      tier === 'enterprise' && "bg-gradient-to-r from-amber-500 to-yellow-500 text-white border-0",
+                      tier === 'professional' && "bg-gradient-to-r from-purple-500 to-indigo-500 text-white border-0",
+                      tier === 'basic' && "bg-gradient-to-r from-blue-500 to-cyan-500 text-white border-0"
+                    )}
+                  >
+                    <Crown className="w-3 h-3" />
+                    {tierConfig.name} • {getDiscount()}% off
+                  </Badge>
+                </Link>
+              ) : (
+                <Link to="/subscription">
+                  <Badge variant="outline" className="cursor-pointer hover:bg-muted transition-colors">
+                    Free Plan
+                  </Badge>
+                </Link>
+              )}
+            </div>
             <p className="text-muted-foreground mt-1 text-sm sm:text-base">Here's your security overview</p>
           </div>
           <div className="flex items-center gap-3">
