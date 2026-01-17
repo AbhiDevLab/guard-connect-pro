@@ -43,6 +43,12 @@ const AdminAnomalies = lazy(() => import("./pages/AdminAnomalies"));
 const Install = lazy(() => import("./pages/Install"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
+// Lazy load legal/public pages
+const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
+const TermsOfService = lazy(() => import("./pages/TermsOfService"));
+const CookiePolicy = lazy(() => import("./pages/CookiePolicy"));
+const Contact = lazy(() => import("./pages/Contact"));
+
 const queryClient = new QueryClient();
 
 const App = () => {
@@ -102,6 +108,13 @@ const App = () => {
                   <Route path="/admin/analytics" element={<ProtectedRoute requiredRole="admin"><AdminAnalytics /></ProtectedRoute>} />
                   <Route path="/admin/reports" element={<ProtectedRoute requiredRole="admin"><AdminReports /></ProtectedRoute>} />
                   <Route path="/admin/anomalies" element={<ProtectedRoute requiredRole="admin"><AdminAnomalies /></ProtectedRoute>} />
+                  
+                  {/* Public/Legal Pages */}
+                  <Route path="/privacy" element={<PrivacyPolicy />} />
+                  <Route path="/terms" element={<TermsOfService />} />
+                  <Route path="/cookies" element={<CookiePolicy />} />
+                  <Route path="/contact" element={<Contact />} />
+                  <Route path="/login" element={<Auth />} />
                   
                   <Route path="*" element={<NotFound />} />
                 </Routes>
