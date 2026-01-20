@@ -31,6 +31,10 @@ const BillingHistory = lazy(() => import("./pages/BillingHistory"));
 // Lazy load guard pages
 const GuardDashboard = lazy(() => import("./pages/GuardDashboard"));
 const GuardProfile = lazy(() => import("./pages/GuardProfile"));
+const GuardShifts = lazy(() => import("./pages/GuardShifts"));
+const GuardPatrol = lazy(() => import("./pages/GuardPatrol"));
+const GuardIncidents = lazy(() => import("./pages/GuardIncidents"));
+const GuardMessages = lazy(() => import("./pages/GuardMessages"));
 
 // Lazy load admin pages
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
@@ -101,6 +105,10 @@ const App = () => {
                   {/* Guard Routes */}
                   <Route path="/guard" element={<ProtectedRoute requiredRole="guard"><GuardDashboard /></ProtectedRoute>} />
                   <Route path="/guard/profile" element={<ProtectedRoute requiredRole="guard"><GuardProfile /></ProtectedRoute>} />
+                  <Route path="/guard/shifts" element={<ProtectedRoute requiredRole="guard"><GuardShifts /></ProtectedRoute>} />
+                  <Route path="/guard/patrol" element={<ProtectedRoute requiredRole="guard"><GuardPatrol /></ProtectedRoute>} />
+                  <Route path="/guard/incidents" element={<ProtectedRoute requiredRole="guard"><GuardIncidents /></ProtectedRoute>} />
+                  <Route path="/guard/messages" element={<ProtectedRoute requiredRole="guard"><GuardMessages /></ProtectedRoute>} />
                   
                   {/* Admin Routes */}
                   <Route path="/admin" element={<ProtectedRoute requiredRole="admin"><AdminDashboard /></ProtectedRoute>} />
