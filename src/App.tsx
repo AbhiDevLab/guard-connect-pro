@@ -39,6 +39,10 @@ const GuardMessages = lazy(() => import("./pages/GuardMessages"));
 // Lazy load admin pages
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const AdminGuards = lazy(() => import("./pages/AdminGuards"));
+const AdminClients = lazy(() => import("./pages/AdminClients"));
+const AdminMonitor = lazy(() => import("./pages/AdminMonitor"));
+const AdminShifts = lazy(() => import("./pages/AdminShifts"));
+const AdminAlerts = lazy(() => import("./pages/AdminAlerts"));
 const AdminAnalytics = lazy(() => import("./pages/AdminAnalytics"));
 const AdminReports = lazy(() => import("./pages/AdminReports"));
 const AdminAnomalies = lazy(() => import("./pages/AdminAnomalies"));
@@ -113,6 +117,10 @@ const App = () => {
                   {/* Admin Routes */}
                   <Route path="/admin" element={<ProtectedRoute requiredRole="admin"><AdminDashboard /></ProtectedRoute>} />
                   <Route path="/admin/guards" element={<ProtectedRoute requiredRole="admin"><AdminGuards /></ProtectedRoute>} />
+                  <Route path="/admin/clients" element={<ProtectedRoute requiredRole="admin"><AdminClients /></ProtectedRoute>} />
+                  <Route path="/admin/monitor" element={<ProtectedRoute requiredRole="admin"><AdminMonitor /></ProtectedRoute>} />
+                  <Route path="/admin/shifts" element={<ProtectedRoute requiredRole="admin"><AdminShifts /></ProtectedRoute>} />
+                  <Route path="/admin/alerts" element={<ProtectedRoute requiredRole="admin"><AdminAlerts /></ProtectedRoute>} />
                   <Route path="/admin/analytics" element={<ProtectedRoute requiredRole="admin"><AdminAnalytics /></ProtectedRoute>} />
                   <Route path="/admin/reports" element={<ProtectedRoute requiredRole="admin"><AdminReports /></ProtectedRoute>} />
                   <Route path="/admin/anomalies" element={<ProtectedRoute requiredRole="admin"><AdminAnomalies /></ProtectedRoute>} />
