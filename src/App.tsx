@@ -11,6 +11,7 @@ import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { SplashScreen } from "@/components/SplashScreen";
 import { PWAInstallPrompt } from "@/components/PWAInstallPrompt";
 import { PageLoader } from "@/components/PageLoader";
+import { AndroidBackHandler } from "@/components/AndroidBackHandler";
 
 // Eagerly load critical pages
 import Index from "./pages/Index";
@@ -85,6 +86,7 @@ const App = () => {
             {showSplash && <SplashScreen onComplete={handleSplashComplete} />}
           </AnimatePresence>
           <BrowserRouter>
+            <AndroidBackHandler />
             <AuthProvider>
               <Suspense fallback={<PageLoader />}>
                 <Routes>
