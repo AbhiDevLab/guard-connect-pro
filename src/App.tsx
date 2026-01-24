@@ -14,15 +14,10 @@ import { AnimatedRoutes } from "@/components/AnimatedRoutes";
 
 const queryClient = new QueryClient();
 
-const App = () => {
-  const [showSplash, setShowSplash] = useState(true);
-
-  useEffect(() => {
-    const splashShown = sessionStorage.getItem("splashShown");
-    if (splashShown) {
-      setShowSplash(false);
-    }
-  }, []);
+function AppContent() {
+  const [showSplash, setShowSplash] = useState(() => {
+    return !sessionStorage.getItem("splashShown");
+  });
 
   const handleSplashComplete = () => {
     sessionStorage.setItem("splashShown", "true");
@@ -30,19 +25,31 @@ const App = () => {
   };
 
   return (
+    <>
+      <AnimatePresence mode="wait">
+        {showSplash && <SplashScreen onComplete={handleSplashComplete} />}
+      </AnimatePresence>
+      {!showSplash && (
+        <>
+          <AndroidBackHandler />
+          <AnimatedRoutes />
+        </>
+      )}
+    </>
+  );
+}
+
+const App = () => {
+  return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <TooltipProvider>
           <Toaster />
           <Sonner />
           <PWAInstallPrompt />
-          <AnimatePresence mode="wait">
-            {showSplash && <SplashScreen onComplete={handleSplashComplete} />}
-          </AnimatePresence>
           <BrowserRouter>
-            <AndroidBackHandler />
             <AuthProvider>
-              <AnimatedRoutes />
+              <AppContent />
             </AuthProvider>
           </BrowserRouter>
         </TooltipProvider>
