@@ -1,0 +1,216 @@
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+};
+
+interface EmergencyCallRequest {
+  sos_id: string;
+  client_name: string;
+  location?: { lat: number; lng: number };
+  message?: string;
+}
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
+  }
+
+  try {
+    const TWILIO_ACCOUNT_SID = Deno.env.get("TWILIO_ACCOUNT_SID");
+    const TWILIO_AUTH_TOKEN = Deno.env.get("TWILIO_AUTH_TOKEN");
+    const TWILIO_PHONE_NUMBER = Deno.env.get("TWILIO_PHONE_NUMBER");
+    const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
+    const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY");
+    const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+
+    if (!TWILIO_ACCOUNT_SID) {
+      throw new Error("TWILIO_ACCOUNT_SID is not configured");
+    }
+    if (!TWILIO_AUTH_TOKEN) {
+      throw new Error("TWILIO_AUTH_TOKEN is not configured");
+    }
+    if (!TWILIO_PHONE_NUMBER) {
+      throw new Error("TWILIO_PHONE_NUMBER is not configured");
+    }
+
+    // Authenticate the request
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader) {
+      return new Response(
+        JSON.stringify({ error: "Unauthorized" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Verify the user
+    const authClient = createClient(SUPABASE_URL!, SUPABASE_ANON_KEY!, {
+      global: { headers: { Authorization: authHeader } }
+    });
+
+    const { data: { user }, error: authError } = await authClient.auth.getUser();
+    if (authError || !user) {
+      console.error("Auth error:", authError);
+      return new Response(
+        JSON.stringify({ error: "Invalid token" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    console.log("User authenticated for emergency call:", user.id);
+
+    // Use service role client for database operations
+    const supabase = createClient(SUPABASE_URL!, SUPABASE_SERVICE_ROLE_KEY!);
+
+    const { sos_id, client_name, location, message }: EmergencyCallRequest = await req.json();
+
+    if (!sos_id) {
+      return new Response(
+        JSON.stringify({ error: "sos_id is required" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Fetch emergency contacts for this user
+    const { data: contacts, error: contactsError } = await supabase
+      .from("emergency_contacts")
+      .select("*")
+      .eq("client_id", user.id)
+      .order("priority", { ascending: true })
+      .limit(3);
+
+    if (contactsError) {
+      console.error("Error fetching contacts:", contactsError);
+      return new Response(
+        JSON.stringify({ error: "Failed to fetch emergency contacts" }),
+        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    if (!contacts || contacts.length === 0) {
+      console.log("No emergency contacts found for user:", user.id);
+      return new Response(
+        JSON.stringify({ 
+          success: false, 
+          message: "No emergency contacts configured",
+          calls_made: 0 
+        }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    console.log(`Found ${contacts.length} emergency contacts`);
+
+    // Build TwiML for voice message
+    const locationInfo = location 
+      ? `The emergency location is at latitude ${location.lat.toFixed(4)}, longitude ${location.lng.toFixed(4)}.`
+      : "Location information is not available.";
+    
+    const emergencyMessage = `
+      <Response>
+        <Say voice="alice" language="en-US">
+          This is an emergency alert from Get A Guards security application.
+          ${client_name || "A user"} has triggered an SOS emergency alert.
+          ${message ? `The message is: ${message}.` : ""}
+          ${locationInfo}
+          Please respond immediately. This is an automated emergency call.
+          Press any key to acknowledge this alert.
+        </Say>
+        <Gather numDigits="1" timeout="30">
+          <Say voice="alice">Press any key to confirm you received this alert.</Say>
+        </Gather>
+        <Say voice="alice">No response received. Goodbye.</Say>
+      </Response>
+    `.trim();
+
+    // Base64 encode credentials for Twilio API
+    const credentials = btoa(`${TWILIO_ACCOUNT_SID}:${TWILIO_AUTH_TOKEN}`);
+    const twilioBaseUrl = `https://api.twilio.com/2010-04-01/Accounts/${TWILIO_ACCOUNT_SID}`;
+
+    // Make calls to all emergency contacts simultaneously
+    const callPromises = contacts.map(async (contact) => {
+      try {
+        console.log(`Initiating call to ${contact.contact_name} at ${contact.phone_number}`);
+
+        const formData = new URLSearchParams();
+        formData.append("To", contact.phone_number);
+        formData.append("From", TWILIO_PHONE_NUMBER);
+        formData.append("Twiml", emergencyMessage);
+
+        const response = await fetch(`${twilioBaseUrl}/Calls.json`, {
+          method: "POST",
+          headers: {
+            "Authorization": `Basic ${credentials}`,
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+          body: formData.toString(),
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          console.error(`Twilio call failed for ${contact.contact_name}:`, result);
+          return {
+            contact_name: contact.contact_name,
+            phone: contact.phone_number,
+            success: false,
+            error: result.message || "Call failed",
+          };
+        }
+
+        console.log(`Call initiated successfully to ${contact.contact_name}:`, result.sid);
+        return {
+          contact_name: contact.contact_name,
+          phone: contact.phone_number,
+          success: true,
+          call_sid: result.sid,
+          status: result.status,
+        };
+      } catch (error) {
+        console.error(`Error calling ${contact.contact_name}:`, error);
+        return {
+          contact_name: contact.contact_name,
+          phone: contact.phone_number,
+          success: false,
+          error: error instanceof Error ? error.message : "Unknown error",
+        };
+      }
+    });
+
+    // Wait for all calls to be initiated
+    const callResults = await Promise.all(callPromises);
+
+    const successfulCalls = callResults.filter((r) => r.success).length;
+    const failedCalls = callResults.filter((r) => !r.success).length;
+
+    console.log(`Emergency calls complete: ${successfulCalls} successful, ${failedCalls} failed`);
+
+    // Update SOS alert with call status
+    await supabase
+      .from("sos_alerts")
+      .update({
+        message: `Emergency calls initiated to ${successfulCalls} contacts. ${message || ""}`.trim(),
+      })
+      .eq("id", sos_id);
+
+    return new Response(
+      JSON.stringify({
+        success: true,
+        calls_made: successfulCalls,
+        calls_failed: failedCalls,
+        results: callResults,
+      }),
+      { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+    );
+  } catch (error) {
+    console.error("Emergency call error:", error);
+    return new Response(
+      JSON.stringify({
+        error: error instanceof Error ? error.message : "Unknown error",
+      }),
+      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+    );
+  }
+});
