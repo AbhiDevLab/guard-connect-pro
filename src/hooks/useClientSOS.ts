@@ -98,8 +98,9 @@ export function useClientSOS(bookingId?: string) {
     setIsTrackingLocation(false);
   }, []);
 
-  // Initiate emergency call via tel: link
-  const initiateEmergencyCall = useCallback(() => {
+  // Initiate emergency call via tel: link AND Twilio calls to emergency contacts
+  const initiateEmergencyCall = useCallback(async () => {
+    // First, dial 911 directly on the device
     window.location.href = `tel:${CANADA_EMERGENCY_NUMBER}`;
     
     // Update SOS record that emergency was called
@@ -112,8 +113,40 @@ export function useClientSOS(bookingId?: string) {
         .then(({ error }) => {
           if (error) console.error('Error updating emergency_called:', error);
         });
+
+      // Trigger Twilio calls to emergency contacts simultaneously
+      try {
+        console.log('Initiating Twilio emergency calls...');
+        const { data, error } = await supabase.functions.invoke('twilio-emergency-calls', {
+          body: {
+            sos_id: sosIdRef.current,
+            client_name: user?.email?.split('@')[0] || 'Client',
+            location: location ? { lat: location.lat, lng: location.lng } : undefined,
+            message: 'Emergency SOS triggered. Please respond immediately.',
+          },
+        });
+
+        if (error) {
+          console.error('Twilio emergency calls error:', error);
+          toast.error('Emergency contacts call failed');
+        } else {
+          console.log('Twilio calls result:', data);
+          if (data?.calls_made > 0) {
+            toast.success(`Calling ${data.calls_made} emergency contact(s)`, {
+              description: 'Your emergency contacts are being notified by phone.',
+              duration: 5000,
+            });
+          } else if (data?.calls_made === 0) {
+            toast.warning('No emergency contacts configured', {
+              description: 'Add emergency contacts in your profile settings.',
+            });
+          }
+        }
+      } catch (err) {
+        console.error('Failed to trigger Twilio calls:', err);
+      }
     }
-  }, []);
+  }, [user, location]);
 
   // Start SOS with countdown
   const startSOS = useCallback(async (message?: string) => {
