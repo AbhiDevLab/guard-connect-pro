@@ -18,6 +18,7 @@ import { NotificationSettings } from "@/components/notifications/NotificationSet
 import { VerificationWidget } from "@/components/guard/VerificationWidget";
 import { CertificationsWidget } from "@/components/guard/CertificationsWidget";
 import { AvailabilityCalendar } from "@/components/guard/AvailabilityCalendar";
+import { ReviewsList } from "@/components/client/ReviewDialog";
 
 interface GuardProfile {
   id: string;
@@ -181,6 +182,7 @@ const GuardProfile = () => {
         <Tabs defaultValue="profile" className="space-y-6">
           <TabsList className="flex-wrap h-auto gap-1">
             <TabsTrigger value="profile">Profile</TabsTrigger>
+            <TabsTrigger value="reviews">Reviews</TabsTrigger>
             <TabsTrigger value="verification">Verification</TabsTrigger>
             <TabsTrigger value="certifications">Certifications</TabsTrigger>
             <TabsTrigger value="availability">Availability</TabsTrigger>
@@ -274,6 +276,19 @@ const GuardProfile = () => {
                 </div>
               </div>
             </div>
+          </TabsContent>
+
+          {/* Reviews Tab */}
+          <TabsContent value="reviews">
+            {profile && (
+              <div className="glass-card p-6">
+                <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
+                  <Star className="w-5 h-5 text-yellow-500 fill-yellow-500" />
+                  Client Reviews
+                </h3>
+                <ReviewsList guardId={profile.id} />
+              </div>
+            )}
           </TabsContent>
 
           {/* Verification Tab */}
