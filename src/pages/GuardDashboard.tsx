@@ -1,20 +1,20 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { 
-  Shield, Clock, MapPin, AlertTriangle, CheckCircle, 
-  Camera, Bell, Play, Square, Loader2 
+  Shield, Clock, MapPin, CheckCircle, 
+  Camera, Bell, Play, Square, Loader2, AlertTriangle 
 } from "lucide-react";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { AlertCard, Alert } from "@/components/dashboard/AlertCard";
 import { GPSTrackingWidget } from "@/components/guard/GPSTrackingWidget";
 import { IncidentReportDialog } from "@/components/guard/IncidentReportDialog";
+import { GuardSOSButton } from "@/components/guard/GuardSOSButton";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { useShifts } from "@/hooks/useShifts";
-import { useSOS } from "@/hooks/useSOS";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -30,10 +30,6 @@ const GuardDashboard = () => {
     checkOut, 
     completeCheckpoint 
   } = useShifts();
-  const { sendSOS, sending: sosSending, activeSOS, cancelSOS } = useSOS(
-    guardId, 
-    activeShift?.booking_id || undefined
-  );
   const [activeBooking, setActiveBooking] = useState<any>(null);
   const [incidents, setIncidents] = useState<Alert[]>([]);
 
@@ -101,17 +97,6 @@ const GuardDashboard = () => {
     }
   };
 
-  const handleSOS = async () => {
-    if (activeSOS) {
-      if (window.confirm('Cancel SOS alert?')) {
-        await cancelSOS();
-      }
-    } else {
-      if (window.confirm('Send SOS Emergency Alert? This will notify supervisors and clients immediately.')) {
-        await sendSOS();
-      }
-    }
-  };
 
   const userName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Guard';
   const completedCheckpoints = checkpoints.filter(cp => cp.completed_at).length;
@@ -150,20 +135,11 @@ const GuardDashboard = () => {
                   : 'No active shift'}
             </p>
           </div>
-          <Button 
-            variant={activeSOS ? "outline" : "destructive"}
-            size="lg" 
-            className="gap-2" 
-            onClick={handleSOS}
-            disabled={sosSending}
-          >
-            {sosSending ? (
-              <Loader2 className="w-5 h-5 animate-spin" />
-            ) : (
-              <AlertTriangle className="w-5 h-5" />
-            )}
-            {activeSOS ? 'Cancel SOS' : 'SOS Emergency'}
-          </Button>
+          <GuardSOSButton 
+            guardId={guardId} 
+            bookingId={activeShift?.booking_id || activeBooking?.id}
+            variant="compact"
+          />
         </div>
 
         {/* GPS Tracking + Current Shift */}
