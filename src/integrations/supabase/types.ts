@@ -411,6 +411,146 @@ export type Database = {
           },
         ]
       }
+      guard_registration_details: {
+        Row: {
+          available_days:
+            | Database["public"]["Enums"]["availability_days"]
+            | null
+          can_do_mobile_patrol: boolean | null
+          city: string | null
+          created_at: string
+          current_address: string | null
+          date_of_birth: string | null
+          declaration_signed: boolean | null
+          declaration_signed_at: string | null
+          emergency_contact_name: string | null
+          emergency_contact_phone: string | null
+          emergency_contact_relationship: string | null
+          fathers_spouse_name: string | null
+          first_aid_cpr_expiry: string | null
+          gender: Database["public"]["Enums"]["gender_type"] | null
+          gov_id_expiry: string | null
+          gov_id_number: string | null
+          gov_id_type: Database["public"]["Enums"]["gov_id_type"] | null
+          guard_id: string
+          has_fire_watch: boolean | null
+          has_first_aid_cpr: boolean | null
+          has_smart_serve: boolean | null
+          has_use_of_force: boolean | null
+          has_whmis: boolean | null
+          id: string
+          legally_allowed_to_work: boolean | null
+          other_certifications: string | null
+          postal_code: string | null
+          preferred_shift:
+            | Database["public"]["Enums"]["shift_preference"]
+            | null
+          previous_company_name: string | null
+          province: string | null
+          registration_completed: boolean | null
+          security_license_expiry: string | null
+          security_license_number: string | null
+          sin_last_three: string | null
+          sites_worked: string[] | null
+          total_experience_months: number | null
+          updated_at: string
+        }
+        Insert: {
+          available_days?:
+            | Database["public"]["Enums"]["availability_days"]
+            | null
+          can_do_mobile_patrol?: boolean | null
+          city?: string | null
+          created_at?: string
+          current_address?: string | null
+          date_of_birth?: string | null
+          declaration_signed?: boolean | null
+          declaration_signed_at?: string | null
+          emergency_contact_name?: string | null
+          emergency_contact_phone?: string | null
+          emergency_contact_relationship?: string | null
+          fathers_spouse_name?: string | null
+          first_aid_cpr_expiry?: string | null
+          gender?: Database["public"]["Enums"]["gender_type"] | null
+          gov_id_expiry?: string | null
+          gov_id_number?: string | null
+          gov_id_type?: Database["public"]["Enums"]["gov_id_type"] | null
+          guard_id: string
+          has_fire_watch?: boolean | null
+          has_first_aid_cpr?: boolean | null
+          has_smart_serve?: boolean | null
+          has_use_of_force?: boolean | null
+          has_whmis?: boolean | null
+          id?: string
+          legally_allowed_to_work?: boolean | null
+          other_certifications?: string | null
+          postal_code?: string | null
+          preferred_shift?:
+            | Database["public"]["Enums"]["shift_preference"]
+            | null
+          previous_company_name?: string | null
+          province?: string | null
+          registration_completed?: boolean | null
+          security_license_expiry?: string | null
+          security_license_number?: string | null
+          sin_last_three?: string | null
+          sites_worked?: string[] | null
+          total_experience_months?: number | null
+          updated_at?: string
+        }
+        Update: {
+          available_days?:
+            | Database["public"]["Enums"]["availability_days"]
+            | null
+          can_do_mobile_patrol?: boolean | null
+          city?: string | null
+          created_at?: string
+          current_address?: string | null
+          date_of_birth?: string | null
+          declaration_signed?: boolean | null
+          declaration_signed_at?: string | null
+          emergency_contact_name?: string | null
+          emergency_contact_phone?: string | null
+          emergency_contact_relationship?: string | null
+          fathers_spouse_name?: string | null
+          first_aid_cpr_expiry?: string | null
+          gender?: Database["public"]["Enums"]["gender_type"] | null
+          gov_id_expiry?: string | null
+          gov_id_number?: string | null
+          gov_id_type?: Database["public"]["Enums"]["gov_id_type"] | null
+          guard_id?: string
+          has_fire_watch?: boolean | null
+          has_first_aid_cpr?: boolean | null
+          has_smart_serve?: boolean | null
+          has_use_of_force?: boolean | null
+          has_whmis?: boolean | null
+          id?: string
+          legally_allowed_to_work?: boolean | null
+          other_certifications?: string | null
+          postal_code?: string | null
+          preferred_shift?:
+            | Database["public"]["Enums"]["shift_preference"]
+            | null
+          previous_company_name?: string | null
+          province?: string | null
+          registration_completed?: boolean | null
+          security_license_expiry?: string | null
+          security_license_number?: string | null
+          sin_last_three?: string | null
+          sites_worked?: string[] | null
+          total_experience_months?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guard_registration_details_guard_id_fkey"
+            columns: ["guard_id"]
+            isOneToOne: true
+            referencedRelation: "guards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       guard_reviews: {
         Row: {
           booking_id: string
@@ -1099,14 +1239,18 @@ export type Database = {
     Enums: {
       alert_type: "info" | "warning" | "success" | "error"
       app_role: "client" | "guard" | "admin"
+      availability_days: "weekdays" | "weekends" | "all"
       booking_status:
         | "pending"
         | "confirmed"
         | "in_progress"
         | "completed"
         | "cancelled"
+      gender_type: "male" | "female" | "other"
+      gov_id_type: "pr" | "work_permit" | "study_permit" | "citizen"
       recurrence_frequency: "daily" | "weekly" | "biweekly" | "monthly"
       service_type: "event" | "residential" | "commercial" | "personal"
+      shift_preference: "day" | "night" | "both"
       verification_status: "pending" | "in_review" | "approved" | "rejected"
     }
     CompositeTypes: {
@@ -1237,6 +1381,7 @@ export const Constants = {
     Enums: {
       alert_type: ["info", "warning", "success", "error"],
       app_role: ["client", "guard", "admin"],
+      availability_days: ["weekdays", "weekends", "all"],
       booking_status: [
         "pending",
         "confirmed",
@@ -1244,8 +1389,11 @@ export const Constants = {
         "completed",
         "cancelled",
       ],
+      gender_type: ["male", "female", "other"],
+      gov_id_type: ["pr", "work_permit", "study_permit", "citizen"],
       recurrence_frequency: ["daily", "weekly", "biweekly", "monthly"],
       service_type: ["event", "residential", "commercial", "personal"],
+      shift_preference: ["day", "night", "both"],
       verification_status: ["pending", "in_review", "approved", "rejected"],
     },
   },
