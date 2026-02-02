@@ -23,6 +23,7 @@ const BillingHistory = lazy(() => import("@/pages/BillingHistory"));
 
 // Lazy load guard pages
 const GuardDashboard = lazy(() => import("@/pages/GuardDashboard"));
+const GuardRegistration = lazy(() => import("@/pages/GuardRegistration"));
 const GuardProfile = lazy(() => import("@/pages/GuardProfile"));
 const GuardShifts = lazy(() => import("@/pages/GuardShifts"));
 const GuardPatrol = lazy(() => import("@/pages/GuardPatrol"));
@@ -66,6 +67,7 @@ export function AnimatedRoutes() {
           
           {/* Guard Routes */}
           <Route path="/guard" element={<ProtectedRoute requiredRole="guard"><PageTransition><GuardDashboard /></PageTransition></ProtectedRoute>} />
+          <Route path="/guard/register" element={<ProtectedRoute requiredRole="guard"><PageTransition><GuardRegistration /></PageTransition></ProtectedRoute>} />
           <Route path="/guard/profile" element={<ProtectedRoute requiredRole="guard"><PageTransition><GuardProfile /></PageTransition></ProtectedRoute>} />
           <Route path="/guard/shifts" element={<ProtectedRoute requiredRole="guard"><PageTransition><GuardShifts /></PageTransition></ProtectedRoute>} />
           <Route path="/guard/patrol" element={<ProtectedRoute requiredRole="guard"><PageTransition><GuardPatrol /></PageTransition></ProtectedRoute>} />

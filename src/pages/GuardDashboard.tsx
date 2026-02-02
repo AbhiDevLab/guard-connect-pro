@@ -32,12 +32,41 @@ const GuardDashboard = () => {
   } = useShifts();
   const [activeBooking, setActiveBooking] = useState<any>(null);
   const [incidents, setIncidents] = useState<Alert[]>([]);
+  const [checkingRegistration, setCheckingRegistration] = useState(true);
 
   useEffect(() => {
     if (!authLoading && !user) {
       navigate('/auth');
     }
   }, [user, authLoading, navigate]);
+
+  // Check if guard has completed registration
+  useEffect(() => {
+    async function checkRegistration() {
+      if (!guardId) {
+        setCheckingRegistration(false);
+        return;
+      }
+
+      const { data: registration } = await supabase
+        .from('guard_registration_details')
+        .select('registration_completed')
+        .eq('guard_id', guardId)
+        .maybeSingle();
+
+      // If no registration or not completed, redirect to registration
+      if (!registration || !registration.registration_completed) {
+        navigate('/guard/register', { replace: true });
+        return;
+      }
+
+      setCheckingRegistration(false);
+    }
+
+    if (guardId) {
+      checkRegistration();
+    }
+  }, [guardId, navigate]);
 
   // Fetch active booking for this guard
   useEffect(() => {
@@ -106,7 +135,7 @@ const GuardDashboard = () => {
     ? ((Date.now() - new Date(activeShift.check_in_time).getTime()) / (1000 * 60 * 60)).toFixed(1)
     : '0';
 
-  if (authLoading) {
+  if (authLoading || checkingRegistration) {
     return (
       <DashboardLayout role="guard">
         <div className="flex items-center justify-center h-96">
