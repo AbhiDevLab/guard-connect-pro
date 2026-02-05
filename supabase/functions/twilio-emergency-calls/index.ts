@@ -104,24 +104,36 @@ serve(async (req) => {
     console.log(`Found ${contacts.length} emergency contacts`);
 
     // Build TwiML for voice message
+    // Customizable voice message - edit the text below to change what recipients hear
     const locationInfo = location 
-      ? `The emergency location is at latitude ${location.lat.toFixed(4)}, longitude ${location.lng.toFixed(4)}.`
-      : "Location information is not available.";
+      ? `Location coordinates: ${location.lat.toFixed(4)} latitude, ${location.lng.toFixed(4)} longitude.`
+      : "Location is currently being determined.";
     
+    const googleMapsLink = location 
+      ? `https://maps.google.com/?q=${location.lat},${location.lng}`
+      : null;
+    
+    // Main emergency message - CUSTOMIZE THIS TEXT
+    const mainMessage = `
+      Urgent emergency alert from Get A Guards.
+      ${client_name || "A client"} needs immediate assistance.
+      ${message ? `Message: ${message}.` : ""}
+      ${locationInfo}
+      ${googleMapsLink ? `A map link has been sent to your phone.` : ""}
+      Please respond immediately.
+    `.trim().replace(/\s+/g, ' ');
+
     const emergencyMessage = `
       <Response>
-        <Say voice="alice" language="en-US">
-          This is an emergency alert from Get A Guards security application.
-          ${client_name || "A user"} has triggered an SOS emergency alert.
-          ${message ? `The message is: ${message}.` : ""}
-          ${locationInfo}
-          Please respond immediately. This is an automated emergency call.
-          Press any key to acknowledge this alert.
+        <Say voice="Polly.Joanna" language="en-US">
+          ${mainMessage}
         </Say>
+        <Pause length="1"/>
+        <Say voice="Polly.Joanna">Press any key to confirm you received this alert.</Say>
         <Gather numDigits="1" timeout="30">
-          <Say voice="alice">Press any key to confirm you received this alert.</Say>
+          <Say voice="Polly.Joanna">Waiting for your response.</Say>
         </Gather>
-        <Say voice="alice">No response received. Goodbye.</Say>
+        <Say voice="Polly.Joanna">No response received. We will try again. Goodbye.</Say>
       </Response>
     `.trim();
 
