@@ -57,7 +57,8 @@ const BookGuard = () => {
       start_time: formData.startTime,
       duration_hours: parseInt(formData.duration),
       num_guards: parseInt(formData.guards),
-      notes: formData.notes || undefined
+      notes: formData.notes || undefined,
+      guard_id: preferredGuard?.id // Pass the guard_id if a preferred guard was selected
     });
     
     setLoading(false);

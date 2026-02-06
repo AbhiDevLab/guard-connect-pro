@@ -10,6 +10,7 @@ import { AlertCard, Alert } from "@/components/dashboard/AlertCard";
 import { GPSTrackingWidget } from "@/components/guard/GPSTrackingWidget";
 import { IncidentReportDialog } from "@/components/guard/IncidentReportDialog";
 import { GuardSOSButton } from "@/components/guard/GuardSOSButton";
+import { BookingRequestsCard } from "@/components/guard/BookingRequestsCard";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
@@ -313,8 +314,12 @@ const GuardDashboard = () => {
           />
         </div>
 
-        {/* Recent Activity */}
+        {/* Booking Requests & Recent Incidents */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+          {/* Booking Requests */}
+          <BookingRequestsCard guardId={guardId} />
+
+          {/* Recent Incidents */}
           <div>
             <h2 className="text-xl font-semibold text-foreground mb-4">Recent Incidents</h2>
             {incidents.length > 0 ? (
@@ -330,55 +335,55 @@ const GuardDashboard = () => {
               </div>
             )}
           </div>
+        </div>
 
-          {/* Quick Actions */}
-          <div>
-            <h2 className="text-xl font-semibold text-foreground mb-4">Quick Actions</h2>
-            <div className="grid grid-cols-2 gap-4">
-              <IncidentReportDialog
-                guardId={guardId}
-                bookingId={activeBooking?.id}
-                shiftId={activeShift?.id}
-                trigger={
-                  <Button variant="glass" className="h-24 flex-col gap-2 w-full">
-                    <Camera className="w-8 h-8" />
-                    <span>Report Incident</span>
-                  </Button>
+        {/* Quick Actions */}
+        <div>
+          <h2 className="text-xl font-semibold text-foreground mb-4">Quick Actions</h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <IncidentReportDialog
+              guardId={guardId}
+              bookingId={activeBooking?.id}
+              shiftId={activeShift?.id}
+              trigger={
+                <Button variant="glass" className="h-24 flex-col gap-2 w-full">
+                  <Camera className="w-8 h-8" />
+                  <span>Report Incident</span>
+                </Button>
+              }
+            />
+            <Button 
+              variant="glass" 
+              className="h-24 flex-col gap-2"
+              onClick={() => navigate('/guard/profile')}
+            >
+              <Bell className="w-8 h-8" />
+              <span>My Profile</span>
+            </Button>
+            <Button 
+              variant="glass" 
+              className="h-24 flex-col gap-2"
+              onClick={() => {
+                const uncompletedCheckpoint = checkpoints.find(cp => !cp.completed_at);
+                if (uncompletedCheckpoint) {
+                  completeCheckpoint(uncompletedCheckpoint.id);
+                } else {
+                  toast.info('All checkpoints completed!');
                 }
-              />
-              <Button 
-                variant="glass" 
-                className="h-24 flex-col gap-2"
-                onClick={() => navigate('/guard/profile')}
-              >
-                <Bell className="w-8 h-8" />
-                <span>My Profile</span>
-              </Button>
-              <Button 
-                variant="glass" 
-                className="h-24 flex-col gap-2"
-                onClick={() => {
-                  const uncompletedCheckpoint = checkpoints.find(cp => !cp.completed_at);
-                  if (uncompletedCheckpoint) {
-                    completeCheckpoint(uncompletedCheckpoint.id);
-                  } else {
-                    toast.info('All checkpoints completed!');
-                  }
-                }}
-                disabled={!activeShift}
-              >
-                <MapPin className="w-8 h-8" />
-                <span>Mark Checkpoint</span>
-              </Button>
-              <Button 
-                variant="glass" 
-                className="h-24 flex-col gap-2"
-                onClick={activeShift ? handleCheckOut : handleCheckIn}
-              >
-                {activeShift ? <Square className="w-8 h-8" /> : <Play className="w-8 h-8" />}
-                <span>{activeShift ? 'End Shift' : 'Start Shift'}</span>
-              </Button>
-            </div>
+              }}
+              disabled={!activeShift}
+            >
+              <MapPin className="w-8 h-8" />
+              <span>Mark Checkpoint</span>
+            </Button>
+            <Button 
+              variant="glass" 
+              className="h-24 flex-col gap-2"
+              onClick={activeShift ? handleCheckOut : handleCheckIn}
+            >
+              {activeShift ? <Square className="w-8 h-8" /> : <Play className="w-8 h-8" />}
+              <span>{activeShift ? 'End Shift' : 'Start Shift'}</span>
+            </Button>
           </div>
         </div>
       </motion.div>
