@@ -1,13 +1,13 @@
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight, Check, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
 import { Progress } from "@/components/ui/progress";
 import { useGuardRegistration } from "@/hooks/useGuardRegistration";
+import { guardRegistrationSchema, stepValidationFields, type GuardRegistrationFormData } from "@/lib/validations/guardRegistration";
 import { PersonalInfoStep } from "./PersonalInfoStep";
 import { IdentificationStep } from "./IdentificationStep";
 import { SecurityLicenseStep } from "./SecurityLicenseStep";
@@ -17,63 +17,6 @@ import { AvailabilityStep } from "./AvailabilityStep";
 import { ExperienceStep } from "./ExperienceStep";
 import { EmergencyContactStep } from "./EmergencyContactStep";
 import { DeclarationStep } from "./DeclarationStep";
-
-const registrationSchema = z.object({
-  // Personal Info
-  full_name: z.string().min(2, "Full name is required"),
-  fathers_spouse_name: z.string().optional(),
-  date_of_birth: z.string().min(1, "Date of birth is required"),
-  gender: z.enum(["male", "female", "other"]),
-  phone: z.string().min(10, "Valid phone number is required"),
-  email: z.string().email(),
-  current_address: z.string().min(5, "Address is required"),
-  city: z.string().min(2, "City is required"),
-  province: z.string().min(2, "Province is required"),
-  postal_code: z.string().min(3, "Postal code is required"),
-  
-  // Identification
-  gov_id_type: z.enum(["pr", "work_permit", "study_permit", "citizen"]),
-  gov_id_number: z.string().min(1, "ID number is required"),
-  gov_id_expiry: z.string().min(1, "Expiry date is required"),
-  
-  // Security License
-  security_license_number: z.string().min(1, "License number is required"),
-  security_license_expiry: z.string().min(1, "License expiry is required"),
-  has_first_aid_cpr: z.boolean().default(false),
-  first_aid_cpr_expiry: z.string().optional(),
-  
-  // Certifications
-  has_smart_serve: z.boolean().default(false),
-  has_whmis: z.boolean().default(false),
-  has_use_of_force: z.boolean().default(false),
-  has_fire_watch: z.boolean().default(false),
-  other_certifications: z.string().optional(),
-  
-  // Work Eligibility
-  sin_last_three: z.string().length(3, "Enter last 3 digits of SIN"),
-  legally_allowed_to_work: z.boolean(),
-  
-  // Availability
-  preferred_shift: z.enum(["day", "night", "both"]),
-  available_days: z.enum(["weekdays", "weekends", "all"]),
-  can_do_mobile_patrol: z.boolean().default(false),
-  
-  // Experience
-  previous_company_name: z.string().optional(),
-  total_experience_months: z.number().min(0).default(0),
-  sites_worked: z.array(z.string()).default([]),
-  
-  // Emergency Contact
-  emergency_contact_name: z.string().min(2, "Contact name is required"),
-  emergency_contact_relationship: z.string().min(2, "Relationship is required"),
-  emergency_contact_phone: z.string().min(10, "Valid phone number is required"),
-  
-  // Declaration
-  declaration_agreed: z.boolean().refine(val => val === true, "You must agree to the declaration"),
-  applicant_signature: z.string().min(2, "Signature is required"),
-});
-
-type RegistrationFormData = z.infer<typeof registrationSchema>;
 
 const steps = [
   { id: 1, title: "Personal Info", description: "Basic details" },
@@ -103,8 +46,8 @@ export function GuardRegistrationForm({
   const [currentStep, setCurrentStep] = useState(1);
   const { registration, loading, saving, saveRegistration, completeRegistration, initializeRegistration } = useGuardRegistration(guardId);
 
-  const form = useForm<RegistrationFormData>({
-    resolver: zodResolver(registrationSchema),
+  const form = useForm<GuardRegistrationFormData>({
+    resolver: zodResolver(guardRegistrationSchema),
     defaultValues: {
       full_name: userName || "",
       email: userEmail || "",
@@ -189,7 +132,7 @@ export function GuardRegistrationForm({
       
       Object.entries(existingData).forEach(([key, value]) => {
         if (value !== undefined) {
-          form.setValue(key as keyof RegistrationFormData, value as any);
+          form.setValue(key as keyof GuardRegistrationFormData, value as any);
         }
       });
     }
@@ -198,20 +141,8 @@ export function GuardRegistrationForm({
   const progress = (currentStep / steps.length) * 100;
 
   const validateCurrentStep = async () => {
-    const fieldsToValidate: Record<number, (keyof RegistrationFormData)[]> = {
-      1: ["full_name", "date_of_birth", "gender", "phone", "current_address", "city", "province", "postal_code"],
-      2: ["gov_id_type", "gov_id_number", "gov_id_expiry"],
-      3: ["security_license_number", "security_license_expiry"],
-      4: [],
-      5: ["sin_last_three", "legally_allowed_to_work"],
-      6: ["preferred_shift", "available_days"],
-      7: [],
-      8: ["emergency_contact_name", "emergency_contact_relationship", "emergency_contact_phone"],
-      9: ["declaration_agreed", "applicant_signature"],
-    };
-
-    const fields = fieldsToValidate[currentStep];
-    if (fields.length === 0) return true;
+    const fields = stepValidationFields[currentStep];
+    if (!fields || fields.length === 0) return true;
 
     const result = await form.trigger(fields);
     return result;
