@@ -9,7 +9,7 @@ export interface Booking {
   client_id: string;
   guard_id: string | null;
   service_type: 'event' | 'residential' | 'commercial' | 'personal';
-  status: 'requested' | 'pending' | 'confirmed' | 'in_progress' | 'completed' | 'cancelled';
+  status: 'requested' | 'pending' | 'awaiting_payment' | 'confirmed' | 'in_progress' | 'completed' | 'cancelled';
   location_address: string;
   location_lat: number | null;
   location_lng: number | null;
@@ -229,8 +229,10 @@ export function useBookings() {
   }, [user]);
 
   const activeBookings = bookings.filter(b => 
-    ['requested', 'pending', 'confirmed', 'in_progress'].includes(b.status)
+    ['requested', 'pending', 'awaiting_payment', 'confirmed', 'in_progress'].includes(b.status)
   );
+  
+  const awaitingPaymentBookings = bookings.filter(b => b.status === 'awaiting_payment');
   
   const completedBookings = bookings.filter(b => 
     ['completed', 'cancelled'].includes(b.status)
@@ -239,6 +241,7 @@ export function useBookings() {
   return {
     bookings,
     activeBookings,
+    awaitingPaymentBookings,
     completedBookings,
     loading,
     error,

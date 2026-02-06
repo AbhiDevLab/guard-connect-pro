@@ -4,7 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
 const logStep = (step: string, details?: any) => {
@@ -25,6 +25,11 @@ serve(async (req) => {
     Deno.env.get("SUPABASE_ANON_KEY") ?? ""
   );
 
+  const supabaseAdmin = createClient(
+    Deno.env.get("SUPABASE_URL") ?? "",
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+  );
+
   try {
     logStep("Function started");
     
@@ -40,6 +45,20 @@ serve(async (req) => {
     const user = data.user;
     if (!user?.email) throw new Error("User not authenticated or email not available");
     logStep("User authenticated", { userId: user.id, email: user.email });
+
+    // Verify booking exists and is awaiting payment
+    const { data: booking, error: bookingError } = await supabaseAdmin
+      .from('bookings')
+      .select('*')
+      .eq('id', bookingId)
+      .eq('client_id', user.id)
+      .eq('status', 'awaiting_payment')
+      .single();
+
+    if (bookingError || !booking) {
+      throw new Error("Booking not found or not awaiting payment");
+    }
+    logStep("Booking verified", { bookingId, status: booking.status });
 
     const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") || "", { 
       apiVersion: "2025-08-27.basil" 
@@ -66,14 +85,30 @@ serve(async (req) => {
       ],
       mode: "payment",
       success_url: `${req.headers.get("origin")}/client?payment=success&booking=${bookingId}`,
-      cancel_url: `${req.headers.get("origin")}/book-guard?payment=canceled`,
+      cancel_url: `${req.headers.get("origin")}/client?payment=canceled`,
       metadata: {
         booking_id: bookingId,
         user_id: user.id,
       },
+      // Enable automatic confirmation of payment
+      payment_intent_data: {
+        metadata: {
+          booking_id: bookingId,
+          user_id: user.id,
+        }
+      }
     });
 
     logStep("Payment session created", { sessionId: session.id });
+
+    // Update booking with payment intent info (optional tracking)
+    await supabaseAdmin
+      .from('bookings')
+      .update({ 
+        payment_intent_id: session.id,
+        payment_status: 'pending'
+      })
+      .eq('id', bookingId);
 
     return new Response(JSON.stringify({ url: session.url }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },

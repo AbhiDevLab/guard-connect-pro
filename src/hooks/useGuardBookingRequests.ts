@@ -6,7 +6,7 @@ export interface BookingRequest {
   id: string;
   client_id: string;
   service_type: 'event' | 'residential' | 'commercial' | 'personal';
-  status: 'requested' | 'pending' | 'confirmed' | 'in_progress' | 'completed' | 'cancelled';
+  status: 'requested' | 'pending' | 'awaiting_payment' | 'confirmed' | 'in_progress' | 'completed' | 'cancelled';
   location_address: string;
   location_lat: number | null;
   location_lng: number | null;
@@ -87,9 +87,10 @@ export function useGuardBookingRequests(guardId: string | null) {
     try {
       setResponding(bookingId);
 
+      // Set to awaiting_payment - client must pay before booking is confirmed
       const { error } = await supabase
         .from('bookings')
-        .update({ status: 'confirmed' })
+        .update({ status: 'awaiting_payment' })
         .eq('id', bookingId)
         .eq('guard_id', guardId);
 
@@ -98,13 +99,13 @@ export function useGuardBookingRequests(guardId: string | null) {
       // Get booking details for notification
       const booking = requests.find(r => r.id === bookingId);
       if (booking) {
-        // Notify the client
+        // Notify the client that they need to pay
         await supabase.from('alerts').insert({
           user_id: booking.client_id,
           booking_id: bookingId,
-          type: 'success',
-          title: 'Booking Confirmed!',
-          message: `Your guard has accepted your ${booking.service_type} booking for ${booking.scheduled_date}.`
+          type: 'warning',
+          title: 'Guard Accepted - Payment Required',
+          message: `Your guard has accepted your ${booking.service_type} booking for ${booking.scheduled_date}. Please complete payment to confirm.`
         });
 
         // Try push notification
@@ -113,10 +114,10 @@ export function useGuardBookingRequests(guardId: string | null) {
             body: {
               user_ids: [booking.client_id],
               payload: {
-                title: '✅ Booking Confirmed!',
-                body: `Your guard has accepted your booking for ${booking.scheduled_date}`,
-                tag: 'booking-confirmed',
-                data: { bookingId, type: 'booking_confirmed' }
+                title: '💳 Payment Required',
+                body: `Guard accepted! Complete payment to confirm your booking for ${booking.scheduled_date}`,
+                tag: 'payment-required',
+                data: { bookingId, type: 'payment_required' }
               }
             }
           });
@@ -127,7 +128,7 @@ export function useGuardBookingRequests(guardId: string | null) {
 
       toast({
         title: "Booking Accepted",
-        description: "You have accepted the booking request. The client has been notified."
+        description: "You have accepted the booking. The client will be notified to complete payment."
       });
 
       await fetchRequests();
