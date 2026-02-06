@@ -1241,6 +1241,7 @@ export type Database = {
       app_role: "client" | "guard" | "admin"
       availability_days: "weekdays" | "weekends" | "all"
       booking_status:
+        | "requested"
         | "pending"
         | "confirmed"
         | "in_progress"
@@ -1383,6 +1384,7 @@ export const Constants = {
       app_role: ["client", "guard", "admin"],
       availability_days: ["weekdays", "weekends", "all"],
       booking_status: [
+        "requested",
         "pending",
         "confirmed",
         "in_progress",

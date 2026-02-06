@@ -9,7 +9,7 @@ export interface Booking {
   client_id: string;
   guard_id: string | null;
   service_type: 'event' | 'residential' | 'commercial' | 'personal';
-  status: 'pending' | 'confirmed' | 'in_progress' | 'completed' | 'cancelled';
+  status: 'requested' | 'pending' | 'confirmed' | 'in_progress' | 'completed' | 'cancelled';
   location_address: string;
   location_lat: number | null;
   location_lng: number | null;
@@ -42,6 +42,7 @@ export interface CreateBookingData {
   duration_hours: number;
   num_guards: number;
   notes?: string;
+  guard_id?: string; // Preferred guard to request
 }
 
 export function useBookings() {
@@ -79,12 +80,16 @@ export function useBookings() {
     if (!user) return { error: new Error('Not authenticated') };
 
     try {
-      const totalAmount = bookingData.duration_hours * bookingData.num_guards * 25; // $25/hour/guard
+      const totalAmount = bookingData.duration_hours * bookingData.num_guards * 35; // $35/hour/guard
+
+      // Determine initial status based on whether a guard is selected
+      const initialStatus = bookingData.guard_id ? 'requested' : 'pending';
 
       const { data, error } = await supabase
         .from('bookings')
         .insert({
           client_id: user.id,
+          guard_id: bookingData.guard_id || null,
           service_type: bookingData.service_type,
           location_address: bookingData.location_address,
           scheduled_date: bookingData.scheduled_date,
@@ -93,7 +98,7 @@ export function useBookings() {
           num_guards: bookingData.num_guards,
           total_amount: totalAmount,
           notes: bookingData.notes || null,
-          status: 'pending',
+          status: initialStatus,
           payment_status: 'unpaid'
         })
         .select()
@@ -101,18 +106,58 @@ export function useBookings() {
 
       if (error) throw error;
 
-      // Create alert for booking
+      // Create alert for the client
       await supabase.from('alerts').insert({
         user_id: user.id,
         booking_id: data.id,
         type: 'info',
         title: 'Booking Created',
-        message: `Your ${bookingData.service_type} security booking has been created for ${bookingData.scheduled_date}.`
+        message: `Your ${bookingData.service_type} security booking has been created for ${bookingData.scheduled_date}.${bookingData.guard_id ? ' Waiting for guard to accept.' : ''}`
       });
+
+      // If a guard is assigned, notify the guard
+      if (bookingData.guard_id) {
+        // Get the guard's user_id to create an alert for them
+        const { data: guardData } = await supabase
+          .from('guards')
+          .select('user_id, full_name')
+          .eq('id', bookingData.guard_id)
+          .single();
+
+        if (guardData) {
+          // Create an alert for the guard
+          await supabase.from('alerts').insert({
+            user_id: guardData.user_id,
+            booking_id: data.id,
+            type: 'warning',
+            title: 'New Booking Request',
+            message: `You have a new ${bookingData.service_type} booking request for ${bookingData.scheduled_date} at ${bookingData.start_time}. Please accept or decline.`
+          });
+
+          // Also try to send push notification
+          try {
+            await supabase.functions.invoke('send-push-notification', {
+              body: {
+                user_ids: [guardData.user_id],
+                payload: {
+                  title: '📋 New Booking Request',
+                  body: `${bookingData.service_type} security for ${bookingData.scheduled_date} - Tap to respond`,
+                  tag: 'booking-request',
+                  data: { bookingId: data.id, type: 'booking_request' }
+                }
+              }
+            });
+          } catch (pushErr) {
+            console.log('Push notification failed (guard may not have notifications enabled):', pushErr);
+          }
+        }
+      }
 
       toast({
         title: "Booking Created!",
-        description: "Your guard booking has been submitted successfully."
+        description: bookingData.guard_id 
+          ? "Your booking request has been sent to the guard. They will confirm shortly."
+          : "Your guard booking has been submitted successfully."
       });
 
       await fetchBookings();
@@ -184,7 +229,7 @@ export function useBookings() {
   }, [user]);
 
   const activeBookings = bookings.filter(b => 
-    ['pending', 'confirmed', 'in_progress'].includes(b.status)
+    ['requested', 'pending', 'confirmed', 'in_progress'].includes(b.status)
   );
   
   const completedBookings = bookings.filter(b => 
