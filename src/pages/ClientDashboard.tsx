@@ -4,7 +4,7 @@ import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useBookings } from "@/hooks/useBookings";
 import { useAlerts } from "@/hooks/useAlerts";
@@ -14,13 +14,17 @@ import { useSubscription } from "@/hooks/useSubscription";
 import { FavoriteGuardsList } from "@/components/client/FavoriteGuards";
 import { RecurringBookingsList } from "@/components/client/RecurringBookings";
 import { SOSButton } from "@/components/client/SOSButton";
+import { PendingPaymentsCard } from "@/components/client/PendingPaymentsCard";
 import { useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { formatDistanceToNow, format } from "date-fns";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useToast } from "@/hooks/use-toast";
 
-const statusColors = {
+const statusColors: Record<string, string> = {
   pending: "bg-accent/10 text-accent border-accent/30",
+  requested: "bg-warning/10 text-warning border-warning/30",
+  awaiting_payment: "bg-destructive/10 text-destructive border-destructive/30",
   confirmed: "bg-primary/10 text-primary border-primary/30",
   in_progress: "bg-success/10 text-success border-success/30",
   completed: "bg-muted text-muted-foreground border-border",
@@ -30,11 +34,57 @@ const statusColors = {
 const ClientDashboard = () => {
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
-  const { activeBookings, completedBookings, loading: bookingsLoading } = useBookings();
+  const [searchParams] = useSearchParams();
+  const { toast } = useToast();
+  const { activeBookings, awaitingPaymentBookings, completedBookings, loading: bookingsLoading, refetch } = useBookings();
   const { alerts, unreadCount } = useAlerts();
   const { favorites } = useFavoriteGuards();
   const { recurringBookings } = useRecurringBookings();
   const { subscribed, tier, tierConfig, getDiscount, subscriptionEnd, openCustomerPortal } = useSubscription();
+
+  // Handle payment success redirect
+  useEffect(() => {
+    const paymentStatus = searchParams.get('payment');
+    const bookingId = searchParams.get('booking');
+    
+    if (paymentStatus === 'success' && bookingId) {
+      // Verify the payment and confirm the booking
+      const verifyPayment = async () => {
+        try {
+          const { supabase } = await import('@/integrations/supabase/client');
+          const { data, error } = await supabase.functions.invoke('verify-payment', {
+            body: { bookingId }
+          });
+
+          if (error) throw error;
+
+          if (data?.verified) {
+            toast({
+              title: "Payment Successful! 🎉",
+              description: "Your booking has been confirmed. Your guard will be ready on the scheduled date."
+            });
+          } else {
+            toast({
+              title: "Payment Processing",
+              description: "Your payment is being processed. We'll update your booking shortly."
+            });
+          }
+        } catch (err) {
+          console.error('Payment verification error:', err);
+          toast({
+            title: "Payment Received",
+            description: "Your payment was received. Refreshing your bookings..."
+          });
+        }
+        
+        // Clear the URL params and refresh
+        navigate('/client', { replace: true });
+        refetch();
+      };
+
+      verifyPayment();
+    }
+  }, [searchParams, toast, navigate, refetch]);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -126,6 +176,14 @@ const ClientDashboard = () => {
             color="primary"
           />
         </div>
+
+        {/* Pending Payments - Show prominently if any */}
+        {awaitingPaymentBookings.length > 0 && (
+          <PendingPaymentsCard 
+            bookings={awaitingPaymentBookings} 
+            onPaymentComplete={refetch}
+          />
+        )}
 
         {/* Main Content Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

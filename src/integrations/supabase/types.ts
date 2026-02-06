@@ -1247,6 +1247,7 @@ export type Database = {
         | "in_progress"
         | "completed"
         | "cancelled"
+        | "awaiting_payment"
       gender_type: "male" | "female" | "other"
       gov_id_type: "pr" | "work_permit" | "study_permit" | "citizen"
       recurrence_frequency: "daily" | "weekly" | "biweekly" | "monthly"
@@ -1390,6 +1391,7 @@ export const Constants = {
         "in_progress",
         "completed",
         "cancelled",
+        "awaiting_payment",
       ],
       gender_type: ["male", "female", "other"],
       gov_id_type: ["pr", "work_permit", "study_permit", "citizen"],
