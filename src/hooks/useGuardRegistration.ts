@@ -59,6 +59,29 @@ export interface GuardRegistrationData {
   declaration_signed_at?: string;
 }
 
+// Fields that exist in the guard_registration_details table
+const DATABASE_FIELDS = [
+  'fathers_spouse_name', 'date_of_birth', 'gender',
+  'current_address', 'city', 'province', 'postal_code',
+  'gov_id_type', 'gov_id_number', 'gov_id_expiry',
+  'security_license_number', 'security_license_expiry',
+  'has_first_aid_cpr', 'first_aid_cpr_expiry',
+  'has_smart_serve', 'has_whmis', 'has_use_of_force', 'has_fire_watch',
+  'other_certifications', 'sin_last_three', 'legally_allowed_to_work',
+  'preferred_shift', 'available_days', 'can_do_mobile_patrol',
+  'previous_company_name', 'total_experience_months', 'sites_worked',
+  'emergency_contact_name', 'emergency_contact_relationship',
+  'emergency_contact_phone', 'registration_completed',
+  'declaration_signed', 'declaration_signed_at'
+];
+
+// Filter form data to only include fields that exist in the database
+const filterForDatabase = (data: Record<string, any>): Record<string, any> => {
+  return Object.fromEntries(
+    Object.entries(data).filter(([key]) => DATABASE_FIELDS.includes(key))
+  );
+};
+
 export function useGuardRegistration(guardId?: string) {
   const { user } = useAuth();
   const [registration, setRegistration] = useState<GuardRegistrationData | null>(null);
@@ -126,9 +149,12 @@ export function useGuardRegistration(guardId?: string) {
       }
     }
 
+    // Filter data to only include database-valid fields
+    const filteredData = filterForDatabase(data);
+
     const { error } = await supabase
       .from('guard_registration_details')
-      .update(data)
+      .update(filteredData)
       .eq('guard_id', guardId);
 
     if (error) {
@@ -137,30 +163,51 @@ export function useGuardRegistration(guardId?: string) {
       return { error };
     }
 
+    // Update phone in guards table if provided (phone comes from form but stored in guards table)
+    const formData = data as Record<string, any>;
+    if (formData.phone) {
+      await supabase
+        .from('guards')
+        .update({ phone: formData.phone })
+        .eq('id', guardId);
+    }
+
     await fetchRegistration();
     setSaving(false);
     return { data: true };
   };
 
-  const completeRegistration = async (data: Partial<GuardRegistrationData>) => {
+  const completeRegistration = async (data: Partial<GuardRegistrationData> & { phone?: string }) => {
     if (!guardId) return { error: 'No guard ID' };
 
     setSaving(true);
 
+    // Filter data and add completion fields
+    const filteredData = filterForDatabase(data);
+    const updateData = {
+      ...filteredData,
+      registration_completed: true,
+      declaration_signed: true,
+      declaration_signed_at: new Date().toISOString()
+    };
+
     const { error } = await supabase
       .from('guard_registration_details')
-      .update({
-        ...data,
-        registration_completed: true,
-        declaration_signed: true,
-        declaration_signed_at: new Date().toISOString()
-      })
+      .update(updateData)
       .eq('guard_id', guardId);
 
     if (error) {
       toast.error('Failed to complete registration');
       setSaving(false);
       return { error };
+    }
+
+    // Update phone in guards table if provided
+    if (data.phone) {
+      await supabase
+        .from('guards')
+        .update({ phone: data.phone })
+        .eq('id', guardId);
     }
 
     await fetchRegistration();
