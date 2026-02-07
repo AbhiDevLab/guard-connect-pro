@@ -148,6 +148,37 @@ export function useClientSOS(bookingId?: string) {
     }
   }, [user, location]);
 
+  // Trigger smart siren devices
+  const triggerSmartSiren = useCallback(async (sosId: string, action: 'start' | 'stop') => {
+    try {
+      console.log(`Triggering smart siren: ${action} for SOS ${sosId}`);
+      const { data, error } = await supabase.functions.invoke('trigger-smart-siren', {
+        body: {
+          sos_id: sosId,
+          client_id: user?.id,
+          action,
+        },
+      });
+
+      if (error) {
+        console.error('Smart siren trigger error:', error);
+        return;
+      }
+
+      if (data?.triggered > 0) {
+        console.log(`Smart siren triggered: ${data.triggered} device(s)`);
+        if (action === 'start') {
+          toast.success('🔊 Smart siren activated!', {
+            description: 'Your home alarm is sounding.',
+            duration: 3000,
+          });
+        }
+      }
+    } catch (err) {
+      console.error('Failed to trigger smart siren:', err);
+    }
+  }, [user]);
+
   // Start SOS with countdown
   const startSOS = useCallback(async (message?: string) => {
     if (!user) {
@@ -198,7 +229,8 @@ export function useClientSOS(bookingId?: string) {
         duration: 5000,
       });
 
-      // Start countdown
+      // Trigger smart siren immediately
+      triggerSmartSiren(data.id, 'start');
       setCountdown(COUNTDOWN_SECONDS);
       
       countdownRef.current = setInterval(() => {
@@ -225,7 +257,7 @@ export function useClientSOS(bookingId?: string) {
     } finally {
       setSending(false);
     }
-  }, [user, bookingId, location, startLocationTracking, stopLocationTracking, initiateEmergencyCall]);
+  }, [user, bookingId, location, startLocationTracking, stopLocationTracking, initiateEmergencyCall, triggerSmartSiren]);
 
   // Call now - skip countdown and call immediately
   const callNow = useCallback(() => {
@@ -249,6 +281,11 @@ export function useClientSOS(bookingId?: string) {
     // Stop location tracking
     stopLocationTracking();
 
+    // Stop smart siren
+    if (activeSOS) {
+      triggerSmartSiren(activeSOS, 'stop');
+    }
+
     // Update SOS record as cancelled
     if (activeSOS) {
       const { error } = await supabase
@@ -268,7 +305,7 @@ export function useClientSOS(bookingId?: string) {
     setActiveSOS(null);
     sosIdRef.current = null;
     toast.success('SOS alert cancelled');
-  }, [activeSOS, stopLocationTracking]);
+  }, [activeSOS, stopLocationTracking, triggerSmartSiren]);
 
   // Resolve SOS (after help received)
   const resolveSOS = useCallback(async () => {
@@ -283,6 +320,9 @@ export function useClientSOS(bookingId?: string) {
 
     // Stop location tracking
     stopLocationTracking();
+
+    // Stop smart siren
+    triggerSmartSiren(activeSOS, 'stop');
 
     const { error } = await supabase
       .from('sos_alerts')
@@ -300,7 +340,7 @@ export function useClientSOS(bookingId?: string) {
     setActiveSOS(null);
     sosIdRef.current = null;
     toast.success('SOS alert resolved. Stay safe!');
-  }, [activeSOS, stopLocationTracking]);
+  }, [activeSOS, stopLocationTracking, triggerSmartSiren]);
 
   // Cleanup on unmount
   useEffect(() => {

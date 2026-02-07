@@ -32,3 +32,6 @@ verify_jwt = false
 
 [functions.broadcast-booking-alert]
 verify_jwt = false
+
+[functions.trigger-smart-siren]
+verify_jwt = false
