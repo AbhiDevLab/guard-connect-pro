@@ -1,89 +1,174 @@
-# Uber-Style Broadcast Booking System for Guards
 
-## Status: ✅ IMPLEMENTED
 
----
+# Smart Home Siren Integration with SOS Button
 
-## What Was Built
+## Overview
 
-### 1. Database Changes ✅
-- Added RLS policy "Guards can view open booking requests" - allows guards to see pending bookings with no guard assigned
-- Added RLS policy "Guards can claim open bookings" - allows guards to claim unclaimed bookings atomically
-
-### 2. Broadcast Notification Edge Function ✅
-- Created `supabase/functions/broadcast-booking-alert/index.ts`
-- Sends push notifications to ALL guards when a new booking is created
-- Creates in-app alerts for every guard simultaneously
-- Registered in `supabase/config.toml`
-
-### 3. Updated Booking Creation ✅
-- Modified `src/hooks/useBookings.ts`
-- Bookings without a specific guard are broadcast to all guards (status: 'pending')
-- Bookings with a preferred guard go directly to that guard (status: 'requested')
-- Calls broadcast-booking-alert edge function for fleet-wide notifications
-
-### 4. Guard Requests Hook ✅
-- Modified `src/hooks/useGuardBookingRequests.ts`
-- Fetches BOTH direct requests AND open broadcast requests
-- Added `claimRequest()` with race-condition protection using atomic update
-- Real-time subscription catches all booking changes instantly
-
-### 5. UI Components ✅
-- Updated `src/components/guard/BookingRequestsCard.tsx`
-- Visual distinction between "Direct Requests" (gold/warning) and "Open Jobs" (green/success)
-- "Claim This Job" button for broadcast requests (single action)
-- Accept/Decline buttons for direct requests
-- Separated sections for clarity
-
-### 6. Booking Page Update ✅
-- Updated `src/pages/BookGuard.tsx`
-- Shows "All guards will be notified" when no specific guard selected
-- Shows "Requesting: [Guard Name]" when specific guard selected
+Integrate IoT smart sirens (like YoLink) with the existing SOS system so that when a client triggers an emergency, their home siren sounds a loud alarm (110dB) to attract immediate attention and deter threats.
 
 ---
 
-## Flow Summary
+## How It Works
 
-```
-CLIENT CREATES BOOKING
-        │
-        ├── With preferred guard? ──► Direct request to that guard only
-        │                              (status: 'requested')
-        │
-        └── No preferred guard? ──► Broadcast to ALL guards
-                                    (status: 'pending')
-                                    │
-                                    ▼
-                            All guards see it in real-time
-                                    │
-                                    ▼
-                            First guard to click "Claim" wins
-                            (atomic update prevents race conditions)
-                                    │
-                                    ▼
-                            Booking moves to 'awaiting_payment'
-                            Client notified to complete payment
+When a client presses the SOS button:
+1. Current: 911 auto-dial + Twilio calls to emergency contacts + push notifications
+2. **New**: Trigger the client's configured smart siren to sound a loud alarm
+
+The siren will continue sounding until:
+- The SOS is cancelled by the client
+- The SOS is resolved
+- A timeout period expires (configurable, e.g., 5 minutes)
+
+---
+
+## Integration Options
+
+YoLink sirens can be triggered through **two main methods**:
+
+### Option A: IFTTT Webhook (Recommended - Easiest Setup)
+- Client creates a free IFTTT account and links their YoLink
+- IFTTT provides a webhook URL that triggers their siren
+- Client pastes this URL into our app settings
+- Our backend calls this URL when SOS is triggered
+
+**Pros**: Simple setup, no API keys needed, works with many device brands
+**Cons**: Slight delay (~2-5 seconds), requires IFTTT account
+
+### Option B: Direct YoLink API (Advanced)
+- Requires YoLink developer credentials (UAC token)
+- Direct API call to `Siren.setState` endpoint
+- Faster response (~1 second)
+
+**Pros**: Faster, more reliable
+**Cons**: More complex setup, requires tech knowledge
+
+---
+
+## Implementation Plan
+
+### 1. Database: Store Client Siren Configuration
+
+Create a new table to store each client's smart device settings:
+
+```text
+Table: client_smart_devices
+- id (UUID, primary key)
+- client_id (UUID, references auth.users)
+- device_type (enum: 'siren', 'camera', 'light')
+- device_brand (text: 'yolink', 'ifttt', 'home_assistant', 'other')
+- webhook_url (text, encrypted)
+- device_name (text, e.g., "Living Room Siren")
+- is_enabled (boolean)
+- last_triggered_at (timestamp)
+- created_at / updated_at
 ```
 
----
+RLS policies ensure clients can only manage their own devices.
 
-## Race Condition Protection
+### 2. Settings UI: Add "Smart Devices" Tab
 
-The `claimRequest()` function uses an atomic update:
-```javascript
-.eq('id', bookingId)
-.is('guard_id', null)  // Only succeeds if still unclaimed
-.eq('status', 'pending')
+Add a new tab to the Settings page (`src/pages/Settings.tsx`) where clients can:
+- Add/remove smart siren devices
+- Configure webhook URLs (with validation)
+- Test their siren connection
+- Enable/disable the integration
+
+The UI will include:
+- Step-by-step instructions for setting up IFTTT
+- A "Test Siren" button to verify the connection
+- Toggle to enable/disable automatic triggering
+
+### 3. Backend: Trigger Siren Edge Function
+
+Create a new edge function `trigger-smart-siren/index.ts` that:
+- Accepts an SOS alert ID and action (start/stop)
+- Fetches the client's configured devices
+- Calls each webhook URL to trigger the siren
+- Logs the result for debugging
+
+### 4. Integrate with SOS Flow
+
+Modify `useClientSOS.ts` to call the siren trigger function when:
+- SOS is started (sound alarm)
+- SOS is cancelled or resolved (stop alarm)
+
+The flow becomes:
+```text
+Client presses SOS → 
+  1. Create SOS record in database
+  2. Start GPS tracking
+  3. Begin 10-second countdown
+  4. [NEW] Trigger smart siren webhook
+  5. After countdown: dial 911 + call emergency contacts
 ```
 
-If two guards click simultaneously, only one succeeds. The other sees "Already Claimed" toast.
+---
+
+## Technical Details
+
+### Edge Function: trigger-smart-siren
+
+```typescript
+// Pseudocode
+async function handler(req) {
+  const { sos_id, action } = await req.json();
+  
+  // Get SOS alert to find client_id
+  const sosAlert = await getSOSAlert(sos_id);
+  
+  // Get client's configured devices
+  const devices = await getClientDevices(sosAlert.client_id);
+  
+  // Trigger each enabled siren
+  for (const device of devices) {
+    if (device.device_type === 'siren' && device.is_enabled) {
+      await fetch(device.webhook_url, {
+        method: 'POST',
+        body: JSON.stringify({ action }) // 'start' or 'stop'
+      });
+    }
+  }
+  
+  return { triggered: devices.length };
+}
+```
+
+### IFTTT Setup Instructions (for UI)
+
+The settings page will include a guide:
+1. Go to ifttt.com and create a free account
+2. Search for "Webhooks" and connect it
+3. Search for "YoLink" and connect your account
+4. Create an Applet: "If Webhook received, Then Start YoLink siren"
+5. Copy your Webhook URL and paste it in our app
 
 ---
 
-## Acceptance Lock
+## Files to Create/Modify
 
-Once a guard accepts/claims a booking:
-- Status changes to `awaiting_payment`
-- No UI option to decline after acceptance
-- RLS policy prevents status rollback
-- Guard is committed to the job
+| File | Action | Purpose |
+|------|--------|---------|
+| `supabase/migrations/xxx_client_smart_devices.sql` | Create | New table for device storage |
+| `supabase/functions/trigger-smart-siren/index.ts` | Create | Backend webhook caller |
+| `src/hooks/useSmartDevices.ts` | Create | CRUD operations for devices |
+| `src/components/settings/SmartDevicesSettings.tsx` | Create | UI for device management |
+| `src/pages/Settings.tsx` | Modify | Add "Smart Devices" tab |
+| `src/hooks/useClientSOS.ts` | Modify | Trigger siren on SOS |
+
+---
+
+## Future Enhancements
+
+Once the basic integration is working, we can expand to support:
+- Smart lights (flash red during emergency)
+- Smart cameras (start recording)
+- Home Assistant direct integration
+- Multiple sirens in different locations
+- Scheduled test reminders
+
+---
+
+## Summary
+
+This implementation adds IoT siren support to your SOS system through a flexible webhook-based approach that works with IFTTT (easy) or direct API calls (advanced). Clients configure their devices in Settings, and when they trigger SOS, their home siren sounds automatically to attract attention and deter threats.
+
