@@ -105,57 +105,162 @@ export function SmartDevicesSettings() {
           </div>
         </div>
 
-        {/* Setup Instructions */}
+        {/* Interactive Step-by-Step Setup Guide */}
         <Accordion type="single" collapsible className="w-full">
           <AccordionItem value="setup" className="border-border">
             <AccordionTrigger className="text-sm font-medium hover:no-underline">
               <div className="flex items-center gap-2">
-                <HelpCircle className="w-4 h-4" />
-                How to set up IFTTT with YoLink Siren
+                <HelpCircle className="w-4 h-4 text-primary" />
+                <span className="text-foreground">📖 Step-by-Step Setup Guide</span>
               </div>
             </AccordionTrigger>
-            <AccordionContent className="text-sm text-muted-foreground space-y-3 pt-2">
-              <ol className="list-decimal list-inside space-y-2">
-                <li>
-                  Go to{' '}
+            <AccordionContent className="pt-4 space-y-4">
+              {/* Intro */}
+              <div className="p-3 rounded-lg bg-muted/30 border border-border text-sm">
+                <p className="text-muted-foreground">
+                  This guide will help you connect your <strong>YoLink siren</strong> using{' '}
+                  <strong>IFTTT</strong> (a free automation service). It takes about <strong>5 minutes</strong>.
+                </p>
+              </div>
+
+              {/* Step 1 */}
+              <div className="flex gap-4">
+                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold text-sm">
+                  1
+                </div>
+                <div className="flex-1 space-y-2">
+                  <h4 className="font-medium text-foreground">Create an IFTTT Account</h4>
+                  <p className="text-sm text-muted-foreground">
+                    IFTTT (If This Then That) is a free service that connects your devices.
+                  </p>
                   <a 
-                    href="https://ifttt.com" 
+                    href="https://ifttt.com/join" 
                     target="_blank" 
                     rel="noopener noreferrer"
-                    className="text-primary hover:underline inline-flex items-center gap-1"
+                    className="inline-flex items-center gap-2 px-3 py-2 rounded-md bg-primary/10 text-primary text-sm font-medium hover:bg-primary/20 transition-colors"
                   >
-                    ifttt.com <ExternalLink className="w-3 h-3" />
+                    Open IFTTT Signup <ExternalLink className="w-4 h-4" />
                   </a>
-                  {' '}and create a free account
-                </li>
-                <li>Search for "Webhooks" and connect it to your account</li>
-                <li>Search for "YoLink" and connect your YoLink account</li>
-                <li>
-                  Create a new Applet:
-                  <ul className="list-disc list-inside ml-4 mt-1 space-y-1">
-                    <li><strong>If:</strong> Select "Webhooks" → "Receive a web request"</li>
-                    <li><strong>Event Name:</strong> Enter "sos_siren"</li>
-                    <li><strong>Then:</strong> Select "YoLink" → "Trigger siren"</li>
-                  </ul>
-                </li>
-                <li>
-                  Go to{' '}
+                </div>
+              </div>
+
+              {/* Step 2 */}
+              <div className="flex gap-4">
+                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold text-sm">
+                  2
+                </div>
+                <div className="flex-1 space-y-2">
+                  <h4 className="font-medium text-foreground">Connect Webhooks Service</h4>
+                  <p className="text-sm text-muted-foreground">
+                    Search for <strong>"Webhooks"</strong> in IFTTT and connect it to your account. 
+                    This allows GetAGuards to send alerts to your siren.
+                  </p>
                   <a 
                     href="https://ifttt.com/maker_webhooks" 
                     target="_blank" 
                     rel="noopener noreferrer"
-                    className="text-primary hover:underline inline-flex items-center gap-1"
+                    className="inline-flex items-center gap-2 px-3 py-2 rounded-md bg-primary/10 text-primary text-sm font-medium hover:bg-primary/20 transition-colors"
                   >
-                    Webhooks settings <ExternalLink className="w-3 h-3" />
+                    Connect Webhooks <ExternalLink className="w-4 h-4" />
                   </a>
-                  {' '}→ Documentation
-                </li>
-                <li>Copy your unique webhook URL (it includes your key)</li>
-                <li>Paste the URL below and replace <code>{'{event}'}</code> with "sos_siren"</li>
-              </ol>
-              <p className="text-xs bg-muted/50 p-2 rounded font-mono">
-                Example: https://maker.ifttt.com/trigger/sos_siren/with/key/YOUR_KEY
-              </p>
+                </div>
+              </div>
+
+              {/* Step 3 */}
+              <div className="flex gap-4">
+                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold text-sm">
+                  3
+                </div>
+                <div className="flex-1 space-y-2">
+                  <h4 className="font-medium text-foreground">Connect YoLink Service</h4>
+                  <p className="text-sm text-muted-foreground">
+                    Search for <strong>"YoLink"</strong> in IFTTT and sign in with your YoLink account 
+                    (the same account you use in the YoLink app).
+                  </p>
+                  <a 
+                    href="https://ifttt.com/yolink" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-3 py-2 rounded-md bg-primary/10 text-primary text-sm font-medium hover:bg-primary/20 transition-colors"
+                  >
+                    Connect YoLink <ExternalLink className="w-4 h-4" />
+                  </a>
+                </div>
+              </div>
+
+              {/* Step 4 */}
+              <div className="flex gap-4">
+                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold text-sm">
+                  4
+                </div>
+                <div className="flex-1 space-y-3">
+                  <h4 className="font-medium text-foreground">Create Your Applet</h4>
+                  <p className="text-sm text-muted-foreground">
+                    Create a new Applet with these settings:
+                  </p>
+                  <div className="p-3 rounded-lg bg-secondary/50 border border-border space-y-2 text-sm">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold uppercase bg-primary/20 text-primary px-2 py-0.5 rounded">IF</span>
+                      <span className="text-muted-foreground">Webhooks → Receive a web request</span>
+                    </div>
+                    <div className="flex items-center gap-2 ml-4">
+                      <span className="text-xs font-medium text-muted-foreground">Event Name:</span>
+                      <code className="px-2 py-0.5 bg-muted rounded text-foreground font-mono">sos_siren</code>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold uppercase bg-success/20 text-success px-2 py-0.5 rounded">THEN</span>
+                      <span className="text-muted-foreground">YoLink → Trigger siren</span>
+                    </div>
+                  </div>
+                  <a 
+                    href="https://ifttt.com/create" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-3 py-2 rounded-md bg-primary/10 text-primary text-sm font-medium hover:bg-primary/20 transition-colors"
+                  >
+                    Create New Applet <ExternalLink className="w-4 h-4" />
+                  </a>
+                </div>
+              </div>
+
+              {/* Step 5 */}
+              <div className="flex gap-4">
+                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold text-sm">
+                  5
+                </div>
+                <div className="flex-1 space-y-2">
+                  <h4 className="font-medium text-foreground">Get Your Webhook URL</h4>
+                  <p className="text-sm text-muted-foreground">
+                    Go to Webhooks settings → click <strong>"Documentation"</strong> → copy your unique webhook URL.
+                  </p>
+                  <a 
+                    href="https://ifttt.com/maker_webhooks/settings" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-3 py-2 rounded-md bg-primary/10 text-primary text-sm font-medium hover:bg-primary/20 transition-colors"
+                  >
+                    Open Webhooks Settings <ExternalLink className="w-4 h-4" />
+                  </a>
+                </div>
+              </div>
+
+              {/* Step 6 */}
+              <div className="flex gap-4">
+                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-success text-success-foreground flex items-center justify-center">
+                  <CheckCircle2 className="w-5 h-5" />
+                </div>
+                <div className="flex-1 space-y-2">
+                  <h4 className="font-medium text-foreground">Add Your Siren Below</h4>
+                  <p className="text-sm text-muted-foreground">
+                    Click <strong>"Add Siren"</strong> below and paste your webhook URL. Replace{' '}
+                    <code className="px-1 py-0.5 bg-muted rounded text-xs">{'{event}'}</code> with{' '}
+                    <code className="px-1 py-0.5 bg-muted rounded text-xs">sos_siren</code>.
+                  </p>
+                  <div className="p-3 rounded-lg bg-muted/50 border border-border font-mono text-xs text-muted-foreground break-all">
+                    https://maker.ifttt.com/trigger/<span className="text-primary font-bold">sos_siren</span>/with/key/<span className="text-primary">YOUR_KEY_HERE</span>
+                  </div>
+                </div>
+              </div>
             </AccordionContent>
           </AccordionItem>
         </Accordion>
