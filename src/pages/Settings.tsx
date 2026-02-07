@@ -11,9 +11,9 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useToast } from '@/hooks/use-toast';
-import { User, Palette, CreditCard, Camera, Moon, Sun, Loader2, Upload } from 'lucide-react';
+import { User, Palette, CreditCard, Camera, Moon, Sun, Loader2, Upload, Volume2 } from 'lucide-react';
 import { motion } from 'framer-motion';
-
+import { SmartDevicesSettings } from '@/components/settings/SmartDevicesSettings';
 interface Profile {
   id: string;
   user_id: string;
@@ -197,10 +197,14 @@ const Settings = () => {
         </div>
 
         <Tabs defaultValue="profile" className="space-y-6">
-          <TabsList className="bg-secondary/50 border border-border">
+          <TabsList className="bg-secondary/50 border border-border flex-wrap h-auto gap-1">
             <TabsTrigger value="profile" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
               <User className="w-4 h-4 mr-2" />
               Profile
+            </TabsTrigger>
+            <TabsTrigger value="devices" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+              <Volume2 className="w-4 h-4 mr-2" />
+              Smart Devices
             </TabsTrigger>
             <TabsTrigger value="appearance" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
               <Palette className="w-4 h-4 mr-2" />
@@ -317,6 +321,11 @@ const Settings = () => {
                 </Button>
               </CardContent>
             </Card>
+          </TabsContent>
+
+          {/* Smart Devices Tab */}
+          <TabsContent value="devices">
+            <SmartDevicesSettings />
           </TabsContent>
 
           {/* Appearance Tab */}

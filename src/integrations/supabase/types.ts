@@ -210,6 +210,45 @@ export type Database = {
         }
         Relationships: []
       }
+      client_smart_devices: {
+        Row: {
+          client_id: string
+          created_at: string
+          device_brand: string
+          device_name: string
+          device_type: Database["public"]["Enums"]["device_type"]
+          id: string
+          is_enabled: boolean
+          last_triggered_at: string | null
+          updated_at: string
+          webhook_url: string
+        }
+        Insert: {
+          client_id: string
+          created_at?: string
+          device_brand?: string
+          device_name: string
+          device_type?: Database["public"]["Enums"]["device_type"]
+          id?: string
+          is_enabled?: boolean
+          last_triggered_at?: string | null
+          updated_at?: string
+          webhook_url: string
+        }
+        Update: {
+          client_id?: string
+          created_at?: string
+          device_brand?: string
+          device_name?: string
+          device_type?: Database["public"]["Enums"]["device_type"]
+          id?: string
+          is_enabled?: boolean
+          last_triggered_at?: string | null
+          updated_at?: string
+          webhook_url?: string
+        }
+        Relationships: []
+      }
       emergency_contacts: {
         Row: {
           client_id: string
@@ -1150,7 +1189,9 @@ export type Database = {
       sos_alerts: {
         Row: {
           booking_id: string | null
+          client_id: string | null
           created_at: string
+          emergency_called: boolean | null
           guard_id: string
           id: string
           lat: number | null
@@ -1158,10 +1199,14 @@ export type Database = {
           message: string | null
           resolved_at: string | null
           status: string
+          triggered_by: string | null
+          webhook_sent: boolean | null
         }
         Insert: {
           booking_id?: string | null
+          client_id?: string | null
           created_at?: string
+          emergency_called?: boolean | null
           guard_id: string
           id?: string
           lat?: number | null
@@ -1169,10 +1214,14 @@ export type Database = {
           message?: string | null
           resolved_at?: string | null
           status?: string
+          triggered_by?: string | null
+          webhook_sent?: boolean | null
         }
         Update: {
           booking_id?: string | null
+          client_id?: string | null
           created_at?: string
+          emergency_called?: boolean | null
           guard_id?: string
           id?: string
           lat?: number | null
@@ -1180,6 +1229,8 @@ export type Database = {
           message?: string | null
           resolved_at?: string | null
           status?: string
+          triggered_by?: string | null
+          webhook_sent?: boolean | null
         }
         Relationships: [
           {
@@ -1248,6 +1299,7 @@ export type Database = {
         | "completed"
         | "cancelled"
         | "awaiting_payment"
+      device_type: "siren" | "camera" | "light"
       gender_type: "male" | "female" | "other"
       gov_id_type: "pr" | "work_permit" | "study_permit" | "citizen"
       recurrence_frequency: "daily" | "weekly" | "biweekly" | "monthly"
@@ -1393,6 +1445,7 @@ export const Constants = {
         "cancelled",
         "awaiting_payment",
       ],
+      device_type: ["siren", "camera", "light"],
       gender_type: ["male", "female", "other"],
       gov_id_type: ["pr", "work_permit", "study_permit", "citizen"],
       recurrence_frequency: ["daily", "weekly", "biweekly", "monthly"],
