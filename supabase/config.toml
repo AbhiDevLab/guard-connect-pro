@@ -29,3 +29,6 @@ verify_jwt = false
 
 [functions.billing-history]
 verify_jwt = false
+
+[functions.broadcast-booking-alert]
+verify_jwt = false
