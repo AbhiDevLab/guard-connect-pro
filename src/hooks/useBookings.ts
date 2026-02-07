@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
-import { notifyBookingUpdate } from '@/lib/pushNotifications';
 
 export interface Booking {
   id: string;
@@ -42,7 +41,7 @@ export interface CreateBookingData {
   duration_hours: number;
   num_guards: number;
   notes?: string;
-  guard_id?: string; // Preferred guard to request
+  guard_id?: string; // Optional: for direct requests to specific guard
 }
 
 export function useBookings() {
@@ -82,7 +81,8 @@ export function useBookings() {
     try {
       const totalAmount = bookingData.duration_hours * bookingData.num_guards * 35; // $35/hour/guard
 
-      // Determine initial status based on whether a guard is selected
+      // All bookings start as 'pending' for broadcast to all guards
+      // Unless a specific guard is requested (then use 'requested')
       const initialStatus = bookingData.guard_id ? 'requested' : 'pending';
 
       const { data, error } = await supabase
@@ -112,12 +112,13 @@ export function useBookings() {
         booking_id: data.id,
         type: 'info',
         title: 'Booking Created',
-        message: `Your ${bookingData.service_type} security booking has been created for ${bookingData.scheduled_date}.${bookingData.guard_id ? ' Waiting for guard to accept.' : ''}`
+        message: bookingData.guard_id 
+          ? `Your ${bookingData.service_type} security booking has been sent to the requested guard.`
+          : `Your ${bookingData.service_type} security booking is now available to all guards. You'll be notified when a guard accepts.`
       });
 
-      // If a guard is assigned, notify the guard
+      // If a specific guard is requested, notify only that guard
       if (bookingData.guard_id) {
-        // Get the guard's user_id to create an alert for them
         const { data: guardData } = await supabase
           .from('guards')
           .select('user_id, full_name')
@@ -125,7 +126,6 @@ export function useBookings() {
           .single();
 
         if (guardData) {
-          // Create an alert for the guard
           await supabase.from('alerts').insert({
             user_id: guardData.user_id,
             booking_id: data.id,
@@ -134,7 +134,6 @@ export function useBookings() {
             message: `You have a new ${bookingData.service_type} booking request for ${bookingData.scheduled_date} at ${bookingData.start_time}. Please accept or decline.`
           });
 
-          // Also try to send push notification
           try {
             await supabase.functions.invoke('send-push-notification', {
               body: {
@@ -148,16 +147,35 @@ export function useBookings() {
               }
             });
           } catch (pushErr) {
-            console.log('Push notification failed (guard may not have notifications enabled):', pushErr);
+            console.log('Push notification failed:', pushErr);
           }
+        }
+      } else {
+        // BROADCAST: Notify ALL guards about the new booking
+        try {
+          await supabase.functions.invoke('broadcast-booking-alert', {
+            body: {
+              bookingId: data.id,
+              serviceType: bookingData.service_type,
+              locationAddress: bookingData.location_address,
+              scheduledDate: bookingData.scheduled_date,
+              startTime: bookingData.start_time,
+              durationHours: bookingData.duration_hours,
+              totalAmount: totalAmount,
+              clientId: user.id
+            }
+          });
+          console.log('Broadcast notification sent to all guards');
+        } catch (broadcastErr) {
+          console.error('Broadcast notification failed:', broadcastErr);
         }
       }
 
       toast({
         title: "Booking Created!",
         description: bookingData.guard_id 
-          ? "Your booking request has been sent to the guard. They will confirm shortly."
-          : "Your guard booking has been submitted successfully."
+          ? "Your booking request has been sent to the guard."
+          : "Your booking is now available to all guards. First to accept will be assigned!"
       });
 
       await fetchBookings();

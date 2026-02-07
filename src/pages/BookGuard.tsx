@@ -81,10 +81,15 @@ const BookGuard = () => {
         <div className="mb-6 sm:mb-8">
           <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Book a Guard</h1>
           <p className="text-muted-foreground mt-1">Complete the steps below to book your security service</p>
-          {preferredGuard && (
+          {preferredGuard ? (
             <div className="mt-3 flex items-center gap-2 px-4 py-2 rounded-lg bg-primary/10 text-primary w-fit">
               <Star className="w-4 h-4" />
-              <span className="text-sm font-medium">Booking with: {preferredGuard.name}</span>
+              <span className="text-sm font-medium">Requesting: {preferredGuard.name}</span>
+            </div>
+          ) : (
+            <div className="mt-3 flex items-center gap-2 px-4 py-2 rounded-lg bg-success/10 text-success w-fit">
+              <Users className="w-4 h-4" />
+              <span className="text-sm font-medium">All guards will be notified • First to accept gets the job</span>
             </div>
           )}
         </div>
