@@ -18,8 +18,9 @@ interface GuardLocation {
 }
 
 /**
- * Fetches real-time guard locations by guard IDs (not just booking IDs).
- * Supports tracking guards from favorites, active bookings, or any source.
+ * Fetches real-time guard locations.
+ * If guardIds is provided, only those guards are tracked.
+ * If guardIds is undefined/empty, ALL recent guard locations are fetched.
  */
 export function useRealtimeLocations(guardIds?: string[]) {
   const { user } = useAuth();
@@ -27,18 +28,24 @@ export function useRealtimeLocations(guardIds?: string[]) {
   const [loading, setLoading] = useState(true);
 
   const fetchLocations = useCallback(async () => {
-    if (!user || !guardIds?.length) {
+    if (!user) {
       setLocations(new Map());
       setLoading(false);
       return;
     }
 
-    // Get the latest location for each guard
-    const { data, error } = await supabase
+    // Fetch recent locations (last 2 hours) for all or specific guards
+    let query = supabase
       .from('guard_locations')
       .select('id, guard_id, lat, lng, recorded_at, booking_id')
-      .in('guard_id', guardIds)
+      .gte('recorded_at', new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString())
       .order('recorded_at', { ascending: false });
+
+    if (guardIds?.length) {
+      query = query.in('guard_id', guardIds);
+    }
+
+    const { data, error } = await query;
 
     if (error) {
       console.error('Error fetching locations:', error);
@@ -76,7 +83,7 @@ export function useRealtimeLocations(guardIds?: string[]) {
 
   // Set up realtime subscription
   useEffect(() => {
-    if (!user || !guardIds?.length) return;
+    if (!user) return;
 
     fetchLocations();
 
@@ -92,8 +99,8 @@ export function useRealtimeLocations(guardIds?: string[]) {
         async (payload) => {
           const newLocation = payload.new as GuardLocation;
           
-          // Only process if it's for one of our tracked guards
-          if (!guardIds.includes(newLocation.guard_id)) {
+          // If filtering by guard IDs, skip irrelevant ones
+          if (guardIds?.length && !guardIds.includes(newLocation.guard_id)) {
             return;
           }
 
