@@ -11,7 +11,8 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useToast } from '@/hooks/use-toast';
-import { User, Palette, CreditCard, Camera, Moon, Sun, Loader2, Upload, Volume2 } from 'lucide-react';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { User, Palette, CreditCard, Camera, Moon, Sun, Loader2, Upload, Volume2, Send, Clock } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { SmartDevicesSettings } from '@/components/settings/SmartDevicesSettings';
 import ProfileDetailsForm from '@/components/settings/ProfileDetailsForm';
@@ -52,6 +53,15 @@ const Settings = () => {
   const [province, setProvince] = useState('');
   const [postalCode, setPostalCode] = useState('');
 
+  // Change request states
+  const [pendingNameRequest, setPendingNameRequest] = useState(false);
+  const [pendingEmailRequest, setPendingEmailRequest] = useState(false);
+  const [requestedName, setRequestedName] = useState('');
+  const [requestedEmail, setRequestedEmail] = useState('');
+  const [nameDialogOpen, setNameDialogOpen] = useState(false);
+  const [emailDialogOpen, setEmailDialogOpen] = useState(false);
+  const [submittingRequest, setSubmittingRequest] = useState(false);
+
   useEffect(() => {
     if (user) {
       fetchProfile();
@@ -85,10 +95,58 @@ const Settings = () => {
       // Set email state
       setEmail(user?.email || '');
       setOriginalEmail(user?.email || '');
+
+      // Check for pending change requests
+      if (user) {
+        const { data: requests } = await supabase
+          .from('profile_change_requests')
+          .select('*')
+          .eq('user_id', user.id)
+          .eq('status', 'pending');
+        
+        if (requests) {
+          setPendingNameRequest(requests.some((r: any) => r.field_name === 'full_name'));
+          setPendingEmailRequest(requests.some((r: any) => r.field_name === 'email'));
+        }
+      }
     } catch (error) {
       console.error('Error fetching profile:', error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleSubmitChangeRequest = async (fieldName: 'full_name' | 'email', value: string) => {
+    if (!user || !value.trim()) return;
+    
+    setSubmittingRequest(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('profile-change-request', {
+        body: { field_name: fieldName, requested_value: value.trim() }
+      });
+
+      if (error) throw error;
+
+      toast({
+        title: 'Request submitted',
+        description: 'Your change request has been sent to the admin for approval.',
+      });
+
+      if (fieldName === 'full_name') {
+        setPendingNameRequest(true);
+        setNameDialogOpen(false);
+      } else {
+        setPendingEmailRequest(true);
+        setEmailDialogOpen(false);
+      }
+    } catch (error: any) {
+      toast({
+        title: 'Error',
+        description: error.message || 'Failed to submit change request',
+        variant: 'destructive',
+      });
+    } finally {
+      setSubmittingRequest(false);
     }
   };
 
@@ -345,15 +403,56 @@ const Settings = () => {
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      disabled={email !== originalEmail ? false : originalEmail !== (user?.email || '')}
-                      className={email === originalEmail && originalEmail === (user?.email || '') ? '' : 'bg-muted/50'}
+                      disabled={profile?.name_changed !== undefined && originalEmail !== (user?.email || '') ? true : false}
+                      className={originalEmail !== (user?.email || '') ? 'bg-muted/50' : ''}
                       placeholder="Enter your email"
                     />
-                    <p className="text-xs text-muted-foreground">
-                      {originalEmail !== (user?.email || '') 
-                        ? 'Email has already been changed' 
-                        : 'Email can only be changed once'}
-                    </p>
+                    {originalEmail !== (user?.email || '') ? (
+                      <div className="flex items-center gap-2">
+                        <p className="text-xs text-muted-foreground flex-1">Email has already been changed</p>
+                        {pendingEmailRequest ? (
+                          <span className="text-xs text-amber-500 flex items-center gap-1">
+                            <Clock className="w-3 h-3" /> Pending approval
+                          </span>
+                        ) : (
+                          <Dialog open={emailDialogOpen} onOpenChange={setEmailDialogOpen}>
+                            <DialogTrigger asChild>
+                              <Button variant="outline" size="sm" className="h-7 text-xs">
+                                <Send className="w-3 h-3 mr-1" /> Request Change
+                              </Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                              <DialogHeader>
+                                <DialogTitle>Request Email Change</DialogTitle>
+                                <DialogDescription>
+                                  Submit a request to change your email. An admin will review and approve it.
+                                </DialogDescription>
+                              </DialogHeader>
+                              <div className="space-y-2">
+                                <Label>New Email</Label>
+                                <Input
+                                  type="email"
+                                  value={requestedEmail}
+                                  onChange={(e) => setRequestedEmail(e.target.value)}
+                                  placeholder="Enter new email address"
+                                />
+                              </div>
+                              <DialogFooter>
+                                <Button
+                                  onClick={() => handleSubmitChangeRequest('email', requestedEmail)}
+                                  disabled={submittingRequest || !requestedEmail.trim()}
+                                >
+                                  {submittingRequest ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+                                  Submit Request
+                                </Button>
+                              </DialogFooter>
+                            </DialogContent>
+                          </Dialog>
+                        )}
+                      </div>
+                    ) : (
+                      <p className="text-xs text-muted-foreground">Email can only be changed once</p>
+                    )}
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="fullName">Full Name</Label>
@@ -366,7 +465,47 @@ const Settings = () => {
                       className={profile?.name_changed ? 'bg-muted/50' : ''}
                     />
                     {profile?.name_changed && (
-                      <p className="text-xs text-muted-foreground">Name has already been changed</p>
+                      <div className="flex items-center gap-2">
+                        <p className="text-xs text-muted-foreground flex-1">Name has already been changed</p>
+                        {pendingNameRequest ? (
+                          <span className="text-xs text-amber-500 flex items-center gap-1">
+                            <Clock className="w-3 h-3" /> Pending approval
+                          </span>
+                        ) : (
+                          <Dialog open={nameDialogOpen} onOpenChange={setNameDialogOpen}>
+                            <DialogTrigger asChild>
+                              <Button variant="outline" size="sm" className="h-7 text-xs">
+                                <Send className="w-3 h-3 mr-1" /> Request Change
+                              </Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                              <DialogHeader>
+                                <DialogTitle>Request Name Change</DialogTitle>
+                                <DialogDescription>
+                                  Submit a request to change your name. An admin will review and approve it.
+                                </DialogDescription>
+                              </DialogHeader>
+                              <div className="space-y-2">
+                                <Label>New Full Name</Label>
+                                <Input
+                                  value={requestedName}
+                                  onChange={(e) => setRequestedName(e.target.value)}
+                                  placeholder="Enter new full name"
+                                />
+                              </div>
+                              <DialogFooter>
+                                <Button
+                                  onClick={() => handleSubmitChangeRequest('full_name', requestedName)}
+                                  disabled={submittingRequest || !requestedName.trim()}
+                                >
+                                  {submittingRequest ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+                                  Submit Request
+                                </Button>
+                              </DialogFooter>
+                            </DialogContent>
+                          </Dialog>
+                        )}
+                      </div>
                     )}
                   </div>
                   <div className="space-y-2">
