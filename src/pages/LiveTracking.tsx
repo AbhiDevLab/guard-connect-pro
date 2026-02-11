@@ -69,11 +69,28 @@ const LiveTracking = () => {
   useEffect(() => {
     if (!map.current || !mapReady) return;
 
+    // Remove old markers that are no longer in the list
+    const currentGuardIds = new Set(realtimeLocations.map(l => l.guard_id));
+    markers.current.forEach((marker, guardId) => {
+      if (!currentGuardIds.has(guardId)) {
+        marker.remove();
+        markers.current.delete(guardId);
+      }
+    });
+
     realtimeLocations.forEach((location) => {
       const existingMarker = markers.current.get(location.guard_id);
+      const guardName = location.guard?.full_name || 'Guard';
       
       if (existingMarker) {
         existingMarker.setLngLat([location.lng, location.lat]);
+        // Update popup content with latest name
+        existingMarker.getPopup()?.setHTML(`
+          <div style="padding: 8px; color: #333;">
+            <strong>${guardName}</strong><br/>
+            <small>Last update: ${new Date(location.recorded_at).toLocaleTimeString()}</small>
+          </div>
+        `);
       } else {
         const el = document.createElement('div');
         el.className = 'guard-marker';
@@ -99,7 +116,7 @@ const LiveTracking = () => {
             new mapboxgl.Popup({ offset: 25 })
               .setHTML(`
                 <div style="padding: 8px; color: #333;">
-                  <strong>${location.guard?.full_name || 'Guard'}</strong><br/>
+                  <strong>${guardName}</strong><br/>
                   <small>Last update: ${new Date(location.recorded_at).toLocaleTimeString()}</small>
                 </div>
               `)
@@ -209,9 +226,14 @@ const LiveTracking = () => {
                         if (map.current) {
                           map.current.flyTo({
                             center: [location.lng, location.lat],
-                            zoom: 14,
-                            duration: 1000,
+                            zoom: 15,
+                            duration: 1200,
                           });
+                          // Open the marker popup after flying
+                          const marker = markers.current.get(location.guard_id);
+                          if (marker) {
+                            setTimeout(() => marker.togglePopup(), 1200);
+                          }
                         }
                       }}
                       className={cn(
