@@ -1,8 +1,8 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 
-interface GuardLocation {
+export interface GuardLocation {
   id: string;
   guard_id: string;
   lat: number;
@@ -17,15 +17,25 @@ interface GuardLocation {
   };
 }
 
+const STALE_THRESHOLD_MS = 2 * 60 * 1000; // 2 minutes
+
 /**
  * Fetches real-time guard locations.
  * If guardIds is provided, only those guards are tracked.
  * If guardIds is undefined/empty, ALL recent guard locations are fetched.
+ * Guards whose last update exceeds STALE_THRESHOLD_MS are reported as stale.
  */
 export function useRealtimeLocations(guardIds?: string[]) {
   const { user } = useAuth();
   const [locations, setLocations] = useState<Map<string, GuardLocation>>(new Map());
+  const [staleGuardIds, setStaleGuardIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
+  const locationsRef = useRef<Map<string, GuardLocation>>(new Map());
+
+  // Keep ref in sync
+  useEffect(() => {
+    locationsRef.current = locations;
+  }, [locations]);
 
   const fetchLocations = useCallback(async () => {
     if (!user) {
@@ -34,7 +44,6 @@ export function useRealtimeLocations(guardIds?: string[]) {
       return;
     }
 
-    // Fetch recent locations (last 2 hours) for all or specific guards
     let query = supabase
       .from('guard_locations')
       .select('id, guard_id, lat, lng, recorded_at, booking_id')
@@ -53,7 +62,6 @@ export function useRealtimeLocations(guardIds?: string[]) {
       return;
     }
 
-    // Get unique latest locations per guard
     const latestLocations = new Map<string, GuardLocation>();
     data?.forEach(loc => {
       if (!latestLocations.has(loc.guard_id)) {
@@ -61,7 +69,6 @@ export function useRealtimeLocations(guardIds?: string[]) {
       }
     });
 
-    // Fetch guard details
     const foundGuardIds = Array.from(latestLocations.keys());
     if (foundGuardIds.length > 0) {
       const { data: guards } = await supabase
@@ -81,6 +88,31 @@ export function useRealtimeLocations(guardIds?: string[]) {
     setLoading(false);
   }, [user, guardIds]);
 
+  // Periodically check for stale locations (every 15s)
+  useEffect(() => {
+    const checkStale = () => {
+      const now = Date.now();
+      const newStale = new Set<string>();
+      locationsRef.current.forEach((loc, guardId) => {
+        const age = now - new Date(loc.recorded_at).getTime();
+        if (age > STALE_THRESHOLD_MS) {
+          newStale.add(guardId);
+        }
+      });
+      setStaleGuardIds(prev => {
+        // Only update if changed
+        if (prev.size !== newStale.size || [...newStale].some(id => !prev.has(id))) {
+          return newStale;
+        }
+        return prev;
+      });
+    };
+
+    checkStale();
+    const interval = setInterval(checkStale, 15_000);
+    return () => clearInterval(interval);
+  }, [locations]);
+
   // Set up realtime subscription
   useEffect(() => {
     if (!user) return;
@@ -99,12 +131,10 @@ export function useRealtimeLocations(guardIds?: string[]) {
         async (payload) => {
           const newLocation = payload.new as GuardLocation;
           
-          // If filtering by guard IDs, skip irrelevant ones
           if (guardIds?.length && !guardIds.includes(newLocation.guard_id)) {
             return;
           }
 
-          // Fetch guard details
           const { data: guard } = await supabase
             .from('guards')
             .select('id, full_name, avatar_url, phone')
@@ -119,6 +149,16 @@ export function useRealtimeLocations(guardIds?: string[]) {
             });
             return updated;
           });
+
+          // Guard just sent a location, remove from stale
+          setStaleGuardIds(prev => {
+            if (prev.has(newLocation.guard_id)) {
+              const next = new Set(prev);
+              next.delete(newLocation.guard_id);
+              return next;
+            }
+            return prev;
+          });
         }
       )
       .subscribe();
@@ -130,6 +170,7 @@ export function useRealtimeLocations(guardIds?: string[]) {
 
   return {
     locations: Array.from(locations.values()),
+    staleGuardIds,
     loading,
     refetch: fetchLocations,
   };
