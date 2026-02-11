@@ -21,13 +21,15 @@ const LiveTracking = () => {
   // Track ALL guards — no filter
   const { locations: realtimeLocations, loading: locationsLoading } = useRealtimeLocations();
 
+  const [mapReady, setMapReady] = useState(false);
+
   // Initialize map when token is ready
   useEffect(() => {
     if (!mapboxToken || !mapContainer.current || map.current) return;
 
     mapboxgl.accessToken = mapboxToken;
 
-    map.current = new mapboxgl.Map({
+    const mapInstance = new mapboxgl.Map({
       container: mapContainer.current,
       style: 'mapbox://styles/mapbox/dark-v11',
       center: [-74.5, 40],
@@ -35,12 +37,12 @@ const LiveTracking = () => {
       pitch: 45,
     });
 
-    map.current.addControl(
+    mapInstance.addControl(
       new mapboxgl.NavigationControl({ visualizePitch: true }),
       'bottom-right'
     );
 
-    map.current.addControl(
+    mapInstance.addControl(
       new mapboxgl.GeolocateControl({
         positionOptions: { enableHighAccuracy: true },
         trackUserLocation: true,
@@ -49,16 +51,23 @@ const LiveTracking = () => {
       'bottom-right'
     );
 
+    mapInstance.on('load', () => {
+      setMapReady(true);
+    });
+
+    map.current = mapInstance;
+
     return () => {
       markers.current.forEach(m => m.remove());
       map.current?.remove();
       map.current = null;
+      setMapReady(false);
     };
   }, [mapboxToken]);
 
-  // Update markers when realtime locations change
+  // Update markers when realtime locations change and map is ready
   useEffect(() => {
-    if (!map.current) return;
+    if (!map.current || !mapReady) return;
 
     realtimeLocations.forEach((location) => {
       const existingMarker = markers.current.get(location.guard_id);
@@ -102,14 +111,14 @@ const LiveTracking = () => {
     });
 
     // Fit bounds if we have locations
-    if (realtimeLocations.length > 0 && map.current) {
+    if (realtimeLocations.length > 0) {
       const bounds = new mapboxgl.LngLatBounds();
       realtimeLocations.forEach((location) => {
         bounds.extend([location.lng, location.lat]);
       });
       map.current.fitBounds(bounds, { padding: 80, maxZoom: 15 });
     }
-  }, [realtimeLocations]);
+  }, [realtimeLocations, mapReady]);
 
   const handleRefresh = () => {
     window.location.reload();
@@ -145,7 +154,7 @@ const LiveTracking = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Map View */}
           <div className="lg:col-span-2">
-            <div className="glass-card p-1 h-[500px] overflow-hidden relative rounded-xl">
+            <div className="border border-border/50 rounded-xl h-[500px] overflow-hidden relative bg-black">
               {tokenLoading || locationsLoading ? (
                 <div className="absolute inset-0 flex items-center justify-center bg-secondary/50">
                   <Loader2 className="w-8 h-8 animate-spin text-primary" />
@@ -171,7 +180,7 @@ const LiveTracking = () => {
                   </div>
                 </div>
               ) : null}
-              <div ref={mapContainer} className="absolute inset-0 rounded-lg" />
+              <div ref={mapContainer} className="absolute inset-0 rounded-lg z-0" style={{ minHeight: '100%' }} />
             </div>
           </div>
 
