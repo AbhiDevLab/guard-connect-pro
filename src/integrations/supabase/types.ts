@@ -1011,6 +1011,7 @@ export type Database = {
           full_name: string | null
           gender: string | null
           id: string
+          name_changed: boolean
           phone: string | null
           postal_code: string | null
           province: string | null
@@ -1026,6 +1027,7 @@ export type Database = {
           full_name?: string | null
           gender?: string | null
           id?: string
+          name_changed?: boolean
           phone?: string | null
           postal_code?: string | null
           province?: string | null
@@ -1041,6 +1043,7 @@ export type Database = {
           full_name?: string | null
           gender?: string | null
           id?: string
+          name_changed?: boolean
           phone?: string | null
           postal_code?: string | null
           province?: string | null
