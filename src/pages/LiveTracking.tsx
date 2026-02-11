@@ -1,9 +1,8 @@
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { MapPin, RefreshCw, Loader2, Navigation, User, Clock, Phone, AlertCircle, Radio, Heart } from "lucide-react";
+import { MapPin, RefreshCw, Loader2, User, Clock, Phone, AlertCircle, Radio, Heart } from "lucide-react";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { Button } from "@/components/ui/button";
-import { useBookings } from "@/hooks/useBookings";
 import { useMapboxToken } from "@/hooks/useMapbox";
 import { useRealtimeLocations } from "@/hooks/useRealtimeLocations";
 import { useFavoriteGuards } from "@/hooks/useFavoriteGuards";
@@ -11,78 +10,16 @@ import { cn } from "@/lib/utils";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 
-interface TrackableGuard {
-  id: string;
-  full_name: string;
-  phone: string | null;
-  avatar_url: string | null;
-  rating: number | null;
-  source: 'booking' | 'favorite';
-  bookingInfo?: {
-    id: string;
-    location_address: string;
-    start_time: string;
-    duration_hours: number;
-    status: string;
-  };
-}
-
 const LiveTracking = () => {
-  const { activeBookings, loading } = useBookings();
   const { token: mapboxToken, loading: tokenLoading, error: tokenError } = useMapboxToken();
-  const { favorites, loading: favsLoading } = useFavoriteGuards();
+  const { isFavorite } = useFavoriteGuards();
   const [selectedGuardId, setSelectedGuardId] = useState<string | null>(null);
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<mapboxgl.Map | null>(null);
   const markers = useRef<Map<string, mapboxgl.Marker>>(new Map());
 
-  // Build list of all trackable guards (from bookings + favorites)
-  const trackableGuards = useMemo(() => {
-    const guardsMap = new Map<string, TrackableGuard>();
-
-    // Add guards from active bookings
-    activeBookings.forEach(b => {
-      if (b.guard) {
-        guardsMap.set(b.guard.id, {
-          id: b.guard.id,
-          full_name: b.guard.full_name,
-          phone: b.guard.phone,
-          avatar_url: b.guard.avatar_url,
-          rating: b.guard.rating,
-          source: 'booking',
-          bookingInfo: {
-            id: b.id,
-            location_address: b.location_address,
-            start_time: b.start_time,
-            duration_hours: b.duration_hours,
-            status: b.status,
-          },
-        });
-      }
-    });
-
-    // Add favorite guards (if not already from a booking)
-    favorites.forEach(f => {
-      if (f.guard && !guardsMap.has(f.guard.id)) {
-        guardsMap.set(f.guard.id, {
-          id: f.guard.id,
-          full_name: f.guard.full_name,
-          phone: null,
-          avatar_url: f.guard.avatar_url,
-          rating: f.guard.rating,
-          source: 'favorite',
-        });
-      }
-    });
-
-    return Array.from(guardsMap.values());
-  }, [activeBookings, favorites]);
-
-  // Collect all guard IDs for realtime tracking
-  const guardIds = useMemo(() => trackableGuards.map(g => g.id), [trackableGuards]);
-
-  // Real-time guard locations
-  const { locations: realtimeLocations, loading: locationsLoading } = useRealtimeLocations(guardIds);
+  // Track ALL guards — no filter
+  const { locations: realtimeLocations, loading: locationsLoading } = useRealtimeLocations();
 
   // Initialize map when token is ready
   useEffect(() => {
@@ -178,8 +115,6 @@ const LiveTracking = () => {
     window.location.reload();
   };
 
-  const isDataLoading = loading || favsLoading;
-
   return (
     <DashboardLayout role="client">
       <motion.div
@@ -191,7 +126,7 @@ const LiveTracking = () => {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-3xl font-bold text-foreground">Live Tracking</h1>
-            <p className="text-muted-foreground mt-1">Monitor your guards in real-time</p>
+            <p className="text-muted-foreground mt-1">Monitor all guards sharing their location in real-time</p>
           </div>
           <div className="flex items-center gap-3">
             {realtimeLocations.length > 0 && (
@@ -211,7 +146,7 @@ const LiveTracking = () => {
           {/* Map View */}
           <div className="lg:col-span-2">
             <div className="glass-card p-1 h-[500px] overflow-hidden relative rounded-xl">
-              {tokenLoading || isDataLoading ? (
+              {tokenLoading || locationsLoading ? (
                 <div className="absolute inset-0 flex items-center justify-center bg-secondary/50">
                   <Loader2 className="w-8 h-8 animate-spin text-primary" />
                 </div>
@@ -223,15 +158,15 @@ const LiveTracking = () => {
                     <p className="text-sm text-muted-foreground mt-1">{tokenError}</p>
                   </div>
                 </div>
-              ) : trackableGuards.length === 0 ? (
-                <div className="absolute inset-0 flex items-center justify-center bg-secondary/50">
+              ) : realtimeLocations.length === 0 ? (
+                <div className="absolute inset-0 flex items-center justify-center bg-secondary/50 z-10">
                   <div className="text-center">
                     <div className="w-20 h-20 mx-auto rounded-full bg-muted flex items-center justify-center mb-4">
                       <MapPin className="w-10 h-10 text-muted-foreground" />
                     </div>
-                    <p className="text-lg font-semibold text-foreground">No Guards to Track</p>
+                    <p className="text-lg font-semibold text-foreground">No Guards Online</p>
                     <p className="text-sm text-muted-foreground mt-1">
-                      Add guards to your favorites or book a guard to track them here
+                      Guards will appear here when they share their location
                     </p>
                   </div>
                 </div>
@@ -242,92 +177,62 @@ const LiveTracking = () => {
 
           {/* Guards List */}
           <div className="space-y-4">
-            <h2 className="text-xl font-semibold text-foreground">Tracked Guards</h2>
+            <h2 className="text-xl font-semibold text-foreground">
+              Active Guards ({realtimeLocations.length})
+            </h2>
             
-            {isDataLoading ? (
+            {locationsLoading ? (
               <div className="flex items-center justify-center py-8">
                 <Loader2 className="w-6 h-6 animate-spin text-primary" />
               </div>
-            ) : trackableGuards.length > 0 ? (
-              <div className="space-y-3">
-                {trackableGuards.map(guard => {
-                  const realtimeLocation = realtimeLocations.find(
-                    loc => loc.guard_id === guard.id
-                  );
-                  const isLive = !!realtimeLocation;
+            ) : realtimeLocations.length > 0 ? (
+              <div className="space-y-3 max-h-[450px] overflow-y-auto pr-1">
+                {realtimeLocations.map(location => {
+                  const guardName = location.guard?.full_name || 'Guard';
+                  const isFav = location.guard ? isFavorite(location.guard.id) : false;
 
                   return (
                     <motion.div
-                      key={guard.id}
+                      key={location.guard_id}
                       whileHover={{ scale: 1.02 }}
-                      onClick={() => setSelectedGuardId(guard.id)}
+                      onClick={() => {
+                        setSelectedGuardId(location.guard_id);
+                        if (map.current) {
+                          map.current.flyTo({
+                            center: [location.lng, location.lat],
+                            zoom: 14,
+                            duration: 1000,
+                          });
+                        }
+                      }}
                       className={cn(
                         "glass-card p-4 cursor-pointer transition-all",
-                        selectedGuardId === guard.id && "ring-2 ring-primary"
+                        selectedGuardId === location.guard_id && "ring-2 ring-primary"
                       )}
                     >
-                      <div className="flex items-center gap-3 mb-3">
-                        <div className="w-12 h-12 rounded-full bg-success/10 flex items-center justify-center text-success font-semibold">
-                          {guard.full_name.charAt(0)}
+                      <div className="flex items-center gap-3 mb-2">
+                        <div className="w-10 h-10 rounded-full bg-success/10 flex items-center justify-center text-success font-semibold">
+                          {guardName.charAt(0)}
                         </div>
-                        <div className="flex-1">
+                        <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2">
-                            <h4 className="font-semibold text-foreground">{guard.full_name}</h4>
-                            {guard.source === 'favorite' && (
-                              <Heart className="w-3 h-3 text-red-500 fill-red-500" />
-                            )}
+                            <h4 className="font-semibold text-foreground truncate">{guardName}</h4>
+                            {isFav && <Heart className="w-3 h-3 text-destructive fill-destructive shrink-0" />}
                           </div>
-                          <p className="text-xs text-muted-foreground">
-                            {guard.rating ? `★ ${guard.rating} rating` : 'No rating yet'}
-                          </p>
                         </div>
-                        <div className="flex flex-col items-end gap-1">
-                          <div className={cn(
-                            "w-3 h-3 rounded-full",
-                            isLive ? "bg-success animate-pulse" : "bg-yellow-500"
-                          )} />
-                          <span className={cn(
-                            "text-xs",
-                            isLive ? "text-success" : "text-yellow-500"
-                          )}>
-                            {isLive ? 'Live' : 'GPS off'}
+                        <div className="w-3 h-3 rounded-full bg-success animate-pulse shrink-0" />
+                      </div>
+
+                      <div className="p-2 rounded-lg bg-success/5 border border-success/20">
+                        <div className="flex items-center gap-2 text-xs text-success">
+                          <Radio className="w-3 h-3 animate-pulse" />
+                          <span>
+                            Updated {new Date(location.recorded_at).toLocaleTimeString()}
                           </span>
                         </div>
                       </div>
 
-                      {isLive && realtimeLocation && (
-                        <div className="p-2 rounded-lg bg-success/5 border border-success/20 mb-3">
-                          <div className="flex items-center gap-2 text-xs text-success">
-                            <Radio className="w-3 h-3 animate-pulse" />
-                            <span>
-                              Updated {new Date(realtimeLocation.recorded_at).toLocaleTimeString()}
-                            </span>
-                          </div>
-                        </div>
-                      )}
-
-                      <div className="space-y-1 text-sm">
-                        {guard.bookingInfo && (
-                          <>
-                            <div className="flex items-center gap-2 text-muted-foreground">
-                              <MapPin className="w-3 h-3" />
-                              <span className="truncate">{guard.bookingInfo.location_address}</span>
-                            </div>
-                            <div className="flex items-center gap-2 text-muted-foreground">
-                              <Clock className="w-3 h-3" />
-                              <span>{guard.bookingInfo.start_time} ({guard.bookingInfo.duration_hours}h)</span>
-                            </div>
-                          </>
-                        )}
-                        {!guard.bookingInfo && (
-                          <div className="flex items-center gap-2 text-muted-foreground">
-                            <Heart className="w-3 h-3" />
-                            <span>Favorite guard</span>
-                          </div>
-                        )}
-                      </div>
-
-                      {guard.phone && (
+                      {location.guard?.phone && (
                         <Button variant="outline" size="sm" className="w-full mt-3">
                           <Phone className="w-3 h-3 mr-2" />
                           Contact Guard
@@ -341,7 +246,7 @@ const LiveTracking = () => {
               <div className="glass-card p-8 text-center">
                 <User className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
                 <p className="text-sm text-muted-foreground">
-                  No guards to track. Add guards to your favorites or create a booking.
+                  No guards are currently sharing their location
                 </p>
               </div>
             )}
