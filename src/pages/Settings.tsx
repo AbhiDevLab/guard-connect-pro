@@ -28,6 +28,7 @@ interface Profile {
   city: string | null;
   province: string | null;
   postal_code: string | null;
+  name_changed: boolean;
 }
 
 const Settings = () => {
@@ -39,6 +40,8 @@ const Settings = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [email, setEmail] = useState('');
+  const [originalEmail, setOriginalEmail] = useState('');
   
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
@@ -78,6 +81,10 @@ const Settings = () => {
         setProvince(data.province || '');
         setPostalCode(data.postal_code || '');
       }
+
+      // Set email state
+      setEmail(user?.email || '');
+      setOriginalEmail(user?.email || '');
     } catch (error) {
       console.error('Error fetching profile:', error);
     } finally {
@@ -90,6 +97,17 @@ const Settings = () => {
     
     setSaving(true);
     try {
+      // Handle email change (one-time)
+      if (email !== originalEmail) {
+        const { error: emailError } = await supabase.auth.updateUser({ email });
+        if (emailError) throw emailError;
+        toast({
+          title: 'Email update initiated',
+          description: 'A confirmation email has been sent to your new email address.',
+        });
+      }
+
+      const nameHasChanged = fullName !== (profile?.full_name || '') && !!fullName;
       const profileData: any = {
         user_id: user.id,
         full_name: fullName,
@@ -100,7 +118,8 @@ const Settings = () => {
         city: city || null,
         province: province || null,
         postal_code: postalCode || null,
-        updated_at: new Date().toISOString()
+        updated_at: new Date().toISOString(),
+        ...(nameHasChanged && !profile?.name_changed ? { name_changed: true } : {})
       };
 
       const { error } = await supabase
@@ -324,11 +343,17 @@ const Settings = () => {
                     <Input
                       id="email"
                       type="email"
-                      value={user?.email || ''}
-                      disabled
-                      className="bg-muted/50"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      disabled={email !== originalEmail ? false : originalEmail !== (user?.email || '')}
+                      className={email === originalEmail && originalEmail === (user?.email || '') ? '' : 'bg-muted/50'}
+                      placeholder="Enter your email"
                     />
-                    <p className="text-xs text-muted-foreground">Email cannot be changed</p>
+                    <p className="text-xs text-muted-foreground">
+                      {originalEmail !== (user?.email || '') 
+                        ? 'Email has already been changed' 
+                        : 'Email can only be changed once'}
+                    </p>
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="fullName">Full Name</Label>
@@ -337,7 +362,12 @@ const Settings = () => {
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="Enter your full name"
+                      disabled={profile?.name_changed === true}
+                      className={profile?.name_changed ? 'bg-muted/50' : ''}
                     />
+                    {profile?.name_changed && (
+                      <p className="text-xs text-muted-foreground">Name has already been changed</p>
+                    )}
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="phone">Phone Number</Label>
