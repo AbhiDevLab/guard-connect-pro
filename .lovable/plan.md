@@ -1,47 +1,29 @@
 
-# Make Profile Information Editable in Settings
 
-## Overview
-Enhance the Settings profile page to include additional editable personal information fields (date of birth, gender, address, city, province, postal code) so users can update their details at any time after registration.
+# Fix: Guard Dashboard Showing Old Name
 
-## What Changes
+## Problem
+The guard dashboard greeting ("Good Morning, Jai") reads the name from auth user metadata set during signup. When you update your name in Settings, it saves to the `profiles` table but the dashboard never reads from there.
 
-### 1. Database Update
-Add new columns to the `profiles` table so all user roles (Client, Guard, Admin) can store and edit extended personal information:
-- `date_of_birth` (date)
-- `gender` (text)
-- `current_address` (text)
-- `city` (text)
-- `province` (text)
-- `postal_code` (text)
+## Solution
+Update `GuardDashboard.tsx` (and any other dashboards with the same issue) to fetch the display name from the `profiles` table instead of `user_metadata`.
 
-### 2. Settings Profile Tab Enhancement
-Expand the Profile tab in Settings (`src/pages/Settings.tsx`) to include editable fields for:
-- Date of Birth (date picker)
-- Gender (radio group: Male / Female / Other)
-- Street Address (text area)
-- City, Province, Postal Code (text inputs in a grid)
+Additionally, update the Settings page so that when a name is saved, it also updates the auth user metadata via `supabase.auth.updateUser()` to keep both in sync.
 
-These will be grouped under a "Personal Details" section with proper labels and layout, matching the existing design style.
+## Changes
 
-### 3. Data Sync for Guards
-For users with the Guard role, when they save profile changes, the corresponding fields in `guard_registration_details` will also be updated to keep data consistent.
+### 1. `src/pages/GuardDashboard.tsx`
+- Add a query to fetch the user's profile from the `profiles` table
+- Change `userName` to use `profile.full_name` first, falling back to `user_metadata.full_name`
+
+### 2. `src/pages/Settings.tsx`
+- When saving the profile name, also call `supabase.auth.updateUser({ data: { full_name: newName } })` to keep auth metadata in sync
+
+### 3. Check other dashboards
+- `src/pages/ClientDashboard.tsx` likely has the same issue and will be fixed the same way
 
 ## Technical Details
+- The `profiles` table already has a `full_name` column and RLS policies allowing users to read their own profile
+- `supabase.auth.updateUser()` updates the JWT metadata so `user_metadata.full_name` stays current for future sessions
+- This ensures the name is consistent everywhere regardless of which source is read
 
-### Database Migration
-```sql
-ALTER TABLE public.profiles
-  ADD COLUMN IF NOT EXISTS date_of_birth date,
-  ADD COLUMN IF NOT EXISTS gender text,
-  ADD COLUMN IF NOT EXISTS current_address text,
-  ADD COLUMN IF NOT EXISTS city text,
-  ADD COLUMN IF NOT EXISTS province text,
-  ADD COLUMN IF NOT EXISTS postal_code text;
-```
-
-### Files Modified
-- **`src/pages/Settings.tsx`** -- Add new state variables, fetch/save logic for the new fields, and render additional form inputs (date input, radio group for gender, address fields in a grid layout)
-
-### Save Logic
-The existing `handleSaveProfile` function will be extended to include the new fields in the upsert call. For guard users, a secondary update to `guard_registration_details` will sync address and personal info changes.
