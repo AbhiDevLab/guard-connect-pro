@@ -1001,6 +1001,45 @@ export type Database = {
           },
         ]
       }
+      profile_change_requests: {
+        Row: {
+          admin_notes: string | null
+          created_at: string
+          current_value: string | null
+          field_name: string
+          id: string
+          requested_value: string
+          reviewed_at: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          admin_notes?: string | null
+          created_at?: string
+          current_value?: string | null
+          field_name: string
+          id?: string
+          requested_value: string
+          reviewed_at?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          admin_notes?: string | null
+          created_at?: string
+          current_value?: string | null
+          field_name?: string
+          id?: string
+          requested_value?: string
+          reviewed_at?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
