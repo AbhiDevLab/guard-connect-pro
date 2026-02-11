@@ -17,30 +17,27 @@ interface GuardLocation {
   };
 }
 
-export function useRealtimeLocations(bookingIds?: string[]) {
+/**
+ * Fetches real-time guard locations by guard IDs (not just booking IDs).
+ * Supports tracking guards from favorites, active bookings, or any source.
+ */
+export function useRealtimeLocations(guardIds?: string[]) {
   const { user } = useAuth();
   const [locations, setLocations] = useState<Map<string, GuardLocation>>(new Map());
   const [loading, setLoading] = useState(true);
 
-  // Fetch initial locations
   const fetchLocations = useCallback(async () => {
-    if (!user || !bookingIds?.length) {
+    if (!user || !guardIds?.length) {
+      setLocations(new Map());
       setLoading(false);
       return;
     }
 
-    // Get the latest location for each guard in these bookings
+    // Get the latest location for each guard
     const { data, error } = await supabase
       .from('guard_locations')
-      .select(`
-        id,
-        guard_id,
-        lat,
-        lng,
-        recorded_at,
-        booking_id
-      `)
-      .in('booking_id', bookingIds)
+      .select('id, guard_id, lat, lng, recorded_at, booking_id')
+      .in('guard_id', guardIds)
       .order('recorded_at', { ascending: false });
 
     if (error) {
@@ -58,12 +55,12 @@ export function useRealtimeLocations(bookingIds?: string[]) {
     });
 
     // Fetch guard details
-    const guardIds = Array.from(latestLocations.keys());
-    if (guardIds.length > 0) {
+    const foundGuardIds = Array.from(latestLocations.keys());
+    if (foundGuardIds.length > 0) {
       const { data: guards } = await supabase
         .from('guards')
         .select('id, full_name, avatar_url, phone')
-        .in('id', guardIds);
+        .in('id', foundGuardIds);
 
       guards?.forEach(guard => {
         const location = latestLocations.get(guard.id);
@@ -75,11 +72,11 @@ export function useRealtimeLocations(bookingIds?: string[]) {
 
     setLocations(latestLocations);
     setLoading(false);
-  }, [user, bookingIds]);
+  }, [user, guardIds]);
 
   // Set up realtime subscription
   useEffect(() => {
-    if (!user || !bookingIds?.length) return;
+    if (!user || !guardIds?.length) return;
 
     fetchLocations();
 
@@ -95,8 +92,8 @@ export function useRealtimeLocations(bookingIds?: string[]) {
         async (payload) => {
           const newLocation = payload.new as GuardLocation;
           
-          // Only process if it's for one of our bookings
-          if (!bookingIds.includes(newLocation.booking_id || '')) {
+          // Only process if it's for one of our tracked guards
+          if (!guardIds.includes(newLocation.guard_id)) {
             return;
           }
 
@@ -122,7 +119,7 @@ export function useRealtimeLocations(bookingIds?: string[]) {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [user, bookingIds, fetchLocations]);
+  }, [user, guardIds, fetchLocations]);
 
   return {
     locations: Array.from(locations.values()),
