@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { MapPin, RefreshCw, Loader2, User, Clock, Phone, AlertCircle, Radio, Heart } from "lucide-react";
+import { MapPin, RefreshCw, Loader2, User, Clock, Phone, AlertCircle, Radio, Heart, WifiOff } from "lucide-react";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { useMapboxToken } from "@/hooks/useMapbox";
@@ -19,7 +19,7 @@ const LiveTracking = () => {
   const markers = useRef<Map<string, mapboxgl.Marker>>(new Map());
 
   // Track ALL guards — no filter
-  const { locations: realtimeLocations, loading: locationsLoading } = useRealtimeLocations();
+  const { locations: realtimeLocations, staleGuardIds, loading: locationsLoading } = useRealtimeLocations();
 
   const [mapReady, setMapReady] = useState(false);
 
@@ -81,28 +81,42 @@ const LiveTracking = () => {
     realtimeLocations.forEach((location) => {
       const existingMarker = markers.current.get(location.guard_id);
       const guardName = location.guard?.full_name || 'Guard';
+      const isStale = staleGuardIds.has(location.guard_id);
+      const statusColor = isStale ? '#f59e0b' : '#22c55e'; // amber for stale, green for live
+      const statusLabel = isStale ? 'Stopped sharing' : `Last update: ${new Date(location.recorded_at).toLocaleTimeString()}`;
       
       if (existingMarker) {
         existingMarker.setLngLat([location.lng, location.lat]);
-        // Update popup content with latest name
         existingMarker.getPopup()?.setHTML(`
           <div style="padding: 8px; color: #333;">
             <strong>${guardName}</strong><br/>
-            <small>Last update: ${new Date(location.recorded_at).toLocaleTimeString()}</small>
+            <small style="color: ${isStale ? '#d97706' : '#666'};">${statusLabel}</small>
           </div>
         `);
+        // Update marker element styling for stale
+        const el = existingMarker.getElement();
+        const circle = el?.querySelector('.guard-marker-circle');
+        if (circle) {
+          (circle as HTMLElement).style.backgroundColor = statusColor;
+          (circle as HTMLElement).className = `guard-marker-circle w-12 h-12 rounded-full flex items-center justify-center shadow-lg cursor-pointer border-2 border-white ${isStale ? '' : 'animate-pulse'}`;
+        }
+        const ping = el?.querySelector('.guard-marker-ping');
+        if (ping) {
+          (ping as HTMLElement).style.backgroundColor = isStale ? '#f59e0b' : '#4ade80';
+          (ping as HTMLElement).style.display = isStale ? 'none' : 'block';
+        }
       } else {
         const el = document.createElement('div');
         el.className = 'guard-marker';
         el.innerHTML = `
           <div class="relative">
-            <div class="w-12 h-12 rounded-full bg-green-500 flex items-center justify-center shadow-lg cursor-pointer border-2 border-white animate-pulse">
+            <div class="guard-marker-circle w-12 h-12 rounded-full flex items-center justify-center shadow-lg cursor-pointer border-2 border-white ${isStale ? '' : 'animate-pulse'}" style="background-color: ${statusColor};">
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
                 <circle cx="12" cy="7" r="4"/>
               </svg>
             </div>
-            <div class="absolute -top-1 -right-1 w-4 h-4 bg-green-400 rounded-full animate-ping"></div>
+            <div class="guard-marker-ping absolute -top-1 -right-1 w-4 h-4 rounded-full animate-ping" style="background-color: ${isStale ? '#f59e0b' : '#4ade80'}; display: ${isStale ? 'none' : 'block'};"></div>
           </div>
         `;
 
@@ -117,7 +131,7 @@ const LiveTracking = () => {
               .setHTML(`
                 <div style="padding: 8px; color: #333;">
                   <strong>${guardName}</strong><br/>
-                  <small>Last update: ${new Date(location.recorded_at).toLocaleTimeString()}</small>
+                  <small style="color: ${isStale ? '#d97706' : '#666'};">${statusLabel}</small>
                 </div>
               `)
           )
@@ -135,7 +149,7 @@ const LiveTracking = () => {
       });
       map.current.fitBounds(bounds, { padding: 80, maxZoom: 15 });
     }
-  }, [realtimeLocations, mapReady]);
+  }, [realtimeLocations, staleGuardIds, mapReady]);
 
   const handleRefresh = () => {
     window.location.reload();
@@ -216,6 +230,7 @@ const LiveTracking = () => {
                 {realtimeLocations.map(location => {
                   const guardName = location.guard?.full_name || 'Guard';
                   const isFav = location.guard ? isFavorite(location.guard.id) : false;
+                  const isStale = staleGuardIds.has(location.guard_id);
 
                   return (
                     <motion.div
@@ -229,7 +244,6 @@ const LiveTracking = () => {
                             zoom: 15,
                             duration: 1200,
                           });
-                          // Open the marker popup after flying
                           const marker = markers.current.get(location.guard_id);
                           if (marker) {
                             setTimeout(() => marker.togglePopup(), 1200);
@@ -242,7 +256,10 @@ const LiveTracking = () => {
                       )}
                     >
                       <div className="flex items-center gap-3 mb-2">
-                        <div className="w-10 h-10 rounded-full bg-success/10 flex items-center justify-center text-success font-semibold">
+                        <div className={cn(
+                          "w-10 h-10 rounded-full flex items-center justify-center font-semibold",
+                          isStale ? "bg-amber-500/10 text-amber-500" : "bg-success/10 text-success"
+                        )}>
                           {guardName.charAt(0)}
                         </div>
                         <div className="flex-1 min-w-0">
@@ -251,17 +268,31 @@ const LiveTracking = () => {
                             {isFav && <Heart className="w-3 h-3 text-destructive fill-destructive shrink-0" />}
                           </div>
                         </div>
-                        <div className="w-3 h-3 rounded-full bg-success animate-pulse shrink-0" />
+                        <div className={cn(
+                          "w-3 h-3 rounded-full shrink-0",
+                          isStale ? "bg-amber-500" : "bg-success animate-pulse"
+                        )} />
                       </div>
 
-                      <div className="p-2 rounded-lg bg-success/5 border border-success/20">
-                        <div className="flex items-center gap-2 text-xs text-success">
-                          <Radio className="w-3 h-3 animate-pulse" />
-                          <span>
-                            Updated {new Date(location.recorded_at).toLocaleTimeString()}
-                          </span>
+                      {isStale ? (
+                        <div className="p-2 rounded-lg bg-amber-500/5 border border-amber-500/20">
+                          <div className="flex items-center gap-2 text-xs text-amber-500">
+                            <WifiOff className="w-3 h-3" />
+                            <span>
+                              Stopped sharing · Last seen {new Date(location.recorded_at).toLocaleTimeString()}
+                            </span>
+                          </div>
                         </div>
-                      </div>
+                      ) : (
+                        <div className="p-2 rounded-lg bg-success/5 border border-success/20">
+                          <div className="flex items-center gap-2 text-xs text-success">
+                            <Radio className="w-3 h-3 animate-pulse" />
+                            <span>
+                              Updated {new Date(location.recorded_at).toLocaleTimeString()}
+                            </span>
+                          </div>
+                        </div>
+                      )}
 
                       {location.guard?.phone && (
                         <Button variant="outline" size="sm" className="w-full mt-3">
