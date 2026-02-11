@@ -14,12 +14,20 @@ import { useToast } from '@/hooks/use-toast';
 import { User, Palette, CreditCard, Camera, Moon, Sun, Loader2, Upload, Volume2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { SmartDevicesSettings } from '@/components/settings/SmartDevicesSettings';
+import ProfileDetailsForm from '@/components/settings/ProfileDetailsForm';
+
 interface Profile {
   id: string;
   user_id: string;
   full_name: string | null;
   phone: string | null;
   avatar_url: string | null;
+  date_of_birth: string | null;
+  gender: string | null;
+  current_address: string | null;
+  city: string | null;
+  province: string | null;
+  postal_code: string | null;
 }
 
 const Settings = () => {
@@ -34,6 +42,12 @@ const Settings = () => {
   
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
+  const [dateOfBirth, setDateOfBirth] = useState<Date | undefined>(undefined);
+  const [gender, setGender] = useState('');
+  const [currentAddress, setCurrentAddress] = useState('');
+  const [city, setCity] = useState('');
+  const [province, setProvince] = useState('');
+  const [postalCode, setPostalCode] = useState('');
 
   useEffect(() => {
     if (user) {
@@ -57,6 +71,12 @@ const Settings = () => {
         setProfile(data);
         setFullName(data.full_name || '');
         setPhone(data.phone || '');
+        setDateOfBirth(data.date_of_birth ? new Date(data.date_of_birth + 'T00:00:00') : undefined);
+        setGender(data.gender || '');
+        setCurrentAddress(data.current_address || '');
+        setCity(data.city || '');
+        setProvince(data.province || '');
+        setPostalCode(data.postal_code || '');
       }
     } catch (error) {
       console.error('Error fetching profile:', error);
@@ -70,14 +90,48 @@ const Settings = () => {
     
     setSaving(true);
     try {
+      const profileData: any = {
+        user_id: user.id,
+        full_name: fullName,
+        phone: phone,
+        date_of_birth: dateOfBirth ? dateOfBirth.toISOString().split('T')[0] : null,
+        gender: gender || null,
+        current_address: currentAddress || null,
+        city: city || null,
+        province: province || null,
+        postal_code: postalCode || null,
+        updated_at: new Date().toISOString()
+      };
+
       const { error } = await supabase
         .from('profiles')
-        .upsert({
-          user_id: user.id,
-          full_name: fullName,
-          phone: phone,
-          updated_at: new Date().toISOString()
-        }, { onConflict: 'user_id' });
+        .upsert(profileData, { onConflict: 'user_id' });
+
+      if (error) throw error;
+
+      // Sync to guard_registration_details for guard users
+      if (role === 'guard') {
+        const { data: guardData } = await supabase
+          .from('guards')
+          .select('id')
+          .eq('user_id', user.id)
+          .single();
+
+        if (guardData) {
+          await supabase
+            .from('guard_registration_details')
+            .update({
+              date_of_birth: profileData.date_of_birth,
+              gender: gender as any || null,
+              current_address: currentAddress || null,
+              city: city || null,
+              province: province || null,
+              postal_code: postalCode || null,
+              updated_at: new Date().toISOString()
+            })
+            .eq('guard_id', guardData.id);
+        }
+      }
 
       if (error) throw error;
 
@@ -304,6 +358,21 @@ const Settings = () => {
                     />
                   </div>
                 </div>
+
+                <ProfileDetailsForm
+                  dateOfBirth={dateOfBirth}
+                  setDateOfBirth={setDateOfBirth}
+                  gender={gender}
+                  setGender={setGender}
+                  currentAddress={currentAddress}
+                  setCurrentAddress={setCurrentAddress}
+                  city={city}
+                  setCity={setCity}
+                  province={province}
+                  setProvince={setProvince}
+                  postalCode={postalCode}
+                  setPostalCode={setPostalCode}
+                />
 
                 <Button 
                   onClick={handleSaveProfile} 
