@@ -186,6 +186,10 @@ const Settings = () => {
 
       if (error) throw error;
 
+      // Sync name to auth user metadata so it's available everywhere
+      if (fullName) {
+        await supabase.auth.updateUser({ data: { full_name: fullName } });
+      }
       // Sync to guard_registration_details for guard users
       if (role === 'guard') {
         const { data: guardData } = await supabase

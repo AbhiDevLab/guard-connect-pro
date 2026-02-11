@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
 import { useBookings } from "@/hooks/useBookings";
 import { useAlerts } from "@/hooks/useAlerts";
 import { useFavoriteGuards } from "@/hooks/useFavoriteGuards";
@@ -15,7 +16,7 @@ import { FavoriteGuardsList } from "@/components/client/FavoriteGuards";
 import { RecurringBookingsList } from "@/components/client/RecurringBookings";
 import { SOSButton } from "@/components/client/SOSButton";
 import { PendingPaymentsCard } from "@/components/client/PendingPaymentsCard";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { formatDistanceToNow, format } from "date-fns";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -41,6 +42,21 @@ const ClientDashboard = () => {
   const { favorites } = useFavoriteGuards();
   const { recurringBookings } = useRecurringBookings();
   const { subscribed, tier, tierConfig, getDiscount, subscriptionEnd, openCustomerPortal } = useSubscription();
+  const [profileName, setProfileName] = useState<string | null>(null);
+
+  // Fetch display name from profiles table
+  useEffect(() => {
+    async function fetchProfileName() {
+      if (!user) return;
+      const { data } = await supabase
+        .from('profiles')
+        .select('full_name')
+        .eq('user_id', user.id)
+        .maybeSingle();
+      if (data?.full_name) setProfileName(data.full_name);
+    }
+    fetchProfileName();
+  }, [user]);
 
   // Handle payment success redirect
   useEffect(() => {
@@ -92,7 +108,7 @@ const ClientDashboard = () => {
     }
   }, [user, authLoading, navigate]);
 
-  const userName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Client';
+  const userName = profileName || user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Client';
   const loading = bookingsLoading;
 
   // Get guards from active bookings that have guards assigned
