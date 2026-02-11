@@ -35,3 +35,6 @@ verify_jwt = false
 
 [functions.trigger-smart-siren]
 verify_jwt = false
+
+[functions.profile-change-request]
+verify_jwt = false
