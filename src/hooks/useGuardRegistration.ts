@@ -195,7 +195,7 @@ export function useGuardRegistration(guardId?: string) {
     return { data: true };
   };
 
-  const completeRegistration = async (data: Partial<GuardRegistrationData> & { phone?: string }) => {
+  const completeRegistration = async (data: Partial<GuardRegistrationData> & { phone?: string }): Promise<{ data?: true; error?: any; pdfUrl?: string }> => {
     if (!guardId) return { error: 'No guard ID' };
 
     setSaving(true);
@@ -230,8 +230,26 @@ export function useGuardRegistration(guardId?: string) {
 
     await fetchRegistration();
     toast.success('Registration completed successfully!');
+
+    // Generate PDF and notify admin (non-blocking)
+    let pdfUrl: string | undefined;
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData?.session?.access_token;
+      if (token) {
+        const response = await supabase.functions.invoke('generate-registration-pdf', {
+          body: { guard_id: guardId },
+        });
+        if (response.data?.pdf_url) {
+          pdfUrl = response.data.pdf_url;
+        }
+      }
+    } catch (pdfError) {
+      console.error('PDF generation error (non-blocking):', pdfError);
+    }
+
     setSaving(false);
-    return { data: true };
+    return { data: true, pdfUrl };
   };
 
   return {

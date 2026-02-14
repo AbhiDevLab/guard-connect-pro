@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Shield, CheckCircle } from "lucide-react";
+import { Shield, CheckCircle, Download } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { GuardRegistrationForm } from "@/components/guard/registration/GuardRegistrationForm";
@@ -15,6 +15,7 @@ const GuardRegistration = () => {
   const [loading, setLoading] = useState(true);
   const [registrationComplete, setRegistrationComplete] = useState(false);
   const [alreadyRegistered, setAlreadyRegistered] = useState(false);
+  const [pdfUrl, setPdfUrl] = useState<string | null>(null);
 
   useEffect(() => {
     const checkGuardProfile = async () => {
@@ -70,7 +71,8 @@ const GuardRegistration = () => {
     }
   }, [user, role, authLoading, loading, navigate]);
 
-  const handleComplete = () => {
+  const handleComplete = (returnedPdfUrl?: string) => {
+    if (returnedPdfUrl) setPdfUrl(returnedPdfUrl);
     setRegistrationComplete(true);
   };
 
@@ -125,6 +127,16 @@ const GuardRegistration = () => {
             Thank you for completing your registration. Your application is now being reviewed.
             You can start exploring your dashboard.
           </p>
+          {pdfUrl && (
+            <Button
+              variant="outline"
+              className="w-full mb-3"
+              onClick={() => window.open(pdfUrl, '_blank')}
+            >
+              <Download className="w-4 h-4 mr-2" />
+              Download Registration PDF
+            </Button>
+          )}
           <Button variant="hero" onClick={handleGoToDashboard} className="w-full">
             Go to Dashboard
           </Button>

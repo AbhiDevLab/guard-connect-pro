@@ -34,7 +34,7 @@ interface GuardRegistrationFormProps {
   guardId: string;
   userEmail: string;
   userName: string;
-  onComplete: () => void;
+  onComplete: (pdfUrl?: string) => void;
 }
 
 export function GuardRegistrationForm({ 
@@ -175,7 +175,7 @@ export function GuardRegistrationForm({
     const result = await completeRegistration(formData);
     
     if (!result.error) {
-      onComplete();
+      onComplete(result.pdfUrl);
     }
   };
 
