@@ -12,7 +12,7 @@ import { Switch } from '@/components/ui/switch';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { User, Palette, CreditCard, Camera, Moon, Sun, Loader2, Upload, Volume2, Send, Clock } from 'lucide-react';
+import { User, Palette, CreditCard, Camera, Moon, Sun, Loader2, Upload, Volume2, Send, Clock, Download, FileText } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { SmartDevicesSettings } from '@/components/settings/SmartDevicesSettings';
 import ProfileDetailsForm from '@/components/settings/ProfileDetailsForm';
@@ -61,6 +61,8 @@ const Settings = () => {
   const [nameDialogOpen, setNameDialogOpen] = useState(false);
   const [emailDialogOpen, setEmailDialogOpen] = useState(false);
   const [submittingRequest, setSubmittingRequest] = useState(false);
+  const [generatingPdf, setGeneratingPdf] = useState(false);
+  const [guardId, setGuardId] = useState<string | null>(null);
 
   useEffect(() => {
     if (user) {
@@ -90,6 +92,49 @@ const Settings = () => {
         setCity(data.city || '');
         setProvince(data.province || '');
         setPostalCode(data.postal_code || '');
+
+        // For guards, fetch registration details and fill empty profile fields
+        const { data: guardData } = await supabase
+          .from('guards')
+          .select('id, phone')
+          .eq('user_id', user?.id)
+          .single();
+
+        if (guardData) {
+          setGuardId(guardData.id);
+          // Use guard phone if profile phone is empty
+          if (!data.phone && guardData.phone) {
+            setPhone(guardData.phone);
+          }
+
+          const { data: regData } = await supabase
+            .from('guard_registration_details')
+            .select('*')
+            .eq('guard_id', guardData.id)
+            .maybeSingle();
+
+          if (regData) {
+            // Fill empty profile fields with registration data
+            if (!data.date_of_birth && regData.date_of_birth) {
+              setDateOfBirth(new Date(regData.date_of_birth + 'T00:00:00'));
+            }
+            if (!data.gender && regData.gender) {
+              setGender(regData.gender);
+            }
+            if (!data.current_address && regData.current_address) {
+              setCurrentAddress(regData.current_address);
+            }
+            if (!data.city && regData.city) {
+              setCity(regData.city);
+            }
+            if (!data.province && regData.province) {
+              setProvince(regData.province);
+            }
+            if (!data.postal_code && regData.postal_code) {
+              setPostalCode(regData.postal_code);
+            }
+          }
+        }
       }
 
       // Set email state
@@ -552,7 +597,7 @@ const Settings = () => {
                   disabled={saving}
                   className="w-full md:w-auto"
                 >
-                  {saving ? (
+                {saving ? (
                     <>
                       <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                       Saving...
@@ -561,6 +606,47 @@ const Settings = () => {
                     'Save Changes'
                   )}
                 </Button>
+
+                {/* Download Registration PDF for Guards */}
+                {role === 'guard' && guardId && (
+                  <Button
+                    variant="outline"
+                    onClick={async () => {
+                      setGeneratingPdf(true);
+                      try {
+                        const response = await supabase.functions.invoke('generate-registration-pdf', {
+                          body: { guard_id: guardId },
+                        });
+                        if (response.data?.pdf_url) {
+                          window.open(response.data.pdf_url, '_blank');
+                        } else {
+                          toast({
+                            title: 'Error',
+                            description: response.data?.error || 'Failed to generate PDF',
+                            variant: 'destructive',
+                          });
+                        }
+                      } catch (error: any) {
+                        toast({
+                          title: 'Error',
+                          description: 'Failed to generate registration PDF',
+                          variant: 'destructive',
+                        });
+                      } finally {
+                        setGeneratingPdf(false);
+                      }
+                    }}
+                    disabled={generatingPdf}
+                    className="w-full md:w-auto gap-2"
+                  >
+                    {generatingPdf ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Download className="w-4 h-4" />
+                    )}
+                    {generatingPdf ? 'Generating PDF...' : 'Download Registration PDF'}
+                  </Button>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
