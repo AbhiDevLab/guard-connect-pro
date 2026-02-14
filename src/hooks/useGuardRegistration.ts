@@ -75,10 +75,28 @@ const DATABASE_FIELDS = [
   'declaration_signed', 'declaration_signed_at'
 ];
 
+// Date fields that must be null instead of empty string
+const DATE_FIELDS = [
+  'date_of_birth', 'gov_id_expiry', 'security_license_expiry',
+  'first_aid_cpr_expiry', 'declaration_signed_at'
+];
+
+// Enum fields that must be null instead of empty string
+const ENUM_FIELDS = ['gender', 'gov_id_type', 'preferred_shift', 'available_days'];
+
 // Filter form data to only include fields that exist in the database
+// and convert empty strings to null for date/enum columns
 const filterForDatabase = (data: Record<string, any>): Record<string, any> => {
   return Object.fromEntries(
-    Object.entries(data).filter(([key]) => DATABASE_FIELDS.includes(key))
+    Object.entries(data)
+      .filter(([key]) => DATABASE_FIELDS.includes(key))
+      .map(([key, value]) => {
+        // Convert empty strings to null for date and enum fields
+        if ((DATE_FIELDS.includes(key) || ENUM_FIELDS.includes(key)) && value === '') {
+          return [key, null];
+        }
+        return [key, value];
+      })
   );
 };
 
