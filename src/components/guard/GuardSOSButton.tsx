@@ -109,7 +109,7 @@ export function GuardSOSButton({ guardId, bookingId, className, variant = 'defau
           ) : (
             <AlertTriangle className="w-5 h-5" />
           )}
-          {activeSOS ? 'Cancel SOS' : 'SOS Emergency'}
+          {activeSOS ? 'Cancel Panic' : 'Panic Button'}
         </Button>
 
         {/* Dialogs */}
@@ -133,38 +133,60 @@ export function GuardSOSButton({ guardId, bookingId, className, variant = 'defau
 
   return (
     <>
-      {/* SOS Button */}
-      <motion.button
-        onClick={handleSOSClick}
-        disabled={sending || !!activeSOS || !guardId}
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
-        className={cn(
-          "relative flex items-center justify-center gap-2 px-6 py-3 rounded-full",
-          "bg-destructive text-destructive-foreground font-bold text-lg",
-          "shadow-lg shadow-destructive/30 hover:shadow-xl hover:shadow-destructive/40",
-          "transition-all duration-200",
-          "disabled:opacity-50 disabled:cursor-not-allowed",
-          className
-        )}
-      >
-        {sending ? (
-          <Loader2 className="w-5 h-5 animate-spin" />
-        ) : (
-          <AlertTriangle className="w-5 h-5" />
-        )}
-        <span>SOS</span>
-        
-        {/* Pulse animation when active */}
+      {/* Panic Button - Large circular design */}
+      <div className={cn("relative flex items-center justify-center", className)}>
+        {/* Outer ring pulse layers */}
         {activeSOS && (
-          <motion.span
-            className="absolute inset-0 rounded-full bg-destructive"
-            initial={{ opacity: 0.5, scale: 1 }}
-            animate={{ opacity: 0, scale: 1.5 }}
-            transition={{ duration: 1, repeat: Infinity }}
-          />
+          <>
+            <motion.span
+              className="absolute rounded-full bg-destructive/20"
+              style={{ width: 180, height: 180 }}
+              initial={{ opacity: 0.6, scale: 1 }}
+              animate={{ opacity: 0, scale: 1.5 }}
+              transition={{ duration: 1.5, repeat: Infinity, ease: "easeOut" }}
+            />
+            <motion.span
+              className="absolute rounded-full bg-destructive/15"
+              style={{ width: 180, height: 180 }}
+              initial={{ opacity: 0.4, scale: 1 }}
+              animate={{ opacity: 0, scale: 1.8 }}
+              transition={{ duration: 1.5, repeat: Infinity, ease: "easeOut", delay: 0.4 }}
+            />
+          </>
         )}
-      </motion.button>
+        {/* Outer decorative ring */}
+        <div className="absolute rounded-full bg-destructive/15 border-2 border-destructive/30"
+          style={{ width: 170, height: 170 }}
+        />
+        {/* Inner ring */}
+        <div className="absolute rounded-full bg-destructive/10"
+          style={{ width: 145, height: 145 }}
+        />
+        {/* Main button */}
+        <motion.button
+          onClick={handleSOSClick}
+          disabled={sending || !!activeSOS || !guardId}
+          whileHover={{ scale: 1.06 }}
+          whileTap={{ scale: 0.93 }}
+          className={cn(
+            "relative flex flex-col items-center justify-center rounded-full z-10",
+            "bg-destructive text-destructive-foreground font-bold",
+            "shadow-2xl shadow-destructive/50",
+            "transition-all duration-200",
+            "disabled:opacity-50 disabled:cursor-not-allowed",
+          )}
+          style={{ width: 120, height: 120 }}
+        >
+          {sending ? (
+            <Loader2 className="w-8 h-8 animate-spin" />
+          ) : (
+            <>
+              <AlertTriangle className="w-7 h-7 mb-1" />
+              <span className="text-sm font-black tracking-wider leading-tight text-center">PANIC{'\n'}BUTTON</span>
+            </>
+          )}
+        </motion.button>
+      </div>
 
       {/* Confirmation Dialog */}
       <ConfirmDialog 
@@ -203,7 +225,7 @@ function ConfirmDialog({
         <DialogHeader>
           <DialogTitle className="text-destructive flex items-center gap-2">
             <AlertTriangle className="w-6 h-6" />
-            Guard Emergency SOS
+            Guard Emergency Panic Button
           </DialogTitle>
           <DialogDescription className="text-base">
             This will:
@@ -268,7 +290,7 @@ function CountdownDialog({
             <DialogHeader>
               <DialogTitle className="text-destructive flex items-center justify-center gap-2 text-2xl">
                 <Shield className="w-8 h-8 animate-pulse" />
-                GUARD SOS ACTIVE
+                PANIC BUTTON ACTIVE
               </DialogTitle>
             </DialogHeader>
 
@@ -349,7 +371,7 @@ function CountdownDialog({
                   className="w-full"
                 >
                   <X className="w-5 h-5 mr-2" />
-                  Cancel SOS
+                  Cancel Panic
                 </Button>
               </div>
             </div>
