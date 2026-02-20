@@ -3,56 +3,46 @@
     android:height="108dp"
     android:viewportHeight="108"
     android:viewportWidth="108">
-    
-    <!-- GetAGuards Logo - Interlocking G design -->
-    <!-- Left G (dark teal) -->
+
+    <!-- GetAGuards Logo - Interlocking G design matching actual logo -->
+    <!-- Upper G shape (yellow/gold - top portion) -->
     <path
-        android:fillColor="#1A5A5A"
-        android:pathData="M30,28
-            C22,28 16,36 16,46
-            L16,62
-            C16,72 22,80 30,80
-            C38,80 44,72 44,62
-            L44,54
-            L36,54
-            L36,62
-            C36,66 34,68 30,68
-            C26,68 24,64 24,62
-            L24,46
-            C24,42 26,40 30,40
-            C34,40 36,42 36,46
-            L36,50
-            L44,50
-            L44,46
-            C44,36 38,28 30,28Z" />
-    
-    <!-- Right G (orange/gold) -->
+        android:fillColor="#D4A84B"
+        android:pathData="M54,18
+            C40,18 30,28 30,40
+            L30,54
+            L42,54
+            L42,40
+            C42,34 47,30 54,30
+            C61,30 66,34 66,40
+            L66,44
+            L54,44
+            L54,56
+            L78,56
+            L78,40
+            C78,28 68,18 54,18Z" />
+
+    <!-- Lower G shape (steel blue - bottom portion) -->
     <path
-        android:fillColor="#D4872C"
-        android:pathData="M78,28
-            C70,28 64,36 64,46
-            L64,50
-            L72,50
-            L72,46
-            C72,42 74,40 78,40
-            C82,40 84,42 84,46
-            L84,62
-            C84,66 82,68 78,68
-            C74,68 72,66 72,62
-            L72,54
-            L64,54
-            L64,62
-            C64,72 70,80 78,80
-            C86,80 92,72 92,62
-            L92,46
-            C92,36 86,28 78,28Z" />
-    
-    <!-- Center connector bar (rust/terracotta) -->
+        android:fillColor="#2E6DA4"
+        android:pathData="M30,54
+            L30,68
+            C30,68 30,90 54,90
+            C68,90 78,80 78,68
+            L78,56
+            L66,56
+            L66,68
+            C66,74 61,78 54,78
+            C47,78 42,74 42,68
+            L42,54
+            Z" />
+
+    <!-- Center connector bar (terracotta/rust) -->
     <path
         android:fillColor="#B85C38"
-        android:pathData="M44,50
-            L44,58
-            L64,58
-            L64,50
+        android:pathData="M54,44
+            L54,56
+            L66,56
+            L66,44
             Z" />
 </vector>
