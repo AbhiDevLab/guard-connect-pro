@@ -9,6 +9,7 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { SplashScreen } from "@/components/SplashScreen";
 import { PWAInstallPrompt } from "@/components/PWAInstallPrompt";
+import { PWAUpdatePrompt } from "@/components/PWAUpdatePrompt";
 import { AndroidBackHandler } from "@/components/AndroidBackHandler";
 import { AnimatedRoutes } from "@/components/AnimatedRoutes";
 
@@ -47,6 +48,7 @@ const App = () => {
           <Toaster />
           <Sonner />
           <PWAInstallPrompt />
+          <PWAUpdatePrompt />
           <BrowserRouter>
             <AuthProvider>
               <AppContent />
