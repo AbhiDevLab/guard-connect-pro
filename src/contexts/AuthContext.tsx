@@ -49,16 +49,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setSession(session);
         setUser(session?.user ?? null);
         
-        // Defer role fetch with setTimeout to avoid deadlock
+        // Defer role fetch with setTimeout to avoid Supabase deadlock,
+        // but keep loading=true until the role resolves so the redirect
+        // in Auth.tsx fires correctly (fixes PWA stuck-on-login bug).
         if (session?.user) {
           setTimeout(() => {
-            fetchUserRole(session.user.id).then(setRole);
+            fetchUserRole(session.user.id).then((fetchedRole) => {
+              setRole(fetchedRole);
+              setLoading(false); // loading=false AFTER role is known
+            });
           }, 0);
         } else {
           setRole(null);
+          setLoading(false);
         }
-        
-        setLoading(false);
       }
     );
 
@@ -68,10 +72,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(session?.user ?? null);
       
       if (session?.user) {
-        fetchUserRole(session.user.id).then(setRole);
+        fetchUserRole(session.user.id).then((fetchedRole) => {
+          setRole(fetchedRole);
+          setLoading(false);
+        });
+      } else {
+        setLoading(false);
       }
-      
-      setLoading(false);
     });
 
     return () => subscription.unsubscribe();
