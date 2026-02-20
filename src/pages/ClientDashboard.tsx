@@ -169,35 +169,35 @@ const ClientDashboard = () => {
           />
         </div>
 
-        {/* Stats */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {/* Stats Grid - 2 cols on mobile, 4 on desktop */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           <StatCard
-            icon={<Shield className="w-6 h-6" />}
+            icon={<Shield className="w-5 h-5" />}
             label="Active Guards"
             value={activeGuards.length}
             color="success"
           />
           <StatCard
-            icon={<Calendar className="w-6 h-6" />}
+            icon={<Calendar className="w-5 h-5" />}
             label="Active Bookings"
             value={activeBookings.length}
             color="primary"
           />
           <StatCard
-            icon={<Bell className="w-6 h-6" />}
+            icon={<Bell className="w-5 h-5" />}
             label="Unread Alerts"
             value={unreadCount}
             color="accent"
           />
           <StatCard
-            icon={<FileText className="w-6 h-6" />}
+            icon={<FileText className="w-5 h-5" />}
             label="Total Bookings"
             value={activeBookings.length + completedBookings.length}
             color="primary"
           />
         </div>
 
-        {/* Pending Payments - Show prominently if any */}
+        {/* Pending Payments */}
         {awaitingPaymentBookings.length > 0 && (
           <PendingPaymentsCard 
             bookings={awaitingPaymentBookings} 
@@ -206,70 +206,69 @@ const ClientDashboard = () => {
         )}
 
         {/* Main Content Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
           {/* Active Bookings */}
-          <div className="lg:col-span-2">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-semibold text-foreground">Active Bookings</h2>
-              <Link to="/client/history" className="text-sm text-primary hover:underline">View All</Link>
+          <div className="lg:col-span-2 space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-semibold text-foreground">Active Bookings</h2>
+              <Link to="/client/history" className="text-xs text-primary hover:underline font-medium">View All</Link>
             </div>
             
             {loading ? (
-              <div className="glass-card p-8 flex items-center justify-center">
+              <div className="rounded-2xl border border-border bg-card p-8 flex items-center justify-center">
                 <Loader2 className="w-6 h-6 animate-spin text-primary" />
               </div>
             ) : activeBookings.length > 0 ? (
-              <div className="space-y-4">
+              <div className="space-y-3">
                 {activeBookings.slice(0, 3).map(booking => (
                   <motion.div 
                     key={booking.id}
-                    whileHover={{ scale: 1.01 }}
-                    className={cn(
-                      "glass-card p-5 border-l-4",
-                      statusColors[booking.status]
-                    )}
+                    whileHover={{ y: -1 }}
+                    transition={{ duration: 0.15 }}
+                    className="rounded-2xl border border-border bg-card p-4 hover:border-primary/30 transition-colors"
                   >
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <h3 className="font-semibold text-foreground capitalize">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <h3 className="font-semibold text-foreground capitalize text-sm">
                           {booking.service_type} Security
                         </h3>
-                        <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
-                          <MapPin className="w-3 h-3" />
-                          <span className="truncate max-w-[200px]">{booking.location_address}</span>
+                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-1">
+                          <MapPin className="w-3 h-3 shrink-0" />
+                          <span className="truncate max-w-[180px]">{booking.location_address}</span>
                         </div>
-                        <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
-                          <Calendar className="w-3 h-3" />
-                          <span>{booking.scheduled_date} at {booking.start_time}</span>
+                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-0.5">
+                          <Calendar className="w-3 h-3 shrink-0" />
+                          <span>{booking.scheduled_date} · {booking.start_time}</span>
                         </div>
                       </div>
-                      <div className="text-right">
+                      <div className="text-right shrink-0">
                         <span className={cn(
-                          "text-xs px-2 py-1 rounded-full capitalize",
+                          "text-[10px] px-2 py-0.5 rounded-full capitalize font-medium",
                           booking.status === 'in_progress' && "bg-success/10 text-success",
                           booking.status === 'pending' && "bg-accent/10 text-accent",
-                          booking.status === 'confirmed' && "bg-primary/10 text-primary"
+                          booking.status === 'confirmed' && "bg-primary/10 text-primary",
+                          booking.status === 'requested' && "bg-warning/10 text-warning",
                         )}>
                           {booking.status.replace('_', ' ')}
                         </span>
-                        <p className="text-lg font-semibold text-foreground mt-2">
+                        <p className="text-base font-bold text-foreground mt-1.5">
                           ${booking.total_amount?.toFixed(2)}
                         </p>
                       </div>
                     </div>
                     
                     {booking.guard && (
-                      <div className="mt-4 pt-4 border-t border-border flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-success/10 flex items-center justify-center text-success font-semibold">
+                      <div className="mt-3 pt-3 border-t border-border/60 flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-full bg-success/10 flex items-center justify-center text-success font-semibold text-sm shrink-0">
                           {booking.guard.full_name.charAt(0)}
                         </div>
-                        <div>
-                          <p className="font-medium text-foreground">{booking.guard.full_name}</p>
-                          <p className="text-xs text-muted-foreground">Assigned Guard • ★ {booking.guard.rating}</p>
+                        <div className="min-w-0">
+                          <p className="font-medium text-foreground text-sm truncate">{booking.guard.full_name}</p>
+                          <p className="text-xs text-muted-foreground">Assigned Guard · ★ {booking.guard.rating}</p>
                         </div>
                         {booking.status === 'in_progress' && (
                           <Link to="/client/tracking" className="ml-auto">
-                            <Button variant="outline" size="sm">
+                            <Button variant="outline" size="sm" className="h-7 text-xs">
                               <MapPin className="w-3 h-3 mr-1" />
                               Track
                             </Button>
@@ -281,56 +280,54 @@ const ClientDashboard = () => {
                 ))}
               </div>
             ) : (
-              <div className="glass-card p-8 text-center">
-                <Calendar className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                <p className="text-lg font-medium text-foreground mb-2">No active bookings</p>
-                <p className="text-muted-foreground mb-4">Book a guard to get started</p>
+              <div className="rounded-2xl border border-border bg-card p-8 text-center">
+                <Calendar className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
+                <p className="font-medium text-foreground mb-1 text-sm">No active bookings</p>
+                <p className="text-xs text-muted-foreground mb-4">Book a guard to get started</p>
                 <Link to="/client/book">
-                  <Button variant="hero">Book a Guard</Button>
+                  <Button variant="hero" size="sm">Book a Guard</Button>
                 </Link>
               </div>
             )}
           </div>
 
           {/* Recent Alerts */}
-          <div>
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-semibold text-foreground">Recent Alerts</h2>
-              <Link to="/client/alerts" className="text-sm text-primary hover:underline">View All</Link>
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-semibold text-foreground">Recent Alerts</h2>
+              <Link to="/client/alerts" className="text-xs text-primary hover:underline font-medium">View All</Link>
             </div>
             
             {alerts.length > 0 ? (
-              <div className="space-y-3">
+              <div className="space-y-2">
                 {alerts.slice(0, 5).map(alert => (
                   <motion.div 
                     key={alert.id}
-                    whileHover={{ x: 4 }}
+                    whileHover={{ x: 2 }}
+                    transition={{ duration: 0.15 }}
                     className={cn(
-                      "glass-card p-4 border-l-4 cursor-pointer",
-                      !alert.is_read && "bg-card/80",
+                      "rounded-xl border bg-card p-3 cursor-pointer border-l-4",
                       alert.type === 'info' && "border-l-primary",
                       alert.type === 'success' && "border-l-success",
                       alert.type === 'warning' && "border-l-accent",
                       alert.type === 'error' && "border-l-destructive"
                     )}
                   >
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <h4 className="font-medium text-foreground text-sm">{alert.title}</h4>
-                        <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{alert.message}</p>
-                      </div>
-                      {!alert.is_read && <div className="w-2 h-2 rounded-full bg-primary shrink-0" />}
+                    <div className="flex items-start justify-between gap-2">
+                      <h4 className="font-medium text-foreground text-xs leading-snug">{alert.title}</h4>
+                      {!alert.is_read && <div className="w-1.5 h-1.5 rounded-full bg-primary shrink-0 mt-1" />}
                     </div>
-                    <p className="text-xs text-muted-foreground mt-2">
+                    <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{alert.message}</p>
+                    <p className="text-[10px] text-muted-foreground/70 mt-1.5">
                       {formatDistanceToNow(new Date(alert.created_at), { addSuffix: true })}
                     </p>
                   </motion.div>
                 ))}
               </div>
             ) : (
-              <div className="glass-card p-6 text-center">
+              <div className="rounded-2xl border border-border bg-card p-6 text-center">
                 <Bell className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
-                <p className="text-sm text-muted-foreground">No alerts yet</p>
+                <p className="text-xs text-muted-foreground">No alerts yet</p>
               </div>
             )}
           </div>
