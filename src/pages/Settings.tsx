@@ -12,10 +12,11 @@ import { Switch } from '@/components/ui/switch';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { User, Palette, CreditCard, Camera, Moon, Sun, Loader2, Upload, Volume2, Send, Clock, Download, FileText } from 'lucide-react';
+import { User, Palette, CreditCard, Camera, Moon, Sun, Loader2, Upload, Volume2, Send, Clock, Download, FileText, Phone } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { SmartDevicesSettings } from '@/components/settings/SmartDevicesSettings';
 import ProfileDetailsForm from '@/components/settings/ProfileDetailsForm';
+import { EmergencyContacts } from '@/components/client/EmergencyContacts';
 
 interface Profile {
   id: string;
@@ -382,6 +383,12 @@ const Settings = () => {
               <User className="w-4 h-4 mr-2" />
               Profile
             </TabsTrigger>
+            {role === 'client' && (
+              <TabsTrigger value="emergency" className="data-[state=active]:bg-destructive data-[state=active]:text-destructive-foreground">
+                <Phone className="w-4 h-4 mr-2" />
+                Emergency Contacts
+              </TabsTrigger>
+            )}
             <TabsTrigger value="devices" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
               <Volume2 className="w-4 h-4 mr-2" />
               Smart Devices
@@ -656,7 +663,15 @@ const Settings = () => {
             <SmartDevicesSettings />
           </TabsContent>
 
+          {/* Emergency Contacts Tab - Client Only */}
+          {role === 'client' && (
+            <TabsContent value="emergency">
+              <EmergencyContacts />
+            </TabsContent>
+          )}
+
           {/* Appearance Tab */}
+
           <TabsContent value="appearance">
             <Card className="glass-card border-border">
               <CardHeader>
