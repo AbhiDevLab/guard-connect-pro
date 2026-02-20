@@ -162,7 +162,7 @@ const ClientDashboard = () => {
         </div>
 
         {/* Emergency Panic Section */}
-        <div className="relative overflow-hidden rounded-xl border border-destructive/25 bg-gradient-to-r from-destructive/8 via-card to-card py-3 px-4">
+        <div className="relative overflow-hidden rounded-xl border border-destructive/20 bg-gradient-to-r from-destructive/10 via-card to-card py-3 px-4">
           {/* Background glow */}
           <div className="absolute -left-6 top-1/2 -translate-y-1/2 w-32 h-32 rounded-full bg-destructive/15 blur-2xl pointer-events-none" />
           <div className="absolute right-0 top-0 w-full h-full bg-[radial-gradient(ellipse_at_right,hsl(var(--destructive)/0.04),transparent_60%)] pointer-events-none" />
