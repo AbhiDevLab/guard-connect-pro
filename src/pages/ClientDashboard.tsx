@@ -122,46 +122,82 @@ const ClientDashboard = () => {
         className="space-y-8"
       >
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-3 flex-wrap">
-              <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Welcome back, {userName}</h1>
-              {subscribed && tierConfig ? (
-                <Link to="/subscription">
-                  <Badge 
-                    variant="default" 
-                    className={cn(
-                      "cursor-pointer hover:opacity-80 transition-opacity flex items-center gap-1.5",
-                      tier === 'enterprise' && "bg-gradient-to-r from-amber-500 to-yellow-500 text-white border-0",
-                      tier === 'professional' && "bg-gradient-to-r from-purple-500 to-indigo-500 text-white border-0",
-                      tier === 'basic' && "bg-gradient-to-r from-blue-500 to-cyan-500 text-white border-0"
-                    )}
-                  >
-                    <Crown className="w-3 h-3" />
-                    {tierConfig.name} • {getDiscount()}% off
-                  </Badge>
-                </Link>
-              ) : (
-                <Link to="/subscription">
-                  <Badge variant="outline" className="cursor-pointer hover:bg-muted transition-colors">
-                    Free Plan
-                  </Badge>
-                </Link>
-              )}
+        <div className="space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <div className="flex items-center gap-3 flex-wrap">
+                <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Welcome back, {userName}</h1>
+                {subscribed && tierConfig ? (
+                  <Link to="/subscription">
+                    <Badge 
+                      variant="default" 
+                      className={cn(
+                        "cursor-pointer hover:opacity-80 transition-opacity flex items-center gap-1.5",
+                        tier === 'enterprise' && "bg-gradient-to-r from-amber-500 to-yellow-500 text-white border-0",
+                        tier === 'professional' && "bg-gradient-to-r from-purple-500 to-indigo-500 text-white border-0",
+                        tier === 'basic' && "bg-gradient-to-r from-blue-500 to-cyan-500 text-white border-0"
+                      )}
+                    >
+                      <Crown className="w-3 h-3" />
+                      {tierConfig.name} • {getDiscount()}% off
+                    </Badge>
+                  </Link>
+                ) : (
+                  <Link to="/subscription">
+                    <Badge variant="outline" className="cursor-pointer hover:bg-muted transition-colors">
+                      Free Plan
+                    </Badge>
+                  </Link>
+                )}
+              </div>
+              <p className="text-muted-foreground mt-1 text-sm sm:text-base">Here's your security overview</p>
             </div>
-            <p className="text-muted-foreground mt-1 text-sm sm:text-base">Here's your security overview</p>
-          </div>
-          <div className="flex items-center gap-3">
-            {/* SOS Button */}
-            <SOSButton 
-              bookingId={activeBookings.find(b => b.status === 'in_progress')?.id}
-            />
-            <Link to="/client/book">
+            <Link to="/client/book" className="self-start sm:self-auto">
               <Button variant="hero" size="lg">
                 <Calendar className="w-5 h-5" />
                 Book a Guard
               </Button>
             </Link>
+          </div>
+        </div>
+
+        {/* Emergency Panic Section */}
+        <div className="relative overflow-hidden rounded-2xl border border-destructive/20 bg-gradient-to-br from-destructive/5 via-card to-card p-5">
+          {/* Background decorative glow */}
+          <div className="absolute -left-8 -top-8 w-48 h-48 rounded-full bg-destructive/10 blur-3xl pointer-events-none" />
+          
+          <div className="relative flex items-center gap-5">
+            {/* Panic Button */}
+            <div className="shrink-0">
+              <SOSButton 
+                bookingId={activeBookings.find(b => b.status === 'in_progress')?.id}
+              />
+            </div>
+
+            {/* Info Text */}
+            <div className="flex-1 min-w-0">
+              <h2 className="text-base font-bold text-foreground flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-destructive animate-pulse shrink-0" />
+                Emergency Panic Button
+              </h2>
+              <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+                Press immediately in an emergency. Alerts response team, shares GPS location & initiates emergency calls.
+              </p>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2">
+                <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                  <span className="w-1.5 h-1.5 rounded-full bg-success shrink-0" />
+                  GPS Tracking
+                </div>
+                <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                  <span className="w-1.5 h-1.5 rounded-full bg-success shrink-0" />
+                  Emergency Calls
+                </div>
+                <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                  <span className="w-1.5 h-1.5 rounded-full bg-success shrink-0" />
+                  Instant Alerts
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
