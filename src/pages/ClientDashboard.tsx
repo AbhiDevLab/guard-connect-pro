@@ -180,23 +180,6 @@ const ClientDashboard = () => {
                 <span className="w-2 h-2 rounded-full bg-destructive animate-pulse shrink-0" />
                 Emergency Panic Button
               </h2>
-              <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                Press immediately in an emergency. Alerts response team, shares GPS location & initiates emergency calls.
-              </p>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2">
-                <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <span className="w-1.5 h-1.5 rounded-full bg-success shrink-0" />
-                  GPS Tracking
-                </div>
-                <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <span className="w-1.5 h-1.5 rounded-full bg-success shrink-0" />
-                  Emergency Calls
-                </div>
-                <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <span className="w-1.5 h-1.5 rounded-full bg-success shrink-0" />
-                  Instant Alerts
-                </div>
-              </div>
             </div>
           </div>
         </div>
