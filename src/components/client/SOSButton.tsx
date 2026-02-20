@@ -163,10 +163,10 @@ export function SOSButton({ bookingId, className, size = 'default' }: SOSButtonP
       </div>
 
 
-      {/* Confirmation Dialog - styled like reference */}
+      {/* Confirmation Dialog */}
       <Dialog open={showConfirmDialog} onOpenChange={setShowConfirmDialog}>
         <DialogContent className="sm:max-w-sm border-destructive/30 bg-card">
-          <DialogHeader className="pb-2">
+          <DialogHeader className="pb-1">
             <DialogTitle className="text-destructive flex items-center gap-2 text-xl">
               <AlertTriangle className="w-6 h-6 shrink-0" />
               Emergency Panic Button
@@ -174,6 +174,18 @@ export function SOSButton({ bookingId, className, size = 'default' }: SOSButtonP
           </DialogHeader>
 
           <div className="space-y-4">
+            {/* Subtitle & badges */}
+            <div>
+              <p className="text-xs text-muted-foreground mb-2">Tap to alert response team instantly</p>
+              <div className="flex flex-wrap gap-1.5">
+                <span className="text-[9px] font-semibold bg-destructive/10 text-destructive border border-destructive/20 px-2 py-0.5 rounded-full uppercase tracking-wide">GPS Live</span>
+                <span className="text-[9px] font-semibold bg-destructive/10 text-destructive border border-destructive/20 px-2 py-0.5 rounded-full uppercase tracking-wide">911 Auto-Call</span>
+                <span className="text-[9px] font-semibold bg-destructive/10 text-destructive border border-destructive/20 px-2 py-0.5 rounded-full uppercase tracking-wide">24/7 Alerts</span>
+              </div>
+            </div>
+
+            <div className="border-t border-border/50" />
+
             <p className="text-sm text-muted-foreground font-medium">This will:</p>
             <ul className="space-y-3">
               {[
@@ -188,7 +200,7 @@ export function SOSButton({ bookingId, className, size = 'default' }: SOSButtonP
               ))}
             </ul>
 
-            <div className="flex flex-col gap-2.5 pt-2">
+            <div className="flex flex-col gap-2.5 pt-1">
               <Button
                 variant="destructive"
                 size="lg"
