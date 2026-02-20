@@ -100,14 +100,14 @@ export function SOSButton({ bookingId, className }: SOSButtonProps) {
           <>
             <motion.span
               className="absolute rounded-full bg-destructive/20"
-              style={{ width: 144, height: 144 }}
+              style={{ width: 104, height: 104 }}
               initial={{ opacity: 0.6, scale: 1 }}
               animate={{ opacity: 0, scale: 1.6 }}
               transition={{ duration: 1.5, repeat: Infinity, ease: "easeOut" }}
             />
             <motion.span
               className="absolute rounded-full bg-destructive/15"
-              style={{ width: 144, height: 144 }}
+              style={{ width: 104, height: 104 }}
               initial={{ opacity: 0.4, scale: 1 }}
               animate={{ opacity: 0, scale: 2 }}
               transition={{ duration: 1.5, repeat: Infinity, ease: "easeOut", delay: 0.5 }}
@@ -118,43 +118,44 @@ export function SOSButton({ bookingId, className }: SOSButtonProps) {
         {/* Idle gentle pulse ring */}
         {!activeSOS && (
           <motion.span
-            className="absolute rounded-full border-2 border-destructive/40"
-            style={{ width: 120, height: 120 }}
-            animate={{ scale: [1, 1.08, 1], opacity: [0.6, 0.2, 0.6] }}
+            className="absolute rounded-full border border-destructive/35"
+            style={{ width: 88, height: 88 }}
+            animate={{ scale: [1, 1.1, 1], opacity: [0.5, 0.15, 0.5] }}
             transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
           />
         )}
 
         {/* Outer decorative ring */}
-        <div className="absolute rounded-full border border-destructive/20 bg-destructive/5"
-          style={{ width: 110, height: 110 }}
+        <div className="absolute rounded-full border border-destructive/15 bg-destructive/5"
+          style={{ width: 80, height: 80 }}
         />
 
         {/* Main button */}
         <motion.button
           onClick={handleSOSClick}
           disabled={sending || !!activeSOS}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.92 }}
+          whileHover={{ scale: 1.06 }}
+          whileTap={{ scale: 0.9 }}
           className={cn(
             "relative flex flex-col items-center justify-center rounded-full z-10",
             "bg-destructive text-destructive-foreground font-bold",
-            "shadow-lg shadow-destructive/40",
+            "shadow-md shadow-destructive/40 ring-2 ring-destructive/20 ring-offset-1 ring-offset-card",
             "transition-all duration-200",
             "disabled:opacity-50 disabled:cursor-not-allowed",
           )}
-          style={{ width: 90, height: 90 }}
+          style={{ width: 66, height: 66 }}
         >
           {sending ? (
-            <Loader2 className="w-7 h-7 animate-spin" />
+            <Loader2 className="w-5 h-5 animate-spin" />
           ) : (
             <>
-              <AlertTriangle className="w-6 h-6 mb-0.5" />
-              <span className="text-[10px] font-black tracking-widest leading-tight text-center uppercase">PANIC</span>
+              <AlertTriangle className="w-4 h-4 mb-0.5" />
+              <span className="text-[9px] font-black tracking-widest leading-tight text-center uppercase">PANIC</span>
             </>
           )}
         </motion.button>
       </div>
+
 
       {/* Confirmation Dialog */}
       <Dialog open={showConfirmDialog} onOpenChange={setShowConfirmDialog}>

@@ -162,11 +162,12 @@ const ClientDashboard = () => {
         </div>
 
         {/* Emergency Panic Section */}
-        <div className="relative overflow-hidden rounded-2xl border border-destructive/20 bg-gradient-to-br from-destructive/5 via-card to-card p-5">
-          {/* Background decorative glow */}
-          <div className="absolute -left-8 -top-8 w-48 h-48 rounded-full bg-destructive/10 blur-3xl pointer-events-none" />
-          
-          <div className="relative flex items-center gap-5">
+        <div className="relative overflow-hidden rounded-xl border border-destructive/25 bg-gradient-to-r from-destructive/8 via-card to-card py-3 px-4">
+          {/* Background glow */}
+          <div className="absolute -left-6 top-1/2 -translate-y-1/2 w-32 h-32 rounded-full bg-destructive/15 blur-2xl pointer-events-none" />
+          <div className="absolute right-0 top-0 w-full h-full bg-[radial-gradient(ellipse_at_right,hsl(var(--destructive)/0.04),transparent_60%)] pointer-events-none" />
+
+          <div className="relative flex items-center gap-4">
             {/* Panic Button */}
             <div className="shrink-0">
               <SOSButton 
@@ -174,12 +175,22 @@ const ClientDashboard = () => {
               />
             </div>
 
-            {/* Info Text */}
+            {/* Divider */}
+            <div className="w-px h-10 bg-destructive/20 shrink-0" />
+
+            {/* Info */}
             <div className="flex-1 min-w-0">
-              <h2 className="text-base font-bold text-foreground flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-destructive animate-pulse shrink-0" />
-                Emergency Panic Button
-              </h2>
+              <div className="flex items-center gap-2 mb-0.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-destructive animate-pulse shrink-0" />
+                <h2 className="text-sm font-bold text-foreground tracking-wide uppercase">Emergency Panic Button</h2>
+              </div>
+              <p className="text-xs text-muted-foreground leading-snug">Tap to alert response team instantly</p>
+            </div>
+
+            {/* Right badge */}
+            <div className="shrink-0 hidden sm:flex flex-col items-center gap-1">
+              <span className="text-[10px] font-semibold text-destructive/70 uppercase tracking-widest">24/7</span>
+              <span className="text-[10px] text-muted-foreground">Response</span>
             </div>
           </div>
         </div>
