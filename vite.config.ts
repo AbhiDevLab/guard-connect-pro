@@ -56,6 +56,11 @@ export default defineConfig(({ mode }) => ({
       workbox: {
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024, // 5 MB limit
+        // Force new service worker to take control immediately on update
+        skipWaiting: true,
+        clientsClaim: true,
+        // Never cache the OAuth redirect route
+        navigateFallbackDenylist: [/^\/~oauth/],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
@@ -65,6 +70,21 @@ export default defineConfig(({ mode }) => ({
               expiration: {
                 maxEntries: 10,
                 maxAgeSeconds: 60 * 60 * 24 * 365
+              },
+              cacheableResponse: {
+                statuses: [0, 200]
+              }
+            }
+          },
+          {
+            // App shell - use NetworkFirst so updates are picked up immediately
+            urlPattern: /^https:\/\/.*\.lovable\.app\/.*/i,
+            handler: "NetworkFirst",
+            options: {
+              cacheName: "app-shell-cache",
+              expiration: {
+                maxEntries: 50,
+                maxAgeSeconds: 60 * 60 * 24 // 1 day max
               },
               cacheableResponse: {
                 statuses: [0, 200]
