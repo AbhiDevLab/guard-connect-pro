@@ -162,36 +162,16 @@ const ClientDashboard = () => {
         </div>
 
         {/* Emergency Panic Section */}
-        <div className="relative overflow-hidden rounded-xl border border-destructive/20 bg-gradient-to-r from-destructive/10 via-card to-card py-4 px-4">
+        <div className="relative overflow-hidden rounded-xl border border-destructive/20 bg-gradient-to-r from-destructive/10 via-card to-card py-5 px-4 flex items-center justify-center">
           {/* Background glow */}
-          <div className="absolute -left-8 top-1/2 -translate-y-1/2 w-40 h-40 rounded-full bg-destructive/15 blur-2xl pointer-events-none" />
-          <div className="absolute right-0 top-0 w-full h-full bg-[radial-gradient(ellipse_at_right,hsl(var(--destructive)/0.05),transparent_60%)] pointer-events-none" />
+          <div className="absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 w-48 h-48 rounded-full bg-destructive/15 blur-2xl pointer-events-none" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,hsl(var(--destructive)/0.07),transparent_70%)] pointer-events-none" />
 
-          <div className="relative flex items-center gap-4">
-            {/* Panic Button - larger for mobile */}
-            <div className="shrink-0">
-              <SOSButton 
-                bookingId={activeBookings.find(b => b.status === 'in_progress')?.id}
-                size="lg"
-              />
-            </div>
-
-            {/* Divider */}
-            <div className="w-px h-14 bg-destructive/20 shrink-0" />
-
-            {/* Info */}
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 mb-1">
-                <span className="w-2 h-2 rounded-full bg-destructive animate-pulse shrink-0" />
-                <h2 className="text-sm font-bold text-foreground tracking-wide uppercase">Emergency Panic Button</h2>
-              </div>
-              <p className="text-xs text-muted-foreground leading-snug mb-2">Tap to alert response team instantly</p>
-              <div className="flex flex-wrap gap-1.5">
-                <span className="text-[9px] font-semibold bg-destructive/10 text-destructive border border-destructive/20 px-1.5 py-0.5 rounded-full uppercase tracking-wide">GPS Live</span>
-                <span className="text-[9px] font-semibold bg-destructive/10 text-destructive border border-destructive/20 px-1.5 py-0.5 rounded-full uppercase tracking-wide">911 Auto-Call</span>
-                <span className="text-[9px] font-semibold bg-destructive/10 text-destructive border border-destructive/20 px-1.5 py-0.5 rounded-full uppercase tracking-wide">24/7 Alerts</span>
-              </div>
-            </div>
+          <div className="relative">
+            <SOSButton 
+              bookingId={activeBookings.find(b => b.status === 'in_progress')?.id}
+              size="lg"
+            />
           </div>
         </div>
 
