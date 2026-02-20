@@ -180,10 +180,14 @@ const GuardDashboard = () => {
                   : 'No active shift'}
             </p>
           </div>
+        </div>
+
+        {/* Guard Panic Button - floating glowy, same as client */}
+        <div className="relative flex items-center justify-center py-4">
           <GuardSOSButton 
             guardId={guardId} 
             bookingId={activeShift?.booking_id || activeBooking?.id}
-            variant="compact"
+            variant="default"
           />
         </div>
 
