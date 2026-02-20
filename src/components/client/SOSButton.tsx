@@ -101,38 +101,63 @@ export function SOSButton({ bookingId, className, size = 'default' }: SOSButtonP
     <>
       {/* Panic Button */}
       <div className={cn("relative flex items-center justify-center", className)}>
-        {/* Outer ring pulse layers - only when active */}
+
+        {/* Ambient background glow - always visible */}
+        <motion.div
+          className="absolute rounded-full bg-destructive/20 blur-2xl"
+          style={{ width: 180, height: 180 }}
+          animate={{ opacity: [0.3, 0.6, 0.3], scale: [0.9, 1.05, 0.9] }}
+          transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+        />
+
+        {/* Active SOS - extra aggressive outer pulses */}
         {activeSOS && (
           <>
             <motion.span
-              className="absolute rounded-full bg-destructive/20"
-              style={{ width: activeRing, height: activeRing }}
-              initial={{ opacity: 0.6, scale: 1 }}
-              animate={{ opacity: 0, scale: 1.6 }}
-              transition={{ duration: 1.5, repeat: Infinity, ease: "easeOut" }}
+              className="absolute rounded-full bg-destructive/25 blur-lg"
+              style={{ width: 200, height: 200 }}
+              initial={{ opacity: 0.5, scale: 1 }}
+              animate={{ opacity: 0, scale: 2 }}
+              transition={{ duration: 1.2, repeat: Infinity, ease: "easeOut" }}
+            />
+            <motion.span
+              className="absolute rounded-full bg-destructive/20 blur-md"
+              style={{ width: 200, height: 200 }}
+              initial={{ opacity: 0.4, scale: 1 }}
+              animate={{ opacity: 0, scale: 2.4 }}
+              transition={{ duration: 1.2, repeat: Infinity, ease: "easeOut", delay: 0.4 }}
             />
             <motion.span
               className="absolute rounded-full bg-destructive/15"
-              style={{ width: activeRing, height: activeRing }}
-              initial={{ opacity: 0.4, scale: 1 }}
-              animate={{ opacity: 0, scale: 2 }}
-              transition={{ duration: 1.5, repeat: Infinity, ease: "easeOut", delay: 0.5 }}
+              style={{ width: 200, height: 200 }}
+              initial={{ opacity: 0.3, scale: 1 }}
+              animate={{ opacity: 0, scale: 2.8 }}
+              transition={{ duration: 1.2, repeat: Infinity, ease: "easeOut", delay: 0.8 }}
             />
           </>
         )}
 
-        {/* Idle gentle pulse ring */}
+        {/* Idle glow ring 1 - slow breathing */}
         {!activeSOS && (
-          <motion.span
-            className="absolute rounded-full border border-destructive/35"
-            style={{ width: pulseRing, height: pulseRing }}
-            animate={{ scale: [1, 1.1, 1], opacity: [0.5, 0.15, 0.5] }}
-            transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
-          />
+          <>
+            <motion.span
+              className="absolute rounded-full border border-destructive/30"
+              style={{ width: isLg ? 120 : 96 , height: isLg ? 120 : 96 }}
+              animate={{ scale: [1, 1.12, 1], opacity: [0.5, 0.1, 0.5] }}
+              transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
+            />
+            <motion.span
+              className="absolute rounded-full border border-destructive/20"
+              style={{ width: isLg ? 148 : 118, height: isLg ? 148 : 118 }}
+              animate={{ scale: [1, 1.08, 1], opacity: [0.3, 0.05, 0.3] }}
+              transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut", delay: 0.6 }}
+            />
+          </>
         )}
 
         {/* Outer decorative ring */}
-        <div className="absolute rounded-full border border-destructive/15 bg-destructive/5"
+        <div
+          className="absolute rounded-full border border-destructive/20 bg-destructive/5"
           style={{ width: outerRing, height: outerRing }}
         />
 
@@ -145,7 +170,7 @@ export function SOSButton({ bookingId, className, size = 'default' }: SOSButtonP
           className={cn(
             "relative flex flex-col items-center justify-center rounded-full z-10",
             "bg-destructive text-destructive-foreground font-bold",
-            "shadow-lg shadow-destructive/50 ring-2 ring-destructive/30 ring-offset-2 ring-offset-card",
+            "shadow-[0_0_32px_8px_hsl(var(--destructive)/0.5)] ring-2 ring-destructive/40 ring-offset-2 ring-offset-background",
             "transition-all duration-200",
             "disabled:opacity-50 disabled:cursor-not-allowed",
           )}

@@ -161,18 +161,12 @@ const ClientDashboard = () => {
           </div>
         </div>
 
-        {/* Emergency Panic Section */}
-        <div className="relative overflow-hidden rounded-xl border border-destructive/20 bg-gradient-to-r from-destructive/10 via-card to-card py-5 px-4 flex items-center justify-center">
-          {/* Background glow */}
-          <div className="absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 w-48 h-48 rounded-full bg-destructive/15 blur-2xl pointer-events-none" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,hsl(var(--destructive)/0.07),transparent_70%)] pointer-events-none" />
-
-          <div className="relative">
-            <SOSButton 
-              bookingId={activeBookings.find(b => b.status === 'in_progress')?.id}
-              size="lg"
-            />
-          </div>
+        {/* Emergency Panic Section - no card, just floating button with glow */}
+        <div className="relative flex items-center justify-center py-6">
+          <SOSButton 
+            bookingId={activeBookings.find(b => b.status === 'in_progress')?.id}
+            size="lg"
+          />
         </div>
 
         {/* Stats */}
