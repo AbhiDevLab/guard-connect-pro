@@ -23,9 +23,9 @@ const Auth = () => {
   const [fullName, setFullName] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // Redirect if already authenticated
+  // Redirect once user AND role are both known (loading=false means both are resolved now)
   useEffect(() => {
-    if (user && userRole && !authLoading) {
+    if (!authLoading && user && userRole) {
       if (userRole === 'admin') {
         navigate('/admin', { replace: true });
       } else if (userRole === 'guard') {

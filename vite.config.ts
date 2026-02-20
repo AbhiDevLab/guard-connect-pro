@@ -54,15 +54,21 @@ export default defineConfig(({ mode }) => ({
         ]
       },
       workbox: {
-        globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
-        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024, // 5 MB limit
-        // Force new service worker to take control immediately on update
+        // Only cache static assets — JS/CSS are fingerprinted and never stale
+        globPatterns: ["**/*.{ico,png,svg,woff2,webp}"],
+        // Pre-cache the HTML entry point explicitly
+        additionalManifestEntries: [
+          { url: "/", revision: Date.now().toString() }
+        ],
+        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+        // Force new SW to activate & claim clients immediately
         skipWaiting: true,
         clientsClaim: true,
-        // Never cache the OAuth redirect route
-        navigateFallbackDenylist: [/^\/~oauth/],
+        // Never intercept OAuth or Supabase auth redirects
+        navigateFallbackDenylist: [/^\/~oauth/, /^\/auth\/v1/],
         runtimeCaching: [
           {
+            // Google Fonts CSS — long-lived, safe to cache
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
             handler: "CacheFirst",
             options: {
@@ -71,24 +77,35 @@ export default defineConfig(({ mode }) => ({
                 maxEntries: 10,
                 maxAgeSeconds: 60 * 60 * 24 * 365
               },
-              cacheableResponse: {
-                statuses: [0, 200]
-              }
+              cacheableResponse: { statuses: [0, 200] }
             }
           },
           {
-            // App shell - use NetworkFirst so updates are picked up immediately
-            urlPattern: /^https:\/\/.*\.lovable\.app\/.*/i,
+            // JS / CSS bundles — NetworkFirst so new deploys are picked up
+            // immediately without the old stale-cache problem
+            urlPattern: /\.(?:js|css)$/i,
             handler: "NetworkFirst",
             options: {
-              cacheName: "app-shell-cache",
+              cacheName: "js-css-cache",
+              networkTimeoutSeconds: 5,
               expiration: {
-                maxEntries: 50,
-                maxAgeSeconds: 60 * 60 * 24 // 1 day max
+                maxEntries: 80,
+                maxAgeSeconds: 60 * 60 * 24 // max 1 day fallback
               },
-              cacheableResponse: {
-                statuses: [0, 200]
-              }
+              cacheableResponse: { statuses: [0, 200] }
+            }
+          },
+          {
+            // Images & other static assets — StaleWhileRevalidate
+            urlPattern: /\.(?:png|jpg|jpeg|svg|webp|gif|ico)$/i,
+            handler: "StaleWhileRevalidate",
+            options: {
+              cacheName: "image-cache",
+              expiration: {
+                maxEntries: 60,
+                maxAgeSeconds: 60 * 60 * 24 * 30 // 30 days
+              },
+              cacheableResponse: { statuses: [0, 200] }
             }
           }
         ]
