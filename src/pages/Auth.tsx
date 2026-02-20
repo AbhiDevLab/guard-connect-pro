@@ -23,18 +23,22 @@ const Auth = () => {
   const [fullName, setFullName] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // Redirect once user AND role are both known (loading=false means both are resolved now)
+  // Redirect as soon as role is known — authLoading=false is the signal
+  // that BOTH user session AND role have been fully resolved.
   useEffect(() => {
-    if (!authLoading && user && userRole) {
-      if (userRole === 'admin') {
-        navigate('/admin', { replace: true });
-      } else if (userRole === 'guard') {
-        navigate('/guard', { replace: true });
-      } else if (userRole === 'client') {
-        navigate('/client', { replace: true });
-      }
+    if (authLoading) return; // still resolving — wait
+    if (!user || !userRole) return; // not authenticated
+
+    const routes: Record<string, string> = {
+      admin: '/admin',
+      guard: '/guard',
+      client: '/client',
+    };
+    const target = routes[userRole];
+    if (target) {
+      navigate(target, { replace: true });
     }
-  }, [user, userRole, authLoading, navigate]);
+  }, [authLoading, user, userRole, navigate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
