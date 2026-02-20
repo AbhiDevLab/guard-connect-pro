@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
@@ -15,9 +14,10 @@ import { cn } from '@/lib/utils';
 interface SOSButtonProps {
   bookingId?: string;
   className?: string;
+  size?: 'default' | 'lg';
 }
 
-export function SOSButton({ bookingId, className }: SOSButtonProps) {
+export function SOSButton({ bookingId, className, size = 'default' }: SOSButtonProps) {
   const [showConfirmDialog, setShowConfirmDialog] = useState(false);
   const [showCountdownDialog, setShowCountdownDialog] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -91,23 +91,29 @@ export function SOSButton({ bookingId, className }: SOSButtonProps) {
     ? ((COUNTDOWN_SECONDS - countdown) / COUNTDOWN_SECONDS) * 100 
     : 0;
 
+  const isLg = size === 'lg';
+  const btnSize = isLg ? 86 : 66;
+  const outerRing = isLg ? 104 : 80;
+  const pulseRing = isLg ? 110 : 88;
+  const activeRing = isLg ? 130 : 104;
+
   return (
     <>
-      {/* Panic Button - Compact professional design */}
+      {/* Panic Button */}
       <div className={cn("relative flex items-center justify-center", className)}>
         {/* Outer ring pulse layers - only when active */}
         {activeSOS && (
           <>
             <motion.span
               className="absolute rounded-full bg-destructive/20"
-              style={{ width: 104, height: 104 }}
+              style={{ width: activeRing, height: activeRing }}
               initial={{ opacity: 0.6, scale: 1 }}
               animate={{ opacity: 0, scale: 1.6 }}
               transition={{ duration: 1.5, repeat: Infinity, ease: "easeOut" }}
             />
             <motion.span
               className="absolute rounded-full bg-destructive/15"
-              style={{ width: 104, height: 104 }}
+              style={{ width: activeRing, height: activeRing }}
               initial={{ opacity: 0.4, scale: 1 }}
               animate={{ opacity: 0, scale: 2 }}
               transition={{ duration: 1.5, repeat: Infinity, ease: "easeOut", delay: 0.5 }}
@@ -119,7 +125,7 @@ export function SOSButton({ bookingId, className }: SOSButtonProps) {
         {!activeSOS && (
           <motion.span
             className="absolute rounded-full border border-destructive/35"
-            style={{ width: 88, height: 88 }}
+            style={{ width: pulseRing, height: pulseRing }}
             animate={{ scale: [1, 1.1, 1], opacity: [0.5, 0.15, 0.5] }}
             transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
           />
@@ -127,7 +133,7 @@ export function SOSButton({ bookingId, className }: SOSButtonProps) {
 
         {/* Outer decorative ring */}
         <div className="absolute rounded-full border border-destructive/15 bg-destructive/5"
-          style={{ width: 80, height: 80 }}
+          style={{ width: outerRing, height: outerRing }}
         />
 
         {/* Main button */}
@@ -139,59 +145,68 @@ export function SOSButton({ bookingId, className }: SOSButtonProps) {
           className={cn(
             "relative flex flex-col items-center justify-center rounded-full z-10",
             "bg-destructive text-destructive-foreground font-bold",
-            "shadow-md shadow-destructive/40 ring-2 ring-destructive/20 ring-offset-1 ring-offset-card",
+            "shadow-lg shadow-destructive/50 ring-2 ring-destructive/30 ring-offset-2 ring-offset-card",
             "transition-all duration-200",
             "disabled:opacity-50 disabled:cursor-not-allowed",
           )}
-          style={{ width: 66, height: 66 }}
+          style={{ width: btnSize, height: btnSize }}
         >
           {sending ? (
-            <Loader2 className="w-5 h-5 animate-spin" />
+            <Loader2 className={cn("animate-spin", isLg ? "w-7 h-7" : "w-5 h-5")} />
           ) : (
             <>
-              <AlertTriangle className="w-4 h-4 mb-0.5" />
-              <span className="text-[9px] font-black tracking-widest leading-tight text-center uppercase">PANIC</span>
+              <AlertTriangle className={cn(isLg ? "w-6 h-6 mb-1" : "w-4 h-4 mb-0.5")} />
+              <span className={cn("font-black tracking-widest leading-tight text-center uppercase", isLg ? "text-[10px]" : "text-[9px]")}>PANIC</span>
             </>
           )}
         </motion.button>
       </div>
 
 
-      {/* Confirmation Dialog */}
+      {/* Confirmation Dialog - styled like reference */}
       <Dialog open={showConfirmDialog} onOpenChange={setShowConfirmDialog}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle className="text-destructive flex items-center gap-2">
-              <AlertTriangle className="w-6 h-6" />
+        <DialogContent className="sm:max-w-sm border-destructive/30 bg-card">
+          <DialogHeader className="pb-2">
+            <DialogTitle className="text-destructive flex items-center gap-2 text-xl">
+              <AlertTriangle className="w-6 h-6 shrink-0" />
               Emergency Panic Button
             </DialogTitle>
-            <DialogDescription className="text-base">
-              This will:
-              <ul className="list-disc list-inside mt-2 space-y-1">
-                <li>Send your live GPS location to our response team</li>
-                <li>Alert all available administrators</li>
-                <li>Automatically call 911 after 10 seconds</li>
-              </ul>
-            </DialogDescription>
           </DialogHeader>
-          
-          <div className="flex flex-col gap-3 mt-4">
-            <Button
-              variant="destructive"
-              size="lg"
-              onClick={handleConfirmSOS}
-              className="w-full text-lg font-bold"
-            >
-              <AlertTriangle className="w-5 h-5 mr-2" />
-              Confirm Emergency
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() => setShowConfirmDialog(false)}
-              className="w-full"
-            >
-              Cancel
-            </Button>
+
+          <div className="space-y-4">
+            <p className="text-sm text-muted-foreground font-medium">This will:</p>
+            <ul className="space-y-3">
+              {[
+                'Send your live GPS location to our response team',
+                'Alert all available administrators',
+                'Automatically call 911 after 10 seconds',
+              ].map((item) => (
+                <li key={item} className="flex items-start gap-3">
+                  <span className="mt-1.5 w-2 h-2 rounded-full bg-destructive shrink-0" />
+                  <span className="text-sm text-foreground leading-snug">{item}</span>
+                </li>
+              ))}
+            </ul>
+
+            <div className="flex flex-col gap-2.5 pt-2">
+              <Button
+                variant="destructive"
+                size="lg"
+                onClick={handleConfirmSOS}
+                className="w-full text-base font-bold h-12 shadow-md shadow-destructive/30"
+              >
+                <AlertTriangle className="w-5 h-5 mr-2" />
+                Confirm Emergency
+              </Button>
+              <Button
+                variant="outline"
+                size="lg"
+                onClick={() => setShowConfirmDialog(false)}
+                className="w-full h-11"
+              >
+                Cancel
+              </Button>
+            </div>
           </div>
         </DialogContent>
       </Dialog>
