@@ -93,56 +93,64 @@ export function SOSButton({ bookingId, className }: SOSButtonProps) {
 
   return (
     <>
-      {/* Panic Button - Large circular design */}
+      {/* Panic Button - Compact professional design */}
       <div className={cn("relative flex items-center justify-center", className)}>
-        {/* Outer ring pulse layers */}
+        {/* Outer ring pulse layers - only when active */}
         {activeSOS && (
           <>
             <motion.span
               className="absolute rounded-full bg-destructive/20"
-              style={{ width: 180, height: 180 }}
+              style={{ width: 144, height: 144 }}
               initial={{ opacity: 0.6, scale: 1 }}
-              animate={{ opacity: 0, scale: 1.5 }}
+              animate={{ opacity: 0, scale: 1.6 }}
               transition={{ duration: 1.5, repeat: Infinity, ease: "easeOut" }}
             />
             <motion.span
               className="absolute rounded-full bg-destructive/15"
-              style={{ width: 180, height: 180 }}
+              style={{ width: 144, height: 144 }}
               initial={{ opacity: 0.4, scale: 1 }}
-              animate={{ opacity: 0, scale: 1.8 }}
-              transition={{ duration: 1.5, repeat: Infinity, ease: "easeOut", delay: 0.4 }}
+              animate={{ opacity: 0, scale: 2 }}
+              transition={{ duration: 1.5, repeat: Infinity, ease: "easeOut", delay: 0.5 }}
             />
           </>
         )}
+
+        {/* Idle gentle pulse ring */}
+        {!activeSOS && (
+          <motion.span
+            className="absolute rounded-full border-2 border-destructive/40"
+            style={{ width: 120, height: 120 }}
+            animate={{ scale: [1, 1.08, 1], opacity: [0.6, 0.2, 0.6] }}
+            transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
+          />
+        )}
+
         {/* Outer decorative ring */}
-        <div className="absolute rounded-full bg-destructive/15 border-2 border-destructive/30"
-          style={{ width: 170, height: 170 }}
+        <div className="absolute rounded-full border border-destructive/20 bg-destructive/5"
+          style={{ width: 110, height: 110 }}
         />
-        {/* Inner ring */}
-        <div className="absolute rounded-full bg-destructive/10"
-          style={{ width: 145, height: 145 }}
-        />
+
         {/* Main button */}
         <motion.button
           onClick={handleSOSClick}
           disabled={sending || !!activeSOS}
-          whileHover={{ scale: 1.06 }}
-          whileTap={{ scale: 0.93 }}
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.92 }}
           className={cn(
             "relative flex flex-col items-center justify-center rounded-full z-10",
             "bg-destructive text-destructive-foreground font-bold",
-            "shadow-2xl shadow-destructive/50",
+            "shadow-lg shadow-destructive/40",
             "transition-all duration-200",
             "disabled:opacity-50 disabled:cursor-not-allowed",
           )}
-          style={{ width: 120, height: 120 }}
+          style={{ width: 90, height: 90 }}
         >
           {sending ? (
-            <Loader2 className="w-8 h-8 animate-spin" />
+            <Loader2 className="w-7 h-7 animate-spin" />
           ) : (
             <>
-              <AlertTriangle className="w-7 h-7 mb-1" />
-              <span className="text-sm font-black tracking-wider leading-tight text-center">PANIC{'\n'}BUTTON</span>
+              <AlertTriangle className="w-6 h-6 mb-0.5" />
+              <span className="text-[10px] font-black tracking-widest leading-tight text-center uppercase">PANIC</span>
             </>
           )}
         </motion.button>
