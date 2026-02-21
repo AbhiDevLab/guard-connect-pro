@@ -349,6 +349,50 @@ export type Database = {
           },
         ]
       }
+      guard_bank_details: {
+        Row: {
+          account_holder_name: string
+          account_number: string
+          created_at: string
+          guard_id: string
+          id: string
+          institution_name: string
+          institution_number: string
+          transit_number: string
+          updated_at: string
+        }
+        Insert: {
+          account_holder_name?: string
+          account_number?: string
+          created_at?: string
+          guard_id: string
+          id?: string
+          institution_name?: string
+          institution_number?: string
+          transit_number?: string
+          updated_at?: string
+        }
+        Update: {
+          account_holder_name?: string
+          account_number?: string
+          created_at?: string
+          guard_id?: string
+          id?: string
+          institution_name?: string
+          institution_number?: string
+          transit_number?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guard_bank_details_guard_id_fkey"
+            columns: ["guard_id"]
+            isOneToOne: true
+            referencedRelation: "guards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       guard_certifications: {
         Row: {
           certificate_number: string | null
