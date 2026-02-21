@@ -179,9 +179,11 @@ const GuardBankDetails = ({ guardId }: GuardBankDetailsProps) => {
             <Input
               id="institutionNumber"
               value={institutionNumber}
-              onChange={(e) => setInstitutionNumber(e.target.value)}
+          onChange={(e) => setInstitutionNumber(e.target.value.replace(/\D/g, ''))}
               placeholder="3 digits"
               maxLength={3}
+              inputMode="numeric"
+              pattern="[0-9]*"
             />
             <p className="text-xs text-muted-foreground">3-digit bank identifier</p>
           </div>
@@ -191,9 +193,11 @@ const GuardBankDetails = ({ guardId }: GuardBankDetailsProps) => {
             <Input
               id="transitNumber"
               value={transitNumber}
-              onChange={(e) => setTransitNumber(e.target.value)}
+          onChange={(e) => setTransitNumber(e.target.value.replace(/\D/g, ''))}
               placeholder="5 digits"
               maxLength={5}
+              inputMode="numeric"
+              pattern="[0-9]*"
             />
             <p className="text-xs text-muted-foreground">5-digit branch number</p>
           </div>
@@ -203,9 +207,11 @@ const GuardBankDetails = ({ guardId }: GuardBankDetailsProps) => {
             <Input
               id="accountNumber"
               value={accountNumber}
-              onChange={(e) => setAccountNumber(e.target.value)}
+          onChange={(e) => setAccountNumber(e.target.value.replace(/\D/g, ''))}
               placeholder="7-12 digits"
               maxLength={12}
+              inputMode="numeric"
+              pattern="[0-9]*"
             />
             <p className="text-xs text-muted-foreground">Your chequing or savings account number</p>
           </div>
