@@ -87,12 +87,22 @@ const LiveTracking = () => {
       
       if (existingMarker) {
         existingMarker.setLngLat([location.lng, location.lat]);
-        existingMarker.getPopup()?.setHTML(`
-          <div style="padding: 8px; color: #333;">
-            <strong>${guardName}</strong><br/>
-            <small style="color: ${isStale ? '#d97706' : '#666'};">${statusLabel}</small>
-          </div>
-        `);
+        const popup = existingMarker.getPopup();
+        if (popup) {
+          const popupEl = document.createElement('div');
+          popupEl.style.padding = '8px';
+          popupEl.style.color = '#333';
+          const strong = document.createElement('strong');
+          strong.textContent = guardName;
+          const br = document.createElement('br');
+          const small = document.createElement('small');
+          small.style.color = isStale ? '#d97706' : '#666';
+          small.textContent = statusLabel;
+          popupEl.appendChild(strong);
+          popupEl.appendChild(br);
+          popupEl.appendChild(small);
+          popup.setDOMContent(popupEl);
+        }
         // Update marker element styling for stale
         const el = existingMarker.getElement();
         const circle = el?.querySelector('.guard-marker-circle');
@@ -124,16 +134,23 @@ const LiveTracking = () => {
           setSelectedGuardId(location.guard_id);
         });
 
+        const popupEl = document.createElement('div');
+        popupEl.style.padding = '8px';
+        popupEl.style.color = '#333';
+        const strong = document.createElement('strong');
+        strong.textContent = guardName;
+        const br = document.createElement('br');
+        const small = document.createElement('small');
+        small.style.color = isStale ? '#d97706' : '#666';
+        small.textContent = statusLabel;
+        popupEl.appendChild(strong);
+        popupEl.appendChild(br);
+        popupEl.appendChild(small);
+
         const marker = new mapboxgl.Marker(el)
           .setLngLat([location.lng, location.lat])
           .setPopup(
-            new mapboxgl.Popup({ offset: 25 })
-              .setHTML(`
-                <div style="padding: 8px; color: #333;">
-                  <strong>${guardName}</strong><br/>
-                  <small style="color: ${isStale ? '#d97706' : '#666'};">${statusLabel}</small>
-                </div>
-              `)
+            new mapboxgl.Popup({ offset: 25 }).setDOMContent(popupEl)
           )
           .addTo(map.current!);
 

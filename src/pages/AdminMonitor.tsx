@@ -131,17 +131,22 @@ export default function AdminMonitor() {
         </div>
       `;
 
+      const popupEl = document.createElement('div');
+      popupEl.className = 'p-2';
+      const nameP = document.createElement('p');
+      nameP.className = 'font-semibold';
+      nameP.textContent = guard?.full_name || "Guard";
+      const timeP = document.createElement('p');
+      timeP.className = 'text-xs text-gray-500';
+      timeP.textContent = `Last updated: ${format(new Date(location.recorded_at), "h:mm a")}`;
+      const statusP = document.createElement('p');
+      statusP.className = 'text-xs text-green-600 font-medium';
+      statusP.textContent = '● Live';
+      popupEl.append(nameP, timeP, statusP);
+
       const marker = new mapboxgl.Marker({ element: el })
         .setLngLat([Number(location.lng), Number(location.lat)])
-        .setPopup(
-          new mapboxgl.Popup({ offset: 25 }).setHTML(`
-            <div class="p-2">
-              <p class="font-semibold">${guard?.full_name || "Guard"}</p>
-              <p class="text-xs text-gray-500">Last updated: ${format(new Date(location.recorded_at), "h:mm a")}</p>
-              <p class="text-xs text-green-600 font-medium">● Live</p>
-            </div>
-          `)
-        )
+        .setPopup(new mapboxgl.Popup({ offset: 25 }).setDOMContent(popupEl))
         .addTo(map.current!);
 
       el.addEventListener("click", () => setSelectedGuard(location.guard_id));
@@ -164,18 +169,25 @@ export default function AdminMonitor() {
         </div>
       `;
 
+      const popupEl = document.createElement('div');
+      popupEl.className = 'p-2';
+      const titleP = document.createElement('p');
+      titleP.className = 'font-semibold text-red-600';
+      titleP.textContent = '⚠️ SOS ALERT';
+      const nameP = document.createElement('p');
+      nameP.className = 'text-sm';
+      nameP.textContent = alert.guards?.full_name || "Guard";
+      const msgP = document.createElement('p');
+      msgP.className = 'text-xs text-gray-500';
+      msgP.textContent = alert.message || "Emergency assistance requested";
+      const timeP = document.createElement('p');
+      timeP.className = 'text-xs';
+      timeP.textContent = format(new Date(alert.created_at), "MMM d, h:mm a");
+      popupEl.append(titleP, nameP, msgP, timeP);
+
       const marker = new mapboxgl.Marker({ element: el })
         .setLngLat([Number(alert.lng), Number(alert.lat)])
-        .setPopup(
-          new mapboxgl.Popup({ offset: 25 }).setHTML(`
-            <div class="p-2">
-              <p class="font-semibold text-red-600">⚠️ SOS ALERT</p>
-              <p class="text-sm">${alert.guards?.full_name || "Guard"}</p>
-              <p class="text-xs text-gray-500">${alert.message || "Emergency assistance requested"}</p>
-              <p class="text-xs">${format(new Date(alert.created_at), "MMM d, h:mm a")}</p>
-            </div>
-          `)
-        )
+        .setPopup(new mapboxgl.Popup({ offset: 25 }).setDOMContent(popupEl))
         .addTo(map.current!);
 
       bounds.extend([Number(alert.lng), Number(alert.lat)]);
@@ -197,17 +209,22 @@ export default function AdminMonitor() {
         </div>
       `;
 
+      const popupEl = document.createElement('div');
+      popupEl.className = 'p-2';
+      const nameP = document.createElement('p');
+      nameP.className = 'font-semibold';
+      nameP.textContent = booking.guards?.full_name || "Unassigned";
+      const addrP = document.createElement('p');
+      addrP.className = 'text-xs text-gray-500';
+      addrP.textContent = booking.location_address;
+      const statusP = document.createElement('p');
+      statusP.className = 'text-xs text-yellow-600';
+      statusP.textContent = 'GPS Inactive';
+      popupEl.append(nameP, addrP, statusP);
+
       new mapboxgl.Marker({ element: el })
         .setLngLat([Number(booking.location_lng), Number(booking.location_lat)])
-        .setPopup(
-          new mapboxgl.Popup({ offset: 25 }).setHTML(`
-            <div class="p-2">
-              <p class="font-semibold">${booking.guards?.full_name || "Unassigned"}</p>
-              <p class="text-xs text-gray-500">${booking.location_address}</p>
-              <p class="text-xs text-yellow-600">GPS Inactive</p>
-            </div>
-          `)
-        )
+        .setPopup(new mapboxgl.Popup({ offset: 25 }).setDOMContent(popupEl))
         .addTo(map.current!);
 
       bounds.extend([Number(booking.location_lng), Number(booking.location_lat)]);
