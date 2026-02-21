@@ -97,11 +97,13 @@ const BrowseGuards = () => {
             </svg>
           </div>
           ${guard.is_available ? `<div class="absolute -top-1 -right-1 w-4 h-4 bg-emerald-400 rounded-full animate-ping"></div>` : ''}
-          <div class="absolute -bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap text-xs font-medium px-2 py-0.5 rounded bg-background/90 text-foreground shadow opacity-0 group-hover:opacity-100 transition-opacity">
-            ${guard.full_name.split(' ')[0]}
-          </div>
+          <div class="guard-name-label absolute -bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap text-xs font-medium px-2 py-0.5 rounded bg-background/90 text-foreground shadow opacity-0 group-hover:opacity-100 transition-opacity"></div>
         </div>
       `;
+      const nameLabel = el.querySelector('.guard-name-label');
+      if (nameLabel) {
+        nameLabel.textContent = guard.full_name.split(' ')[0];
+      }
 
       el.addEventListener('click', () => {
         setSelectedGuard(guard);
