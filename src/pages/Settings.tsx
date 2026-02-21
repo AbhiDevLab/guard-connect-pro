@@ -12,11 +12,12 @@ import { Switch } from '@/components/ui/switch';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { User, Palette, CreditCard, Camera, Moon, Sun, Loader2, Upload, Volume2, Send, Clock, Download, FileText, Phone } from 'lucide-react';
+import { User, Palette, CreditCard, Camera, Moon, Sun, Loader2, Upload, Volume2, Send, Clock, Download, FileText, Phone, Landmark } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { SmartDevicesSettings } from '@/components/settings/SmartDevicesSettings';
 import ProfileDetailsForm from '@/components/settings/ProfileDetailsForm';
 import { EmergencyContacts } from '@/components/client/EmergencyContacts';
+import GuardBankDetails from '@/components/settings/GuardBankDetails';
 
 interface Profile {
   id: string;
@@ -389,18 +390,28 @@ const Settings = () => {
                 Emergency Contacts
               </TabsTrigger>
             )}
-            <TabsTrigger value="devices" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              <Volume2 className="w-4 h-4 mr-2" />
-              Smart Devices
-            </TabsTrigger>
+            {role === 'client' && (
+              <TabsTrigger value="devices" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                <Volume2 className="w-4 h-4 mr-2" />
+                Smart Devices
+              </TabsTrigger>
+            )}
             <TabsTrigger value="appearance" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
               <Palette className="w-4 h-4 mr-2" />
               Appearance
             </TabsTrigger>
-            <TabsTrigger value="payment" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              <CreditCard className="w-4 h-4 mr-2" />
-              Payment
-            </TabsTrigger>
+            {role === 'guard' && guardId && (
+              <TabsTrigger value="bank" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                <Landmark className="w-4 h-4 mr-2" />
+                Bank Details
+              </TabsTrigger>
+            )}
+            {role === 'client' && (
+              <TabsTrigger value="payment" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                <CreditCard className="w-4 h-4 mr-2" />
+                Payment
+              </TabsTrigger>
+            )}
           </TabsList>
 
           {/* Profile Tab */}
@@ -658,10 +669,19 @@ const Settings = () => {
             </Card>
           </TabsContent>
 
-          {/* Smart Devices Tab */}
-          <TabsContent value="devices">
-            <SmartDevicesSettings />
-          </TabsContent>
+          {/* Smart Devices Tab - Client Only */}
+          {role === 'client' && (
+            <TabsContent value="devices">
+              <SmartDevicesSettings />
+            </TabsContent>
+          )}
+
+          {/* Bank Details Tab - Guard Only */}
+          {role === 'guard' && guardId && (
+            <TabsContent value="bank">
+              <GuardBankDetails guardId={guardId} />
+            </TabsContent>
+          )}
 
           {/* Emergency Contacts Tab - Client Only */}
           {role === 'client' && (
@@ -738,7 +758,8 @@ const Settings = () => {
             </Card>
           </TabsContent>
 
-          {/* Payment Tab */}
+          {/* Payment Tab - Client Only */}
+          {role === 'client' && (
           <TabsContent value="payment">
             <Card className="glass-card border-border">
               <CardHeader>
@@ -767,6 +788,7 @@ const Settings = () => {
               </CardContent>
             </Card>
           </TabsContent>
+          )}
         </Tabs>
       </motion.div>
     </DashboardLayout>
