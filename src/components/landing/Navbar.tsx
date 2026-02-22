@@ -44,7 +44,7 @@ export function Navbar() {
             </Link>
 
             <div className="flex items-center gap-8">
-              <NavLink href="#features">Features</NavLink>
+              <NavLink href="#guards">Features</NavLink>
               <NavLink href="#how-it-works">How it Works</NavLink>
               <NavLink href="#pricing">Pricing</NavLink>
             </div>
@@ -73,15 +73,15 @@ export function Navbar() {
           >
             {/* Quick Feature Icons */}
             <div className="grid grid-cols-4 gap-3 mb-4 pb-4 border-b border-border/20">
-              <MobileQuickAction icon={Shield} label="Guards" href="#features" onClick={() => setIsOpen(false)} />
-              <MobileQuickAction icon={MapPin} label="Track" href="#features" onClick={() => setIsOpen(false)} />
-              <MobileQuickAction icon={Bell} label="Alerts" href="#features" onClick={() => setIsOpen(false)} />
+              <MobileQuickAction icon={Shield} label="Guards" href="#guards" onClick={() => setIsOpen(false)} />
+              <MobileQuickAction icon={MapPin} label="Track" href="#tracking" onClick={() => setIsOpen(false)} />
+              <MobileQuickAction icon={Bell} label="Alerts" href="#alerts" onClick={() => setIsOpen(false)} />
               <MobileQuickAction icon={Phone} label="Contact" href="/contact" onClick={() => setIsOpen(false)} isLink />
             </div>
 
             {/* Nav Links */}
             <div className="flex flex-col gap-1 mb-4">
-              <MobileNavLink href="#features" onClick={() => setIsOpen(false)}>Features</MobileNavLink>
+              <MobileNavLink href="#guards" onClick={() => setIsOpen(false)}>Features</MobileNavLink>
               <MobileNavLink href="#how-it-works" onClick={() => setIsOpen(false)}>How it Works</MobileNavLink>
               <MobileNavLink href="#pricing" onClick={() => setIsOpen(false)}>Pricing</MobileNavLink>
             </div>
