@@ -76,7 +76,7 @@ export function Navbar() {
               <MobileQuickAction icon={Shield} label="Guards" href="#guards" onClick={() => setIsOpen(false)} />
               <MobileQuickAction icon={MapPin} label="Track" href="#tracking" onClick={() => setIsOpen(false)} />
               <MobileQuickAction icon={Bell} label="Alerts" href="#alerts" onClick={() => setIsOpen(false)} />
-              <MobileQuickAction icon={Phone} label="Contact" href="/contact" onClick={() => setIsOpen(false)} isLink />
+              <MobileQuickAction icon={Phone} label="Contact" href="#contact" onClick={() => setIsOpen(false)} />
             </div>
 
             {/* Nav Links */}
