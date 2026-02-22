@@ -9,95 +9,95 @@ export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 px-4 py-4">
-      <div className="container max-w-6xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="glass-card px-6 py-3 flex items-center justify-between"
+    <nav className="fixed top-0 left-0 right-0 z-50">
+      {/* Mobile: Clean Android-style top bar */}
+      <div className="md:hidden flex items-center justify-between px-4 py-3 bg-background/95 backdrop-blur-sm border-b border-border/30">
+        <Link to="/" className="flex items-center gap-2">
+          <img 
+            src={logo} 
+            alt="GetAGuards" 
+            className="h-9 w-auto" 
+          />
+        </Link>
+        <button
+          className="p-2 text-foreground rounded-full hover:bg-secondary/50 transition-colors"
+          onClick={() => setIsOpen(!isOpen)}
         >
-          {/* Logo with glow */}
-          <Link to="/" className="flex items-center gap-2">
-            <img 
-              src={logo} 
-              alt="GetAGuards" 
-              className="h-10 w-auto animate-logo-glow" 
-            />
-          </Link>
-
-          {/* Desktop Nav */}
-          <div className="hidden md:flex items-center gap-8">
-            <NavLink href="#features">Features</NavLink>
-            <NavLink href="#how-it-works">How it Works</NavLink>
-            <NavLink href="#pricing">Pricing</NavLink>
-          </div>
-
-          {/* Auth Buttons */}
-          <div className="hidden md:flex items-center gap-3">
-            <Link to="/auth">
-              <Button variant="ghost" size="sm">Sign In</Button>
-            </Link>
-            <Link to="/auth">
-              <Button variant="hero" size="sm">Get Started</Button>
-            </Link>
-          </div>
-
-          {/* Mobile: Quick Actions + Menu Button */}
-          <div className="md:hidden flex items-center gap-2">
-            {/* Quick action buttons for mobile */}
-            <Link to="/auth">
-              <Button 
-                variant="hero" 
-                size="sm" 
-                className="text-xs px-3 py-1 h-8"
-              >
-                Get Started
-              </Button>
-            </Link>
-            <button
-              className="p-2 text-foreground hover:bg-secondary/50 rounded-lg transition-colors"
-              onClick={() => setIsOpen(!isOpen)}
-            >
-              {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
-          </div>
-        </motion.div>
-
-        {/* Mobile Menu - Enhanced */}
-        <AnimatePresence>
-          {isOpen && (
-            <motion.div
-              initial={{ opacity: 0, y: -10, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -10, scale: 0.95 }}
-              transition={{ duration: 0.2 }}
-              className="md:hidden mt-2 glass-card-elevated p-5 overflow-hidden"
-            >
-              {/* Quick Feature Icons */}
-              <div className="grid grid-cols-4 gap-3 mb-5 pb-5 border-b border-border/50">
-                <MobileQuickAction icon={Shield} label="Guards" href="#features" onClick={() => setIsOpen(false)} />
-                <MobileQuickAction icon={MapPin} label="Track" href="#features" onClick={() => setIsOpen(false)} />
-                <MobileQuickAction icon={Bell} label="Alerts" href="#features" onClick={() => setIsOpen(false)} />
-                <MobileQuickAction icon={Phone} label="Contact" href="/contact" onClick={() => setIsOpen(false)} isLink />
-              </div>
-
-              {/* Nav Links */}
-              <div className="flex flex-col gap-1 mb-5">
-                <MobileNavLink href="#features" onClick={() => setIsOpen(false)}>Features</MobileNavLink>
-                <MobileNavLink href="#how-it-works" onClick={() => setIsOpen(false)}>How it Works</MobileNavLink>
-                <MobileNavLink href="#pricing" onClick={() => setIsOpen(false)}>Pricing</MobileNavLink>
-              </div>
-
-              {/* Auth Buttons */}
-              <div className="flex flex-col gap-2">
-                <Link to="/auth" onClick={() => setIsOpen(false)}>
-                  <Button variant="ghost" className="w-full justify-center">Sign In</Button>
-                </Link>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+          {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+        </button>
       </div>
+
+      {/* Desktop: Keep existing glass-card style */}
+      <div className="hidden md:block px-4 py-4">
+        <div className="container max-w-6xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="glass-card px-6 py-3 flex items-center justify-between"
+          >
+            <Link to="/" className="flex items-center gap-2">
+              <img 
+                src={logo} 
+                alt="GetAGuards" 
+                className="h-10 w-auto animate-logo-glow" 
+              />
+            </Link>
+
+            <div className="flex items-center gap-8">
+              <NavLink href="#features">Features</NavLink>
+              <NavLink href="#how-it-works">How it Works</NavLink>
+              <NavLink href="#pricing">Pricing</NavLink>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <Link to="/auth">
+                <Button variant="ghost" size="sm">Sign In</Button>
+              </Link>
+              <Link to="/auth">
+                <Button variant="hero" size="sm">Get Started</Button>
+              </Link>
+            </div>
+          </motion.div>
+        </div>
+      </div>
+
+      {/* Mobile Menu - Full screen overlay */}
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.2 }}
+            className="md:hidden bg-background/98 backdrop-blur-md border-b border-border/30 px-4 pb-5 pt-3"
+          >
+            {/* Quick Feature Icons */}
+            <div className="grid grid-cols-4 gap-3 mb-4 pb-4 border-b border-border/20">
+              <MobileQuickAction icon={Shield} label="Guards" href="#features" onClick={() => setIsOpen(false)} />
+              <MobileQuickAction icon={MapPin} label="Track" href="#features" onClick={() => setIsOpen(false)} />
+              <MobileQuickAction icon={Bell} label="Alerts" href="#features" onClick={() => setIsOpen(false)} />
+              <MobileQuickAction icon={Phone} label="Contact" href="/contact" onClick={() => setIsOpen(false)} isLink />
+            </div>
+
+            {/* Nav Links */}
+            <div className="flex flex-col gap-1 mb-4">
+              <MobileNavLink href="#features" onClick={() => setIsOpen(false)}>Features</MobileNavLink>
+              <MobileNavLink href="#how-it-works" onClick={() => setIsOpen(false)}>How it Works</MobileNavLink>
+              <MobileNavLink href="#pricing" onClick={() => setIsOpen(false)}>Pricing</MobileNavLink>
+            </div>
+
+            {/* Auth Buttons */}
+            <div className="flex gap-3">
+              <Link to="/auth" onClick={() => setIsOpen(false)} className="flex-1">
+                <Button variant="ghost" className="w-full justify-center">Sign In</Button>
+              </Link>
+              <Link to="/auth" onClick={() => setIsOpen(false)} className="flex-1">
+                <Button variant="hero" className="w-full justify-center">Get Started</Button>
+              </Link>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </nav>
   );
 }
