@@ -93,17 +93,10 @@ const GuardBankDetails = ({ guardId }: GuardBankDetailsProps) => {
 
       setHasExisting(true);
 
-      // Notify admin webhook
+      // Notify admin webhook (only send guard_id, never bank details)
       try {
         await supabase.functions.invoke('guard-bank-details-webhook', {
-          body: {
-            guard_id: guardId,
-            account_holder_name: accountHolderName.trim(),
-            institution_name: institutionName.trim(),
-            institution_number: institutionNumber.trim(),
-            transit_number: transitNumber.trim(),
-            account_number: accountNumber.trim(),
-          },
+          body: { guard_id: guardId },
         });
       } catch (e) {
         console.error('Webhook notification failed:', e);

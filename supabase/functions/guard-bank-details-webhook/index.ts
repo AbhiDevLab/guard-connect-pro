@@ -30,9 +30,13 @@ serve(async (req) => {
     }
 
     const body = await req.json();
-    const { guard_id, account_holder_name, institution_name, institution_number, transit_number, account_number } = body;
+    const { guard_id } = body;
 
-    // Send to admin webhook
+    if (!guard_id) {
+      return new Response(JSON.stringify({ error: 'Missing guard_id' }), { status: 400, headers: corsHeaders });
+    }
+
+    // Send notification to admin webhook — only metadata, never bank details
     const webhookUrl = Deno.env.get('WEBSITE_WEBHOOK_URL');
     if (webhookUrl) {
       try {
@@ -44,11 +48,6 @@ serve(async (req) => {
             guard_id,
             user_id: user.id,
             user_email: user.email,
-            account_holder_name,
-            institution_name,
-            institution_number,
-            transit_number,
-            account_number,
             updated_at: new Date().toISOString(),
           }),
         });
@@ -62,6 +61,6 @@ serve(async (req) => {
     });
   } catch (error) {
     console.error('Error:', error);
-    return new Response(JSON.stringify({ error: error.message }), { status: 500, headers: corsHeaders });
+    return new Response(JSON.stringify({ error: 'Internal server error' }), { status: 500, headers: corsHeaders });
   }
 });
