@@ -202,7 +202,7 @@ export function useClientSOS(bookingId?: string) {
         triggered_by: 'client',
         emergency_called: false,
         webhook_sent: false,
-      } as any;
+      };
       
       const { data, error } = await supabase
         .from('sos_alerts')

@@ -123,7 +123,7 @@ export function useGuardSOS(guardId: string | null, bookingId?: string) {
         status: 'active',
         triggered_by: 'guard',
         emergency_called: false,
-      } as any;
+      };
       
       const { data, error } = await supabase
         .from('sos_alerts')

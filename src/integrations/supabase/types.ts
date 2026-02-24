@@ -1296,7 +1296,7 @@ export type Database = {
           client_id: string | null
           created_at: string
           emergency_called: boolean | null
-          guard_id: string
+          guard_id: string | null
           id: string
           lat: number | null
           lng: number | null
@@ -1311,7 +1311,7 @@ export type Database = {
           client_id?: string | null
           created_at?: string
           emergency_called?: boolean | null
-          guard_id: string
+          guard_id?: string | null
           id?: string
           lat?: number | null
           lng?: number | null
@@ -1326,7 +1326,7 @@ export type Database = {
           client_id?: string | null
           created_at?: string
           emergency_called?: boolean | null
-          guard_id?: string
+          guard_id?: string | null
           id?: string
           lat?: number | null
           lng?: number | null
