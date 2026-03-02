@@ -1390,6 +1390,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_guard_assigned_to_client: {
+        Args: { _client_id: string; _guard_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
       alert_type: "info" | "warning" | "success" | "error"
