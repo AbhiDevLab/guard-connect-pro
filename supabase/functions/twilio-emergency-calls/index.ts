@@ -244,7 +244,7 @@ serve(async (req) => {
     await supabase
       .from("sos_alerts")
       .update({
-        message: `Emergency calls initiated to ${successfulCalls} contacts. ${message || ""}`.trim(),
+        message: `Emergency: ${successfulCalls} calls + ${successfulSMS} SMS sent to contacts. ${message || ""}`.trim(),
         webhook_sent: true,
       })
       .eq("id", sos_id);
