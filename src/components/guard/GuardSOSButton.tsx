@@ -173,7 +173,7 @@ export function GuardSOSButton({ guardId, bookingId, className, variant = 'defau
           <>
             <motion.span
               className="absolute rounded-full border border-destructive/30"
-              style={{ width: 120, height: 120 }}
+              style={{ width: 140, height: 140 }}
               animate={{ scale: [1, 1.12, 1], opacity: [0.5, 0.1, 0.5] }}
               transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
             />
