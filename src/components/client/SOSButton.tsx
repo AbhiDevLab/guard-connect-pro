@@ -92,10 +92,10 @@ export function SOSButton({ bookingId, className, size = 'default' }: SOSButtonP
     : 0;
 
   const isLg = size === 'lg';
-  const btnSize = isLg ? 100 : 74;
-  const outerRing = isLg ? 120 : 90;
-  const pulseRing = isLg ? 128 : 98;
-  const activeRing = isLg ? 150 : 116;
+  const btnSize = isLg ? 120 : 80;
+  const outerRing = isLg ? 144 : 96;
+  const pulseRing = isLg ? 154 : 106;
+  const activeRing = isLg ? 180 : 126;
 
   return (
     <>
