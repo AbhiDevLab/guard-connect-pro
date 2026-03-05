@@ -3,7 +3,6 @@ import {
   Shield, MapPin, Bell, Clock, Camera, MessageSquare,
   Zap, Lock, UserCheck, Eye, Route, Siren, FileText
 } from "lucide-react";
-import { SectionFlashCard } from "@/components/landing/SectionFlashCard";
 import guardsFeatureBg from "@/assets/guards-feature-bg.jpg";
 import trackingFeatureBg from "@/assets/tracking-feature-bg.jpg";
 import alertsFeatureBg from "@/assets/alerts-feature-bg.jpg";
@@ -16,16 +15,25 @@ interface FeatureDetail {
 
 function FeatureSection({
   id, badge, badgeColor, title, titleHighlight, subtitle,
-  features, accentColor, flashCard,
+  features, accentColor, backgroundImage, backgroundAlt,
 }: {
   id: string; badge: string; badgeColor: string;
   title: string; titleHighlight: string; subtitle: string;
   features: FeatureDetail[]; accentColor: string;
-  flashCard?: { image: string; alt: string; headline: string; text: string };
+  backgroundImage: string; backgroundAlt: string;
 }) {
   return (
-    <section id={id} className="py-20 px-4 relative">
-      <div className="container max-w-6xl mx-auto">
+    <section id={id} className="py-20 px-4 relative overflow-hidden">
+      {/* Background Image */}
+      <img
+        src={backgroundImage}
+        alt={backgroundAlt}
+        className="absolute inset-0 w-full h-full object-cover"
+        loading="lazy"
+      />
+      <div className="absolute inset-0 bg-background/85 backdrop-blur-sm" />
+
+      <div className="container max-w-6xl mx-auto relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -62,15 +70,6 @@ function FeatureSection({
             </motion.div>
           ))}
         </div>
-
-        {flashCard && (
-          <SectionFlashCard backgroundImage={flashCard.image} alt={flashCard.alt}>
-            <div className="max-w-lg">
-              <h3 className="text-xl sm:text-2xl font-bold text-foreground mb-2">{flashCard.headline}</h3>
-              <p className="text-sm sm:text-base text-muted-foreground">{flashCard.text}</p>
-            </div>
-          </SectionFlashCard>
-        )}
       </div>
     </section>
   );
@@ -111,12 +110,8 @@ export function Features() {
         subtitle="Every guard on our platform is background-checked, licensed, and professionally trained. Browse, book, and trust your safety to the best."
         features={guardsFeatures}
         accentColor="bg-primary/10 text-primary group-hover:bg-primary/20"
-        flashCard={{
-          image: guardsFeatureBg,
-          alt: "Professional security guard in modern corporate lobby",
-          headline: "Trusted by 500+ Businesses",
-          text: "Our vetted security professionals protect corporate offices, retail stores, events, and residential properties across the country with industry-leading standards.",
-        }}
+        backgroundImage={guardsFeatureBg}
+        backgroundAlt="Professional security guard in modern corporate lobby"
       />
 
       <div className="h-px bg-gradient-to-r from-transparent via-success/20 to-transparent" />
@@ -129,12 +124,8 @@ export function Features() {
         subtitle="Know exactly where your guard is at all times. Live GPS, patrol routes, and visual check-in reports give you total visibility."
         features={trackingFeatures}
         accentColor="bg-success/10 text-success group-hover:bg-success/20"
-        flashCard={{
-          image: trackingFeatureBg,
-          alt: "Security operations control room with tracking monitors",
-          headline: "Command Center Grade Visibility",
-          text: "The same GPS tracking technology used by professional security operations centers — now available to every client through our platform.",
-        }}
+        backgroundImage={trackingFeatureBg}
+        backgroundAlt="Security operations control room with tracking monitors"
       />
 
       <div className="h-px bg-gradient-to-r from-transparent via-accent/20 to-transparent" />
@@ -147,12 +138,8 @@ export function Features() {
         subtitle="From real-time notifications to SOS emergency triggers and smart device integration — never miss a critical security update."
         features={alertsFeatures}
         accentColor="bg-accent/10 text-accent group-hover:bg-accent/20"
-        flashCard={{
-          image: alertsFeatureBg,
-          alt: "Emergency alert notifications on smartphone with alarm lights",
-          headline: "Average Response Time: Under 60 Seconds",
-          text: "When every second counts, our SOS system instantly alerts your guard, emergency contacts, and local authorities simultaneously.",
-        }}
+        backgroundImage={alertsFeatureBg}
+        backgroundAlt="Emergency alert notifications on smartphone"
       />
     </div>
   );
