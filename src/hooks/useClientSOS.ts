@@ -131,9 +131,9 @@ export function useClientSOS(bookingId?: string) {
           toast.error('Emergency contacts call failed');
         } else {
           console.log('Twilio calls result:', data);
-          if (data?.calls_made > 0) {
-            toast.success(`Calling ${data.calls_made} emergency contact(s)`, {
-              description: 'Your emergency contacts are being notified by phone.',
+          if (data?.calls_made > 0 || data?.sms_sent > 0) {
+            toast.success(`Calling ${data.calls_made} contact(s) + ${data.sms_sent} SMS sent`, {
+              description: 'Your emergency contacts are being notified by phone and SMS with your location.',
               duration: 5000,
             });
           } else if (data?.calls_made === 0) {

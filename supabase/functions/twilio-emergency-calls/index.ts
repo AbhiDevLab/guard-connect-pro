@@ -141,8 +141,23 @@ serve(async (req) => {
     const credentials = btoa(`${TWILIO_ACCOUNT_SID}:${TWILIO_AUTH_TOKEN}`);
     const twilioBaseUrl = `https://api.twilio.com/2010-04-01/Accounts/${TWILIO_ACCOUNT_SID}`;
 
-    // Make calls to all emergency contacts simultaneously
+    // Build SMS body with location
+    const smsBody = [
+      `🚨 EMERGENCY ALERT from Get A Guards`,
+      `${client_name || "A client"} needs immediate help!`,
+      message ? `Message: ${message}` : null,
+      googleMapsLink ? `📍 Location: ${googleMapsLink}` : `📍 Location is being determined.`,
+      `Please respond immediately.`,
+    ].filter(Boolean).join("\n");
+
+    // Make calls AND send SMS to all emergency contacts simultaneously
     const callPromises = contacts.map(async (contact) => {
+      const results: { call_success: boolean; sms_success: boolean; call_sid?: string; sms_sid?: string; error?: string } = {
+        call_success: false,
+        sms_success: false,
+      };
+
+      // Voice call
       try {
         console.log(`Initiating call to ${contact.contact_name} at ${contact.phone_number}`);
 
@@ -161,49 +176,75 @@ serve(async (req) => {
         });
 
         const result = await response.json();
-
-        if (!response.ok) {
-          console.error(`Twilio call failed for ${contact.contact_name}:`, result);
-          return {
-            contact_name: contact.contact_name,
-            phone: contact.phone_number,
-            success: false,
-            error: result.message || "Call failed",
-          };
+        if (response.ok) {
+          results.call_success = true;
+          results.call_sid = result.sid;
+          console.log(`Call initiated to ${contact.contact_name}: ${result.sid}`);
+        } else {
+          console.error(`Call failed for ${contact.contact_name}:`, result);
+          results.error = result.message || "Call failed";
         }
-
-        console.log(`Call initiated successfully to ${contact.contact_name}:`, result.sid);
-        return {
-          contact_name: contact.contact_name,
-          phone: contact.phone_number,
-          success: true,
-          call_sid: result.sid,
-          status: result.status,
-        };
-      } catch (error) {
-        console.error(`Error calling ${contact.contact_name}:`, error);
-        return {
-          contact_name: contact.contact_name,
-          phone: contact.phone_number,
-          success: false,
-          error: error instanceof Error ? error.message : "Unknown error",
-        };
+      } catch (err) {
+        console.error(`Call error for ${contact.contact_name}:`, err);
+        results.error = err instanceof Error ? err.message : "Call error";
       }
+
+      // SMS with location
+      try {
+        console.log(`Sending SMS to ${contact.contact_name} at ${contact.phone_number}`);
+
+        const smsFormData = new URLSearchParams();
+        smsFormData.append("To", contact.phone_number);
+        smsFormData.append("From", TWILIO_PHONE_NUMBER);
+        smsFormData.append("Body", smsBody);
+
+        const smsResponse = await fetch(`${twilioBaseUrl}/Messages.json`, {
+          method: "POST",
+          headers: {
+            "Authorization": `Basic ${credentials}`,
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+          body: smsFormData.toString(),
+        });
+
+        const smsResult = await smsResponse.json();
+        if (smsResponse.ok) {
+          results.sms_success = true;
+          results.sms_sid = smsResult.sid;
+          console.log(`SMS sent to ${contact.contact_name}: ${smsResult.sid}`);
+        } else {
+          console.error(`SMS failed for ${contact.contact_name}:`, smsResult);
+        }
+      } catch (err) {
+        console.error(`SMS error for ${contact.contact_name}:`, err);
+      }
+
+      return {
+        contact_name: contact.contact_name,
+        phone: contact.phone_number,
+        success: results.call_success || results.sms_success,
+        call_success: results.call_success,
+        sms_success: results.sms_success,
+        call_sid: results.call_sid,
+        sms_sid: results.sms_sid,
+        error: results.error,
+      };
     });
 
     // Wait for all calls to be initiated
     const callResults = await Promise.all(callPromises);
 
-    const successfulCalls = callResults.filter((r) => r.success).length;
-    const failedCalls = callResults.filter((r) => !r.success).length;
+    const successfulCalls = callResults.filter((r) => r.call_success).length;
+    const successfulSMS = callResults.filter((r) => r.sms_success).length;
+    const failedCalls = callResults.filter((r) => !r.call_success).length;
 
-    console.log(`Emergency calls complete: ${successfulCalls} successful, ${failedCalls} failed`);
+    console.log(`Emergency complete: ${successfulCalls} calls, ${successfulSMS} SMS sent`);
 
     // Update SOS alert with call status
     await supabase
       .from("sos_alerts")
       .update({
-        message: `Emergency calls initiated to ${successfulCalls} contacts. ${message || ""}`.trim(),
+        message: `Emergency: ${successfulCalls} calls + ${successfulSMS} SMS sent to contacts. ${message || ""}`.trim(),
         webhook_sent: true,
       })
       .eq("id", sos_id);
@@ -257,6 +298,7 @@ serve(async (req) => {
       JSON.stringify({
         success: true,
         calls_made: successfulCalls,
+        sms_sent: successfulSMS,
         calls_failed: failedCalls,
         results: callResults,
       }),
