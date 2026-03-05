@@ -148,7 +148,7 @@ export function SOSButton({ bookingId, className, size = 'default' }: SOSButtonP
             />
             <motion.span
               className="absolute rounded-full border border-destructive/20"
-              style={{ width: isLg ? 148 : 118, height: isLg ? 148 : 118 }}
+              style={{ width: isLg ? 168 : 132, height: isLg ? 168 : 132 }}
               animate={{ scale: [1, 1.08, 1], opacity: [0.3, 0.05, 0.3] }}
               transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut", delay: 0.6 }}
             />
