@@ -23,15 +23,17 @@ function FeatureSection({
   backgroundImage: string; backgroundAlt: string;
 }) {
   return (
-    <section id={id} className="py-20 px-4 relative overflow-hidden">
+    <section id={id} className="py-16 md:py-20 px-4 relative overflow-hidden">
       {/* Background Image */}
-      <img
-        src={backgroundImage}
-        alt={backgroundAlt}
-        className="absolute inset-0 w-full h-full object-cover object-center md:object-top"
-        loading="lazy"
-      />
-      <div className="absolute inset-0 bg-background/60 md:bg-background/70 backdrop-blur-[2px] md:backdrop-blur-sm" />
+      <div className="absolute inset-0">
+        <img
+          src={backgroundImage}
+          alt={backgroundAlt}
+          className="w-full h-full object-cover object-[center_30%] sm:object-[center_20%] md:object-top"
+          loading="lazy"
+        />
+      </div>
+      <div className="absolute inset-0 bg-background/50 sm:bg-background/55 md:bg-background/65 backdrop-blur-[1px] sm:backdrop-blur-[2px] md:backdrop-blur-sm" />
 
       <div className="container max-w-6xl mx-auto relative z-10">
         <motion.div
