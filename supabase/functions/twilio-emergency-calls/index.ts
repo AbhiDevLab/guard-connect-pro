@@ -234,10 +234,11 @@ serve(async (req) => {
     // Wait for all calls to be initiated
     const callResults = await Promise.all(callPromises);
 
-    const successfulCalls = callResults.filter((r) => r.success).length;
-    const failedCalls = callResults.filter((r) => !r.success).length;
+    const successfulCalls = callResults.filter((r) => r.call_success).length;
+    const successfulSMS = callResults.filter((r) => r.sms_success).length;
+    const failedCalls = callResults.filter((r) => !r.call_success).length;
 
-    console.log(`Emergency calls complete: ${successfulCalls} successful, ${failedCalls} failed`);
+    console.log(`Emergency complete: ${successfulCalls} calls, ${successfulSMS} SMS sent`);
 
     // Update SOS alert with call status
     await supabase
