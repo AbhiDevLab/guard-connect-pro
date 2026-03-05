@@ -127,8 +127,8 @@ export function GuardSOSButton({ guardId, bookingId, className, variant = 'defau
   }
 
   // Full glowy variant (matches client SOSButton design)
-  const btnSize = 86;
-  const outerRing = 104;
+  const btnSize = 100;
+  const outerRing = 120;
 
   return (
     <>
@@ -173,13 +173,13 @@ export function GuardSOSButton({ guardId, bookingId, className, variant = 'defau
           <>
             <motion.span
               className="absolute rounded-full border border-destructive/30"
-              style={{ width: 120, height: 120 }}
+              style={{ width: 140, height: 140 }}
               animate={{ scale: [1, 1.12, 1], opacity: [0.5, 0.1, 0.5] }}
               transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
             />
             <motion.span
               className="absolute rounded-full border border-destructive/20"
-              style={{ width: 148, height: 148 }}
+              style={{ width: 168, height: 168 }}
               animate={{ scale: [1, 1.08, 1], opacity: [0.3, 0.05, 0.3] }}
               transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut", delay: 0.6 }}
             />

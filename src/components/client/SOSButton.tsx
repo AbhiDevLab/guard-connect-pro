@@ -92,10 +92,10 @@ export function SOSButton({ bookingId, className, size = 'default' }: SOSButtonP
     : 0;
 
   const isLg = size === 'lg';
-  const btnSize = isLg ? 86 : 66;
-  const outerRing = isLg ? 104 : 80;
-  const pulseRing = isLg ? 110 : 88;
-  const activeRing = isLg ? 130 : 104;
+  const btnSize = isLg ? 100 : 74;
+  const outerRing = isLg ? 120 : 90;
+  const pulseRing = isLg ? 128 : 98;
+  const activeRing = isLg ? 150 : 116;
 
   return (
     <>
@@ -142,13 +142,13 @@ export function SOSButton({ bookingId, className, size = 'default' }: SOSButtonP
           <>
             <motion.span
               className="absolute rounded-full border border-destructive/30"
-              style={{ width: isLg ? 120 : 96 , height: isLg ? 120 : 96 }}
+              style={{ width: isLg ? 140 : 108 , height: isLg ? 140 : 108 }}
               animate={{ scale: [1, 1.12, 1], opacity: [0.5, 0.1, 0.5] }}
               transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
             />
             <motion.span
               className="absolute rounded-full border border-destructive/20"
-              style={{ width: isLg ? 148 : 118, height: isLg ? 148 : 118 }}
+              style={{ width: isLg ? 168 : 132, height: isLg ? 168 : 132 }}
               animate={{ scale: [1, 1.08, 1], opacity: [0.3, 0.05, 0.3] }}
               transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut", delay: 0.6 }}
             />
@@ -180,8 +180,8 @@ export function SOSButton({ bookingId, className, size = 'default' }: SOSButtonP
             <Loader2 className={cn("animate-spin", isLg ? "w-7 h-7" : "w-5 h-5")} />
           ) : (
             <>
-              <AlertTriangle className={cn(isLg ? "w-6 h-6 mb-1" : "w-4 h-4 mb-0.5")} />
-              <span className={cn("font-black tracking-widest leading-tight text-center uppercase", isLg ? "text-[10px]" : "text-[9px]")}>PANIC</span>
+              <AlertTriangle className={cn(isLg ? "w-7 h-7 mb-1" : "w-5 h-5 mb-0.5")} />
+              <span className={cn("font-black tracking-widest leading-tight text-center uppercase", isLg ? "text-[11px]" : "text-[9px]")}>PANIC</span>
             </>
           )}
         </motion.button>
