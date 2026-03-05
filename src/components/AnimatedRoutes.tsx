@@ -60,6 +60,7 @@ export function AnimatedRoutes() {
           <Route path="/client/history" element={<ProtectedRoute requiredRole="client"><PageTransition><ServiceHistory /></PageTransition></ProtectedRoute>} />
           <Route path="/client/alerts" element={<ProtectedRoute requiredRole="client"><PageTransition><AlertsPage /></PageTransition></ProtectedRoute>} />
           <Route path="/client/chat" element={<ProtectedRoute requiredRole="client"><PageTransition><SupportChat /></PageTransition></ProtectedRoute>} />
+          <Route path="/client/messages" element={<ProtectedRoute requiredRole="client"><PageTransition><ClientMessages /></PageTransition></ProtectedRoute>} />
           
           {/* Settings Route - accessible by all roles */}
           <Route path="/settings" element={<ProtectedRoute><PageTransition><Settings /></PageTransition></ProtectedRoute>} />
