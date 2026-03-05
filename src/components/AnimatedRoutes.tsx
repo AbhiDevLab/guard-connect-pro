@@ -17,6 +17,7 @@ const LiveTracking = lazy(() => import("@/pages/LiveTracking"));
 const ServiceHistory = lazy(() => import("@/pages/ServiceHistory"));
 const AlertsPage = lazy(() => import("@/pages/AlertsPage"));
 const SupportChat = lazy(() => import("@/pages/SupportChat"));
+const ClientMessages = lazy(() => import("@/pages/ClientMessages"));
 const Settings = lazy(() => import("@/pages/Settings"));
 const Subscription = lazy(() => import("@/pages/Subscription"));
 const BillingHistory = lazy(() => import("@/pages/BillingHistory"));
