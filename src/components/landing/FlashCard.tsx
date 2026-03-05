@@ -30,21 +30,21 @@ export function FlashCard() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.7 }}
-          className="relative rounded-3xl overflow-hidden"
+          className="relative rounded-3xl overflow-hidden min-h-[500px] sm:min-h-0"
         >
-          {/* Background Image */}
+          {/* Background Image - object-position adjusted for mobile */}
           <img
             src={droneImage}
             alt="Security drone flying over city skyline at dusk"
-            className="absolute inset-0 w-full h-full object-cover"
+            className="absolute inset-0 w-full h-full object-cover object-center sm:object-center"
             loading="lazy"
           />
 
-          {/* Overlay */}
-          <div className="absolute inset-0 bg-gradient-to-r from-background/95 via-background/85 to-background/60" />
+          {/* Overlay - stronger gradient on mobile for readability, lighter on desktop to show more image */}
+          <div className="absolute inset-0 bg-gradient-to-b sm:bg-gradient-to-r from-background/90 via-background/75 to-background/40 sm:from-background/95 sm:via-background/85 sm:to-background/60" />
 
           {/* Content */}
-          <div className="relative z-10 p-8 sm:p-12 lg:p-16">
+          <div className="relative z-10 p-6 sm:p-12 lg:p-16">
             <div className="max-w-2xl">
               <Badge className="mb-4 bg-primary/20 text-primary border-primary/30 hover:bg-primary/30">
                 <Rocket className="w-3 h-3 mr-1" />
@@ -54,11 +54,11 @@ export function FlashCard() {
               <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-3">
                 The Future of Security
               </h2>
-              <p className="text-muted-foreground text-lg mb-8">
+              <p className="text-muted-foreground text-base sm:text-lg mb-8">
                 We're building the next generation of private security technology. Here's what's on the horizon.
               </p>
 
-              <div className="space-y-5">
+              <div className="space-y-4 sm:space-y-5">
                 {upcomingItems.map((item, i) => (
                   <motion.div
                     key={item.title}
@@ -66,7 +66,7 @@ export function FlashCard() {
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true }}
                     transition={{ delay: 0.2 + i * 0.15, duration: 0.5 }}
-                    className="flex items-start gap-4 bg-card/50 backdrop-blur-sm rounded-xl p-4 border border-border/50"
+                    className="flex items-start gap-4 bg-card/40 backdrop-blur-md rounded-xl p-4 border border-border/40"
                   >
                     <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
                       <item.icon className="w-5 h-5 text-primary" />
