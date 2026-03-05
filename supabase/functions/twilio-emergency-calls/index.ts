@@ -298,6 +298,7 @@ serve(async (req) => {
       JSON.stringify({
         success: true,
         calls_made: successfulCalls,
+        sms_sent: successfulSMS,
         calls_failed: failedCalls,
         results: callResults,
       }),
