@@ -180,8 +180,8 @@ export function SOSButton({ bookingId, className, size = 'default' }: SOSButtonP
             <Loader2 className={cn("animate-spin", isLg ? "w-7 h-7" : "w-5 h-5")} />
           ) : (
             <>
-              <AlertTriangle className={cn(isLg ? "w-6 h-6 mb-1" : "w-4 h-4 mb-0.5")} />
-              <span className={cn("font-black tracking-widest leading-tight text-center uppercase", isLg ? "text-[10px]" : "text-[9px]")}>PANIC</span>
+              <AlertTriangle className={cn(isLg ? "w-7 h-7 mb-1" : "w-5 h-5 mb-0.5")} />
+              <span className={cn("font-black tracking-widest leading-tight text-center uppercase", isLg ? "text-[11px]" : "text-[9px]")}>PANIC</span>
             </>
           )}
         </motion.button>
