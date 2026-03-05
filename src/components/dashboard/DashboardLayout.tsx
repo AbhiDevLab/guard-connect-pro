@@ -1,4 +1,4 @@
-import { ReactNode, useState } from "react";
+import { ReactNode, useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   Home, 
@@ -18,6 +18,7 @@ import {
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
 import logo from "@/assets/logo.png";
 
 interface DashboardLayoutProps {
@@ -25,18 +26,26 @@ interface DashboardLayoutProps {
   role: "client" | "guard" | "admin";
 }
 
+interface NavItem {
+  icon: React.ElementType;
+  label: string;
+  path: string;
+}
+
+const baseClientNav: NavItem[] = [
+  { icon: Home, label: "Dashboard", path: "/client" },
+  { icon: Calendar, label: "Book Guard", path: "/client/book" },
+  { icon: MapPin, label: "Live Tracking", path: "/client/tracking" },
+  { icon: FileText, label: "History", path: "/client/history" },
+  { icon: Bell, label: "Alerts", path: "/client/alerts" },
+  { icon: MessageSquare, label: "Support", path: "/client/chat" },
+  { icon: CreditCard, label: "Subscription", path: "/subscription" },
+  { icon: Receipt, label: "Billing", path: "/billing" },
+];
+
+const guardChatItem: NavItem = { icon: MessageSquare, label: "Guard Chat", path: "/client/messages" };
+
 const navItems = {
-  client: [
-    { icon: Home, label: "Dashboard", path: "/client" },
-    { icon: Calendar, label: "Book Guard", path: "/client/book" },
-    { icon: MapPin, label: "Live Tracking", path: "/client/tracking" },
-    { icon: FileText, label: "History", path: "/client/history" },
-    { icon: Bell, label: "Alerts", path: "/client/alerts" },
-    { icon: MessageSquare, label: "Guard Chat", path: "/client/messages" },
-    { icon: MessageSquare, label: "Support", path: "/client/chat" },
-    { icon: CreditCard, label: "Subscription", path: "/subscription" },
-    { icon: Receipt, label: "Billing", path: "/billing" },
-  ],
   guard: [
     { icon: Home, label: "Dashboard", path: "/guard" },
     { icon: Calendar, label: "My Shifts", path: "/guard/shifts" },
