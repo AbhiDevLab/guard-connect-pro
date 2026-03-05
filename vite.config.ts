@@ -58,7 +58,7 @@ export default defineConfig(({ mode }) => ({
         globPatterns: ["**/*.{ico,png,svg,woff2,webp}"],
         // Pre-cache the HTML entry point explicitly
         additionalManifestEntries: [
-          { url: "/", revision: Date.now().toString() }
+          { url: "/", revision: "v2-2026-03-05-fresh" }
         ],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         // Force new SW to activate & claim clients immediately
