@@ -28,10 +28,10 @@ function FeatureSection({
       <img
         src={backgroundImage}
         alt={backgroundAlt}
-        className="absolute inset-0 w-full h-full object-cover"
+        className="absolute inset-0 w-full h-full object-cover object-center md:object-top"
         loading="lazy"
       />
-      <div className="absolute inset-0 bg-background/85 backdrop-blur-sm" />
+      <div className="absolute inset-0 bg-background/60 md:bg-background/70 backdrop-blur-[2px] md:backdrop-blur-sm" />
 
       <div className="container max-w-6xl mx-auto relative z-10">
         <motion.div
