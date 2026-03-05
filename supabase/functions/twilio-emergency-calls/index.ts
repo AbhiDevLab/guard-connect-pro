@@ -204,8 +204,54 @@ serve(async (req) => {
       .from("sos_alerts")
       .update({
         message: `Emergency calls initiated to ${successfulCalls} contacts. ${message || ""}`.trim(),
+        webhook_sent: true,
       })
       .eq("id", sos_id);
+
+    // Send webhook notification to WordPress admin with real-time coordinates
+    const WEBSITE_WEBHOOK_URL = Deno.env.get("WEBSITE_WEBHOOK_URL");
+    if (WEBSITE_WEBHOOK_URL) {
+      try {
+        // Fetch client profile for name/email
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("full_name, phone")
+          .eq("user_id", user.id)
+          .single();
+
+        const googleMapsUrl = location
+          ? `https://maps.google.com/?q=${location.lat},${location.lng}`
+          : null;
+
+        await fetch(WEBSITE_WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            type: "sos_alert",
+            sos_id,
+            client_id: user.id,
+            client_name: profile?.full_name || client_name || "Unknown",
+            client_email: user.email,
+            client_phone: profile?.phone || null,
+            triggered_by: "client",
+            location: location
+              ? {
+                  lat: location.lat,
+                  lng: location.lng,
+                  google_maps_url: googleMapsUrl,
+                }
+              : null,
+            message: message || "Emergency SOS triggered",
+            emergency_contacts_called: successfulCalls,
+            call_results: callResults,
+            triggered_at: new Date().toISOString(),
+          }),
+        });
+        console.log("SOS webhook sent to admin successfully");
+      } catch (webhookErr) {
+        console.error("Failed to send SOS webhook to admin:", webhookErr);
+      }
+    }
 
     return new Response(
       JSON.stringify({
