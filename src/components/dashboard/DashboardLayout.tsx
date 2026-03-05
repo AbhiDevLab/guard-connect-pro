@@ -73,9 +73,44 @@ const roleColors = {
 export function DashboardLayout({ children, role }: DashboardLayoutProps) {
   const location = useLocation();
   const navigate = useNavigate();
-  const { signOut } = useAuth();
-  const items = navItems[role];
+  const { user, signOut } = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [hasActiveBookings, setHasActiveBookings] = useState(false);
+
+  // Check if client has active bookings with assigned guards
+  useEffect(() => {
+    if (role !== 'client' || !user) return;
+    const checkBookings = async () => {
+      const { count } = await supabase
+        .from('bookings')
+        .select('*', { count: 'exact', head: true })
+        .eq('client_id', user.id)
+        .not('guard_id', 'is', null)
+        .in('status', ['confirmed', 'in_progress', 'awaiting_payment']);
+      setHasActiveBookings((count || 0) > 0);
+    };
+    checkBookings();
+
+    // Listen for booking changes
+    const channel = supabase
+      .channel('client-bookings-nav')
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'bookings',
+        filter: `client_id=eq.${user.id}`,
+      }, () => checkBookings())
+      .subscribe();
+
+    return () => { supabase.removeChannel(channel); };
+  }, [role, user]);
+
+  // Build nav items dynamically for client
+  const items = role === 'client'
+    ? hasActiveBookings
+      ? [...baseClientNav.slice(0, 5), guardChatItem, ...baseClientNav.slice(5)]
+      : baseClientNav
+    : navItems[role];
 
   const handleLogout = async () => {
     await signOut();
