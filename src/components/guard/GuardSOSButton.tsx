@@ -127,8 +127,8 @@ export function GuardSOSButton({ guardId, bookingId, className, variant = 'defau
   }
 
   // Full glowy variant (matches client SOSButton design)
-  const btnSize = 100;
-  const outerRing = 120;
+  const btnSize = 140;
+  const outerRing = 170;
 
   return (
     <>
