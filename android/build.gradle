@@ -7,7 +7,7 @@ buildscript {
         mavenCentral()
     }
     dependencies {
-        classpath 'com.android.tools.build:gradle:8.2.0'
+        classpath 'com.android.tools.build:gradle:8.9.1'
         classpath 'com.google.gms:google-services:4.4.4'
 
         // NOTE: Do not place your application dependencies here; they belong
@@ -24,15 +24,14 @@ allprojects {
     }
 }
 
-// Force Java 17 for all Android modules (including :capacitor-android from node_modules)
-// to avoid "invalid source release: 21" when building with JDK 17.
+// Java 21 is provided by Android Studio Ladybug+ / AGP 8.9.1
 subprojects { subproject ->
     afterEvaluate {
         if (subproject.hasProperty('android')) {
             subproject.android {
                 compileOptions {
-                    sourceCompatibility JavaVersion.VERSION_17
-                    targetCompatibility JavaVersion.VERSION_17
+                    sourceCompatibility JavaVersion.VERSION_21
+                    targetCompatibility JavaVersion.VERSION_21
                 }
             }
         }
