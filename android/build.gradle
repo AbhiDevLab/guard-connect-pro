@@ -24,7 +24,7 @@ allprojects {
     }
 }
 
-// Java 21 is provided by Android Studio Ladybug+ / AGP 8.9.1
+// Java 21 is provided by Android Studio Ladybug / AGP 8.7.1
 subprojects { subproject ->
     afterEvaluate {
         if (subproject.hasProperty('android')) {
