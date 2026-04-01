@@ -19,7 +19,7 @@ export function useGuardSOS(guardId: string | null, bookingId?: string) {
   const [location, setLocation] = useState<LocationData | null>(null);
   const [isTrackingLocation, setIsTrackingLocation] = useState(false);
   
-  const countdownRef = useRef<NodeJS.Timeout | null>(null);
+  const countdownRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const watchIdRef = useRef<number | null>(null);
   const sosIdRef = useRef<string | null>(null);
 

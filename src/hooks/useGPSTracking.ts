@@ -27,7 +27,7 @@ export function useGPSTracking({
   const [error, setError] = useState<string | null>(null);
   const [guardId, setGuardId] = useState<string | null>(null);
   const watchIdRef = useRef<number | null>(null);
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // Get guard ID for current user
   useEffect(() => {
