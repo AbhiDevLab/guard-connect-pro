@@ -255,8 +255,9 @@ export type Database = {
           id: string
           is_enabled: boolean
           last_triggered_at: string | null
+          phone_number: string | null
           updated_at: string
-          webhook_url: string
+          webhook_url: string | null
         }
         Insert: {
           client_id: string
@@ -267,8 +268,9 @@ export type Database = {
           id?: string
           is_enabled?: boolean
           last_triggered_at?: string | null
+          phone_number?: string | null
           updated_at?: string
-          webhook_url: string
+          webhook_url?: string | null
         }
         Update: {
           client_id?: string
@@ -279,8 +281,9 @@ export type Database = {
           id?: string
           is_enabled?: boolean
           last_triggered_at?: string | null
+          phone_number?: string | null
           updated_at?: string
-          webhook_url?: string
+          webhook_url?: string | null
         }
         Relationships: []
       }
