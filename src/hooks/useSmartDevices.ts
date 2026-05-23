@@ -4,7 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 
 export type DeviceType = 'siren' | 'camera' | 'light';
-export type DeviceBrand = 'ifttt' | 'yolink' | 'home_assistant' | 'other';
+export type DeviceBrand = 'gsm_call' | 'ifttt' | 'home_assistant' | 'other';
 
 export interface SmartDevice {
   id: string;
@@ -12,7 +12,8 @@ export interface SmartDevice {
   device_type: DeviceType;
   device_brand: string;
   device_name: string;
-  webhook_url: string;
+  webhook_url: string | null;
+  phone_number: string | null;
   is_enabled: boolean;
   last_triggered_at: string | null;
   created_at: string;
@@ -23,8 +24,12 @@ interface CreateDeviceInput {
   device_type: DeviceType;
   device_brand: DeviceBrand;
   device_name: string;
-  webhook_url: string;
+  webhook_url?: string;
+  phone_number?: string;
 }
+
+// Basic E.164 validation: + followed by 8-15 digits
+const PHONE_E164 = /^\+[1-9]\d{7,14}$/;
 
 export function useSmartDevices() {
   const { user } = useAuth();
@@ -44,9 +49,7 @@ export function useSmartDevices() {
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-
-      // Type assertion since the enum type from DB needs to be cast
-      setDevices((data || []) as SmartDevice[]);
+      setDevices((data || []) as unknown as SmartDevice[]);
     } catch (error) {
       console.error('Error fetching devices:', error);
       toast.error('Failed to load smart devices');
@@ -65,12 +68,24 @@ export function useSmartDevices() {
       return null;
     }
 
-    // Basic URL validation
-    try {
-      new URL(input.webhook_url);
-    } catch {
-      toast.error('Please enter a valid webhook URL');
-      return null;
+    const isGsm = input.device_brand === 'gsm_call';
+
+    if (isGsm) {
+      if (!input.phone_number || !PHONE_E164.test(input.phone_number.trim())) {
+        toast.error('Enter the SIM phone number in E.164 format (e.g. +14155551234)');
+        return null;
+      }
+    } else {
+      if (!input.webhook_url) {
+        toast.error('Webhook URL is required');
+        return null;
+      }
+      try {
+        new URL(input.webhook_url);
+      } catch {
+        toast.error('Please enter a valid webhook URL');
+        return null;
+      }
     }
 
     setSaving(true);
@@ -82,14 +97,15 @@ export function useSmartDevices() {
           device_type: input.device_type,
           device_brand: input.device_brand,
           device_name: input.device_name,
-          webhook_url: input.webhook_url,
-        })
+          webhook_url: isGsm ? null : input.webhook_url!,
+          phone_number: isGsm ? input.phone_number!.trim() : null,
+        } as any)
         .select()
         .single();
 
       if (error) throw error;
 
-      setDevices((prev) => [data as SmartDevice, ...prev]);
+      setDevices((prev) => [data as unknown as SmartDevice, ...prev]);
       toast.success('Device added successfully');
       return data;
     } catch (error: unknown) {
@@ -107,7 +123,7 @@ export function useSmartDevices() {
     try {
       const { data, error } = await supabase
         .from('client_smart_devices')
-        .update(updates)
+        .update(updates as any)
         .eq('id', id)
         .select()
         .single();
@@ -115,7 +131,7 @@ export function useSmartDevices() {
       if (error) throw error;
 
       setDevices((prev) =>
-        prev.map((d) => (d.id === id ? (data as SmartDevice) : d))
+        prev.map((d) => (d.id === id ? (data as unknown as SmartDevice) : d))
       );
       toast.success('Device updated');
       return data;
@@ -161,6 +177,7 @@ export function useSmartDevices() {
       const { data, error } = await supabase.functions.invoke('trigger-smart-siren', {
         body: {
           client_id: user.id,
+          device_id: id,
           action: 'start',
         },
       });
@@ -169,23 +186,13 @@ export function useSmartDevices() {
 
       if (data?.triggered > 0) {
         toast.success('Siren test triggered!', {
-          description: 'Your siren should sound now. It will stop automatically.',
+          description: 'Your siren should activate now.',
         });
       } else {
         toast.warning('No response from siren', {
-          description: 'Check your webhook URL and IFTTT connection.',
+          description: 'Check the phone number / webhook URL and that the device is enabled.',
         });
       }
-
-      // Wait 3 seconds then send stop signal
-      setTimeout(async () => {
-        await supabase.functions.invoke('trigger-smart-siren', {
-          body: {
-            client_id: user.id,
-            action: 'stop',
-          },
-        });
-      }, 3000);
 
       return true;
     } catch (error: unknown) {
