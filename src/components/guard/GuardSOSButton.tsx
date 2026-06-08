@@ -363,7 +363,9 @@ function CountdownDialog({
                 </div>
               </div>
               <p className="text-center text-muted-foreground mb-4">
-                {countdown !== null ? `Calling 911 in ${countdown} seconds...` : 'Initiating emergency call...'}
+                {countdown !== null
+                  ? (call911Enabled ? `Calling 911 in ${countdown} seconds...` : `Notifying emergency contacts in ${countdown} seconds...`)
+                  : (call911Enabled ? 'Initiating emergency call...' : 'Notifying emergency contacts...')}
               </p>
               {location && (
                 <div className="flex items-center gap-2 text-sm text-success bg-success/10 px-3 py-2 rounded-full mb-4">
@@ -380,7 +382,7 @@ function CountdownDialog({
               <div className="flex flex-col gap-3 w-full">
                 <Button variant="destructive" size="lg" onClick={onCallNow} className="w-full text-lg font-bold animate-pulse">
                   <Phone className="w-5 h-5 mr-2" />
-                  CALL 911 NOW
+                  {call911Enabled ? 'CALL 911 NOW' : 'NOTIFY NOW'}
                 </Button>
                 <Button variant="outline" size="lg" onClick={onCancel} className="w-full">
                   <X className="w-5 h-5 mr-2" />
