@@ -700,13 +700,58 @@ const Settings = () => {
 
           {/* Appearance Tab */}
 
-          <TabsContent value="appearance">
+          <TabsContent value="appearance" className="space-y-6">
+            <Card className="glass-card border-destructive/30">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <PhoneCall className="w-5 h-5 text-destructive" />
+                  Emergency Call Preferences
+                </CardTitle>
+                <CardDescription>
+                  Control whether your device automatically dials 911 when you trigger the panic / SOS button.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="flex items-start justify-between gap-4 p-4 rounded-lg bg-secondary/30 border border-border">
+                  <div className="flex items-start gap-4 flex-1">
+                    <div className="w-10 h-10 rounded-full bg-destructive/10 flex items-center justify-center shrink-0">
+                      <PhoneCall className="w-5 h-5 text-destructive" />
+                    </div>
+                    <div className="flex-1">
+                      <h3 className="font-medium text-foreground">Auto-call 911 on SOS</h3>
+                      <p className="text-sm text-muted-foreground mt-1">
+                        When enabled, your phone will automatically dial 911 after the 10-second countdown.
+                        When disabled, only your emergency contacts and smart siren will be notified.
+                      </p>
+                      <p className="text-xs text-muted-foreground mt-2">
+                        This setting is stored on this device.
+                      </p>
+                    </div>
+                  </div>
+                  <Switch
+                    checked={call911Enabled}
+                    onCheckedChange={(checked) => {
+                      setCall911EnabledState(checked);
+                      setCall911Enabled(checked);
+                      toast({
+                        title: checked ? '911 auto-call enabled' : '911 auto-call disabled',
+                        description: checked
+                          ? 'Your device will dial 911 when SOS is triggered.'
+                          : 'Your device will not call 911 on SOS. Emergency contacts will still be notified.',
+                      });
+                    }}
+                  />
+                </div>
+              </CardContent>
+            </Card>
+
             <Card className="glass-card border-border">
               <CardHeader>
                 <CardTitle>Appearance</CardTitle>
                 <CardDescription>Customize how the app looks and feels</CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
+
                 <div className="flex items-center justify-between p-4 rounded-lg bg-secondary/30 border border-border">
                   <div className="flex items-center gap-4">
                     {theme === 'dark' ? (
