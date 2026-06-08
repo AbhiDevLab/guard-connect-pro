@@ -12,7 +12,9 @@ import { Switch } from '@/components/ui/switch';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { User, Palette, CreditCard, Camera, Moon, Sun, Loader2, Upload, Volume2, Send, Clock, Download, FileText, Phone, Landmark } from 'lucide-react';
+import { User, Palette, CreditCard, Camera, Moon, Sun, Loader2, Upload, Volume2, Send, Clock, Download, FileText, Phone, Landmark, PhoneCall } from 'lucide-react';
+import { getCall911Enabled, setCall911Enabled } from '@/lib/sosPreferences';
+
 import { motion } from 'framer-motion';
 import { SmartDevicesSettings } from '@/components/settings/SmartDevicesSettings';
 import ProfileDetailsForm from '@/components/settings/ProfileDetailsForm';
