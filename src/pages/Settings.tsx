@@ -67,6 +67,12 @@ const Settings = () => {
   const [submittingRequest, setSubmittingRequest] = useState(false);
   const [generatingPdf, setGeneratingPdf] = useState(false);
   const [guardId, setGuardId] = useState<string | null>(null);
+  const [call911Enabled, setCall911EnabledState] = useState<boolean>(true);
+
+  useEffect(() => {
+    setCall911EnabledState(getCall911Enabled());
+  }, []);
+
 
   useEffect(() => {
     if (user) {
