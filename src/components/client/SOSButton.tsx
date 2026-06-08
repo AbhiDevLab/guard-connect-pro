@@ -317,8 +317,8 @@ export function SOSButton({ bookingId, className, size = 'default' }: SOSButtonP
 
                 <p className="text-center text-muted-foreground mb-4">
                   {countdown !== null 
-                    ? `Calling 911 in ${countdown} seconds...`
-                    : 'Initiating emergency call...'}
+                    ? (getCall911Enabled() ? `Calling 911 in ${countdown} seconds...` : `Notifying emergency contacts in ${countdown} seconds...`)
+                    : (getCall911Enabled() ? 'Initiating emergency call...' : 'Notifying emergency contacts...')}
                 </p>
 
                 {/* Location Status */}
