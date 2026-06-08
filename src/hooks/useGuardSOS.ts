@@ -2,6 +2,8 @@ import { useState, useCallback, useRef, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { notifySOS } from '@/lib/pushNotifications';
+import { getCall911Enabled } from '@/lib/sosPreferences';
+
 
 interface LocationData {
   lat: number;
@@ -87,8 +89,14 @@ export function useGuardSOS(guardId: string | null, bookingId?: string) {
 
   // Initiate emergency call
   const initiateEmergencyCall = useCallback(async () => {
-    // Dial 911 directly on the device
-    window.location.href = `tel:${CANADA_EMERGENCY_NUMBER}`;
+    // Dial 911 directly on the device (if enabled in settings)
+    if (getCall911Enabled()) {
+      window.location.href = `tel:${CANADA_EMERGENCY_NUMBER}`;
+    } else {
+      toast.info('911 auto-call is disabled in your settings.');
+    }
+
+
     
     // Update SOS record that emergency was called
     if (sosIdRef.current) {
