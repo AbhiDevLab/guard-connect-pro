@@ -89,8 +89,14 @@ export function useGuardSOS(guardId: string | null, bookingId?: string) {
 
   // Initiate emergency call
   const initiateEmergencyCall = useCallback(async () => {
-    // Dial 911 directly on the device
-    window.location.href = `tel:${CANADA_EMERGENCY_NUMBER}`;
+    // Dial 911 directly on the device (if enabled in settings)
+    if (getCall911Enabled()) {
+      window.location.href = `tel:${CANADA_EMERGENCY_NUMBER}`;
+    } else {
+      toast.info('911 auto-call is disabled in your settings.');
+    }
+
+
     
     // Update SOS record that emergency was called
     if (sosIdRef.current) {
