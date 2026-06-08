@@ -205,10 +205,23 @@ export function SOSButton({ bookingId, className, size = 'default' }: SOSButtonP
               <p className="text-xs text-muted-foreground mb-2">Tap to alert response team instantly</p>
               <div className="flex flex-wrap gap-1.5">
                 <span className="text-[9px] font-semibold bg-destructive/10 text-destructive border border-destructive/20 px-2 py-0.5 rounded-full uppercase tracking-wide">GPS Live</span>
-                <span className="text-[9px] font-semibold bg-destructive/10 text-destructive border border-destructive/20 px-2 py-0.5 rounded-full uppercase tracking-wide">911 Auto-Call</span>
+                {getCall911Enabled() ? (
+                  <span className="text-[9px] font-semibold bg-destructive/10 text-destructive border border-destructive/20 px-2 py-0.5 rounded-full uppercase tracking-wide">911 Auto-Call</span>
+                ) : (
+                  <span className="text-[9px] font-semibold bg-muted text-muted-foreground border border-border px-2 py-0.5 rounded-full uppercase tracking-wide">911 Disabled</span>
+                )}
                 <span className="text-[9px] font-semibold bg-destructive/10 text-destructive border border-destructive/20 px-2 py-0.5 rounded-full uppercase tracking-wide">24/7 Alerts</span>
               </div>
             </div>
+
+            {!getCall911Enabled() && (
+              <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-3 flex items-start gap-2">
+                <PhoneOff className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                <p className="text-xs text-amber-500 font-medium">
+                  Auto-call to 911 is not enabled. Calls will only be made to emergency contacts and smart siren alert.
+                </p>
+              </div>
+            )}
 
             <div className="border-t border-border/50" />
 
@@ -217,7 +230,7 @@ export function SOSButton({ bookingId, className, size = 'default' }: SOSButtonP
               {[
                 'Send your live GPS location to our response team',
                 'Alert all available administrators',
-                'Automatically call 911 after 10 seconds',
+                ...(getCall911Enabled() ? ['Automatically call 911 after 10 seconds'] : ['Notify emergency contacts and trigger smart siren alert']),
               ].map((item) => (
                 <li key={item} className="flex items-start gap-3">
                   <span className="mt-1.5 w-2 h-2 rounded-full bg-destructive shrink-0" />
