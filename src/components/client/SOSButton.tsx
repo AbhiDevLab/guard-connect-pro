@@ -345,7 +345,7 @@ export function SOSButton({ bookingId, className, size = 'default' }: SOSButtonP
                     className="w-full text-lg font-bold animate-pulse"
                   >
                     <Phone className="w-5 h-5 mr-2" />
-                    CALL 911 NOW
+                    {getCall911Enabled() ? 'CALL 911 NOW' : 'NOTIFY NOW'}
                   </Button>
                   
                   <Button
