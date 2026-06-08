@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { AlertTriangle, Phone, X, MapPin, Loader2, Shield } from 'lucide-react';
+import { AlertTriangle, Phone, X, MapPin, Loader2, Shield, PhoneOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -9,6 +9,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { useGuardSOS } from '@/hooks/useGuardSOS';
+import { getCall911Enabled } from '@/lib/sosPreferences';
 import { cn } from '@/lib/utils';
 
 interface GuardSOSButtonProps {
