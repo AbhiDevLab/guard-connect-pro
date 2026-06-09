@@ -128,7 +128,7 @@ const Contact = () => {
                     </div>
                     <div>
                       <h3 className="font-semibold mb-1">Phone</h3>
-                      <p className="text-muted-foreground">+1 (555) 123-4567</p>
+                      <a href="tel:+16476793595" className="text-muted-foreground hover:text-foreground transition-colors block">+1 (647) 679-3595</a>
                       <p className="text-sm text-muted-foreground">24/7 Emergency Line Available</p>
                     </div>
                   </div>
