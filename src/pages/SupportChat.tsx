@@ -138,7 +138,7 @@ const SupportChat = () => {
               </Button>
             </div>
             <p className="text-xs text-muted-foreground mt-2 text-center">
-              For emergencies, please call 1-800-GUARDS immediately
+              For emergencies, please call +1 (647) 679-3595 immediately
             </p>
           </div>
         </div>
