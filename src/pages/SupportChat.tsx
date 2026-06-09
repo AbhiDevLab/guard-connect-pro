@@ -21,10 +21,33 @@ const SupportChat = () => {
     scrollToBottom();
   }, [messages]);
 
-  const handleSend = async () => {
-    if (!input.trim()) return;
-    await sendMessage(input);
+  const SUGGESTIONS = [
+    "How do I toggle off the 911 auto-call?",
+    "How does the Panic/SOS button work?",
+    "How do I add emergency contacts?",
+    "How do I set up the smart siren?",
+    "How do I book a guard?",
+    "How are payments handled?",
+    "How does live GPS tracking work?",
+    "How do I reset my password?",
+  ];
+
+  const handleSend = async (text?: string) => {
+    const value = (text ?? input).trim();
+    if (!value) return;
+    await sendMessage(value);
     setInput("");
+  };
+
+  const handleSuggestion = (q: string) => {
+    handleSend(q);
+  };
+
+  const handleOther = () => {
+    setInput("");
+    // Focus the input field
+    const el = document.querySelector<HTMLInputElement>('input[placeholder="Type your message..."]');
+    el?.focus();
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
@@ -33,6 +56,7 @@ const SupportChat = () => {
       handleSend();
     }
   };
+
 
   return (
     <DashboardLayout role="client">
