@@ -114,8 +114,7 @@ const Contact = () => {
                     </div>
                     <div>
                       <h3 className="font-semibold mb-1">Email</h3>
-                      <p className="text-muted-foreground">support@getaguards.com</p>
-                      <p className="text-muted-foreground">sales@getaguards.com</p>
+                      <a href="mailto:randeep@getaguards.org" className="text-muted-foreground hover:text-foreground transition-colors block">randeep@getaguards.org</a>
                     </div>
                   </div>
                 </CardContent>
