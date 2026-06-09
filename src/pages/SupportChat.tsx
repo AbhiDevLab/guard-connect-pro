@@ -189,7 +189,7 @@ const SupportChat = () => {
               />
               <Button 
                 variant="hero" 
-                onClick={handleSend}
+                onClick={() => handleSend()}
                 disabled={sending || !input.trim()}
               >
                 {sending ? (
