@@ -21,10 +21,33 @@ const SupportChat = () => {
     scrollToBottom();
   }, [messages]);
 
-  const handleSend = async () => {
-    if (!input.trim()) return;
-    await sendMessage(input);
+  const SUGGESTIONS = [
+    "How do I toggle off the 911 auto-call?",
+    "How does the Panic/SOS button work?",
+    "How do I add emergency contacts?",
+    "How do I set up the smart siren?",
+    "How do I book a guard?",
+    "How are payments handled?",
+    "How does live GPS tracking work?",
+    "How do I reset my password?",
+  ];
+
+  const handleSend = async (text?: string) => {
+    const value = (text ?? input).trim();
+    if (!value) return;
+    await sendMessage(value);
     setInput("");
+  };
+
+  const handleSuggestion = (q: string) => {
+    handleSend(q);
+  };
+
+  const handleOther = () => {
+    setInput("");
+    // Focus the input field
+    const el = document.querySelector<HTMLInputElement>('input[placeholder="Type your message..."]');
+    el?.focus();
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
@@ -33,6 +56,7 @@ const SupportChat = () => {
       handleSend();
     }
   };
+
 
   return (
     <DashboardLayout role="client">
@@ -102,17 +126,55 @@ const SupportChat = () => {
                 <div ref={messagesEndRef} />
               </>
             ) : (
-              <div className="flex flex-col items-center justify-center h-full text-center">
+              <div className="flex flex-col items-center justify-center h-full text-center px-2">
                 <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-4">
                   <MessageSquare className="w-8 h-8 text-primary" />
                 </div>
-                <h3 className="text-lg font-semibold text-foreground mb-2">Start a conversation</h3>
-                <p className="text-muted-foreground max-w-sm">
-                  Our support team is available 24/7 to help with any questions or concerns.
+                <h3 className="text-lg font-semibold text-foreground mb-2">How can we help?</h3>
+                <p className="text-muted-foreground max-w-sm mb-5 text-sm">
+                  Pick a common question below, or type your own — we're here 24/7.
                 </p>
+                <div className="flex flex-wrap gap-2 justify-center max-w-md">
+                  {SUGGESTIONS.map((q) => (
+                    <button
+                      key={q}
+                      onClick={() => handleSuggestion(q)}
+                      disabled={sending}
+                      className="text-xs px-3 py-2 rounded-full border border-border bg-secondary/50 hover:bg-secondary hover:border-primary/50 text-foreground transition-colors disabled:opacity-50"
+                    >
+                      {q}
+                    </button>
+                  ))}
+                  <button
+                    onClick={handleOther}
+                    disabled={sending}
+                    className="text-xs px-3 py-2 rounded-full border border-primary/50 bg-primary/10 hover:bg-primary/20 text-primary transition-colors disabled:opacity-50"
+                  >
+                    ✍️ Ask something else
+                  </button>
+                </div>
               </div>
             )}
           </div>
+
+          {/* Quick suggestions strip (shown when messages exist) */}
+          {messages.length > 0 && (
+            <div className="px-4 pt-3 border-t border-border">
+              <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-none">
+                {SUGGESTIONS.map((q) => (
+                  <button
+                    key={q}
+                    onClick={() => handleSuggestion(q)}
+                    disabled={sending}
+                    className="text-xs px-3 py-1.5 rounded-full border border-border bg-secondary/50 hover:bg-secondary text-foreground whitespace-nowrap transition-colors disabled:opacity-50"
+                  >
+                    {q}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
 
           {/* Input Area */}
           <div className="p-4 border-t border-border">
@@ -127,7 +189,7 @@ const SupportChat = () => {
               />
               <Button 
                 variant="hero" 
-                onClick={handleSend}
+                onClick={() => handleSend()}
                 disabled={sending || !input.trim()}
               >
                 {sending ? (
