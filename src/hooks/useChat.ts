@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
+import { getBotResponse } from '@/lib/supportBot';
 
 export interface ChatMessage {
   id: string;
@@ -56,14 +57,15 @@ export function useChat() {
 
       if (error) throw error;
 
-      // Auto-response for demo (in production, this would come from support staff)
+      // Rule-based auto-response from the support bot
+      const botReply = getBotResponse(content);
       setTimeout(async () => {
         await supabase.from('chat_messages').insert({
           user_id: user.id,
-          content: "Thank you for your message! Our support team will respond shortly. For immediate assistance, call +1 (647) 679-3595 or email randeep@getaguards.org.",
+          content: botReply,
           is_from_support: true
         });
-      }, 2000);
+      }, 800);
 
     } catch (err) {
       toast({
