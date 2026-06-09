@@ -130,8 +130,7 @@ export function ContactSection() {
                   </div>
                   <div>
                     <h3 className="font-semibold mb-1 text-foreground">Email</h3>
-                    <p className="text-muted-foreground">support@getaguards.com</p>
-                    <p className="text-muted-foreground">sales@getaguards.com</p>
+                    <a href="mailto:randeep@getaguards.org" className="text-muted-foreground hover:text-foreground transition-colors block">randeep@getaguards.org</a>
                   </div>
                 </div>
               </CardContent>
@@ -145,7 +144,7 @@ export function ContactSection() {
                   </div>
                   <div>
                     <h3 className="font-semibold mb-1 text-foreground">Phone</h3>
-                    <p className="text-muted-foreground">+1 (555) 123-4567</p>
+                    <a href="tel:+16476793595" className="text-muted-foreground hover:text-foreground transition-colors block">+1 (647) 679-3595</a>
                     <p className="text-sm text-muted-foreground">24/7 Emergency Line Available</p>
                   </div>
                 </div>
@@ -174,7 +173,7 @@ export function ContactSection() {
                   For urgent security needs, our team is available 24/7.
                 </p>
                 <Button variant="secondary" className="w-full" asChild>
-                  <a href="tel:+15551234567">Call Now</a>
+                  <a href="tel:+16476793595">Call Now</a>
                 </Button>
               </CardContent>
             </Card>

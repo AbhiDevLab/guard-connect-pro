@@ -60,7 +60,7 @@ export function useChat() {
       setTimeout(async () => {
         await supabase.from('chat_messages').insert({
           user_id: user.id,
-          content: "Thank you for your message! Our support team will respond shortly. For immediate assistance, please call our 24/7 hotline at 1-800-GUARDS.",
+          content: "Thank you for your message! Our support team will respond shortly. For immediate assistance, call +1 (647) 679-3595 or email randeep@getaguards.org.",
           is_from_support: true
         });
       }, 2000);
