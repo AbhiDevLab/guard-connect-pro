@@ -173,7 +173,7 @@ export function ContactSection() {
                   For urgent security needs, our team is available 24/7.
                 </p>
                 <Button variant="secondary" className="w-full" asChild>
-                  <a href="tel:+15551234567">Call Now</a>
+                  <a href="tel:+16476793595">Call Now</a>
                 </Button>
               </CardContent>
             </Card>
