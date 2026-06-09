@@ -48,13 +48,17 @@ const SupportChat = () => {
             <p className="text-muted-foreground mt-1">We're here to help anytime</p>
           </div>
           <div className="flex gap-2">
-            <Button variant="glass" size="sm">
-              <Phone className="w-4 h-4 mr-2" />
-              Call
+            <Button variant="glass" size="sm" asChild>
+              <a href="tel:+16476793595">
+                <Phone className="w-4 h-4 mr-2" />
+                Call
+              </a>
             </Button>
-            <Button variant="glass" size="sm">
-              <Mail className="w-4 h-4 mr-2" />
-              Email
+            <Button variant="glass" size="sm" asChild>
+              <a href="mailto:randeep@getaguards.org">
+                <Mail className="w-4 h-4 mr-2" />
+                Email
+              </a>
             </Button>
           </div>
         </div>
