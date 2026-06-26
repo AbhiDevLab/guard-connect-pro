@@ -41,3 +41,6 @@ verify_jwt = false
 
 [functions.generate-registration-pdf]
 verify_jwt = false
+
+[functions.twilio-account-info]
+verify_jwt = false
