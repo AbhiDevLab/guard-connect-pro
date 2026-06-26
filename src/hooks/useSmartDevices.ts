@@ -72,7 +72,7 @@ export function useSmartDevices() {
 
     if (isGsm) {
       if (!input.phone_number || !PHONE_E164.test(input.phone_number.trim())) {
-        toast.error('Enter the SIM phone number in E.164 format (e.g. +14155551234)');
+        toast.error('Enter the SIM phone number in E.164 format (e.g. +14155551234 for US or +919876543210 for India)');
         return null;
       }
     } else {
