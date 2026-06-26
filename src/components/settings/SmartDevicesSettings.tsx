@@ -235,15 +235,16 @@ export function SmartDevicesSettings() {
                       <Input
                         id="phone_number"
                         type="tel"
-                        placeholder="+14155551234"
+                        placeholder="+14155551234 or +919876543210"
                         value={newDevice.phone_number}
                         onChange={(e) =>
                           setNewDevice({ ...newDevice, phone_number: e.target.value })
                         }
                       />
                       <p className="text-xs text-muted-foreground">
-                        Use international (E.164) format. We'll place a short call to this
-                        number on SOS — the ring itself triggers the siren.
+                        Use international (E.164) format — US (<code className="px-1 bg-muted rounded">+1XXXXXXXXXX</code>),
+                        India (<code className="px-1 bg-muted rounded">+91XXXXXXXXXX</code>), or any other country.
+                        We'll place a short call to this number on SOS — the ring itself triggers the siren.
                       </p>
                     </div>
                   ) : (
