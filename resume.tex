@@ -1,0 +1,162 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.5in, bottom=0.7in]{geometry} % Reduced bottom margin
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fontawesome5}
+\usepackage{hyperref}
+\usepackage{tabularx}
+\usepackage{multicol}
+\usepackage{parskip}
+
+% Define colors
+\definecolor{headerblue}{RGB}{31,78,121}
+\definecolor{accentgray}{RGB}{100,100,100}
+
+% Hyperlink setup
+\hypersetup{
+    colorlinks=true,
+    linkcolor=headerblue,
+    urlcolor=headerblue,
+    citecolor=black
+}
+
+% Section formatting
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{headerblue}}
+  {}
+  {0em}
+  {}
+  [\titlerule]
+
+\titlespacing*{\section}{0pt}{12pt plus 2pt minus 2pt}{6pt plus 2pt minus 2pt}
+
+% Adjust list spacing
+\setlist[itemize]{nosep, leftmargin=*, topsep=2pt, parsep=0pt, partopsep=0pt}
+
+% Remove page numbers
+\pagestyle{empty}
+
+\begin{document}
+
+% Header
+\begin{center}
+    {\Huge\textbf{Abhi Tiwari}}\\[4pt]
+    {\large Full-Stack Web \& Android App Developer}\\[6pt]
+    \faIcon{phone} +1 (647) 123-4567 \quad
+    \faIcon{envelope} \href{mailto:abhi.tiwari@email.com}{abhi.tiwari@email.com} \quad
+    \faIcon{linkedin} \href{https://linkedin.com/in/abhi-tiwari}{linkedin.com/in/abhi-tiwari} \quad
+    \faIcon{github} \href{https://github.com/abhitiwari}{github.com/abhitiwari}\\[2pt]
+    Toronto, ON, Canada
+\end{center}
+
+\vspace{4pt}
+
+\section{Summary}
+Results-driven Full-Stack Web \& Android App Developer with hands-on experience building production-ready cross-platform applications using React, Vite, Capacitor, and cloud backend services. Proven ability to architect real-time systems, implement secure payment and authentication workflows, and deploy native Android apps. Strong background in AI/ML model development and data-driven optimization.
+
+\section{Technical Skills}
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}l X}
+Web Development & React 18, Next.js, Vite, TypeScript, Tailwind CSS, Framer Motion, PWA, REST APIs \\
+Mobile/Android & React Native, Capacitor 8, Android SDK API 35, Java, Gradle, native build pipelines \\
+Backend/Cloud & Deno Edge Functions, Supabase, Firebase, Node.js, PostgreSQL, RLS, Webhooks \\
+Payments/Comms & Stripe, Twilio, Mapbox, Amazon Polly, VAPID push notifications, IFTTT, YoLink \\
+AI/ML & Python, NumPy, Pandas, Scikit-learn, TensorFlow, feature engineering, hyperparameter tuning \\
+\end{tabularx}
+
+\section{Projects}
+
+\textbf{Get A Guards} -- Cross-Platform Security Guard Hiring \& Dispatch Platform
+\hfill \href{https://get-a-guards.lovable.app}{Live} | \href{https://github.com/abhitiwari/get-a-guards}{GitHub}
+\begin{itemize}
+    \item Built end-to-end platform serving 3 user roles (Client, Guard, Admin) across web and Android using React 18, Vite, and Capacitor 8.
+    \item Developed 16+ Deno Edge Functions for payments, Twilio OTP, Amazon Polly voice calls, Mapbox geocoding, VAPID push, and anomaly detection.
+    \item Implemented 6-channel SOS panic system with 10-second countdown, 911 auto-call toggle, real-time GPS tracking (30s refresh), and 2-minute stale marker alerts.
+    \item Designed atomic booking broadcast system with guard claim logic, reducing double-assignment issues and improving dispatch reliability.
+    \item Integrated Stripe payments with \$35/hr billing flow, pay-after-acceptance workflow, and subscription maintenance tiers.
+    \item Deployed native Android app with Java 21, API 35 target, signed APK via .jks keystore, and PWA offline support with NetworkFirst caching.
+    \item Enforced security best practices: JWT validation, Supabase RLS policies, password visibility toggles, and empty-string-to-null DB coercion.
+\end{itemize}
+
+\vspace{4pt}
+
+\textbf{Expense Tracker} -- Personal Finance Management Web App
+\hfill \href{https://github.com/abhitiwari/expense-tracker}{GitHub}
+\begin{itemize}
+    \item Developed full-stack expense tracker with React, Node.js, and MongoDB, enabling users to track 50+ monthly transactions.
+    \item Implemented JWT authentication, category-wise spending analytics, and CSV export functionality.
+    \item Reduced page load time by 40\% through code splitting and lazy loading of dashboard components.
+\end{itemize}
+
+\vspace{4pt}
+
+\textbf{Gym Management System} -- Membership \& Attendance Platform
+\hfill \href{https://github.com/abhitiwari/gym-management}{GitHub}
+\begin{itemize}
+    \item Built gym management platform handling 200+ member records with attendance tracking, payment reminders, and plan subscriptions.
+    \item Created admin dashboard with data visualization for membership trends and revenue reports using Chart.js.
+    \item Automated email/SMS reminders, reducing manual follow-ups by 60\%.
+\end{itemize}
+
+\vspace{4pt}
+
+\textbf{AttendEase} -- Smart Attendance Tracking App
+\hfill \href{https://github.com/abhitiwari/attendease}{GitHub}
+\begin{itemize}
+    \item Developed attendance tracking solution for 500+ students with geofenced check-in and QR code scanning.
+    \item Built real-time attendance reports for instructors, cutting manual attendance time by 70\%.
+    \item Implemented role-based access control for students, faculty, and administrators.
+\end{itemize}
+
+\vspace{4pt}
+
+\textbf{Project J.A.R.V.I.S.} -- AI Voice Assistant
+\hfill \href{https://github.com/abhitiwari/jarvis-ai}{GitHub}
+\begin{itemize}
+    \item Built Python-based voice assistant with speech recognition, task automation, and API integrations for weather/news.
+    \item Integrated 10+ voice commands for system control, web browsing, and personalized responses.
+    \item Achieved 85\% command recognition accuracy using NLP preprocessing and intent classification.
+\end{itemize}
+
+\section{Experience}
+
+\textbf{Unified Mentor} -- Data Science Intern
+\hfill \textbf{Feb 2025 - Mar 2025}
+\begin{itemize}
+    \item Built and evaluated machine learning models on 50,000+ row datasets, improving prediction accuracy by 10\%.
+    \item Performed feature extraction, data cleaning, and hyperparameter tuning using Pandas, NumPy, and Scikit-learn.
+\end{itemize}
+
+\vspace{4pt}
+
+\textbf{JPMorgan Chase} -- Software Engineering Simulation
+\hfill \textbf{Jan 2025 - Feb 2025}
+\begin{itemize}
+    \item Completed software engineering simulation focused on financial data analysis and system design.
+    \item Implemented data visualization dashboards and contributed to code reviews and documentation.
+\end{itemize}
+
+\vspace{4pt}
+
+\textbf{CodSoft} -- AI Intern
+\hfill \textbf{Apr 2025 - May 2025}
+\begin{itemize}
+    \item Launched and fine-tuned 3 machine learning models, achieving up to 92\% accuracy.
+    \item Utilized NumPy, Pandas, Scikit-learn, and TensorFlow to construct and optimize AI models.
+\end{itemize}
+
+\section{Education}
+
+\textbf{Bachelor of Technology in Computer Science} \\
+[University Name] -- [City, Country]
+\hfill \textbf{2021 - 2025}
+
+\section{Certifications}
+\begin{itemize}
+    \item Unified Mentor Data Science Internship Certificate
+    \item JPMorgan Chase Software Engineering Virtual Experience
+    \item CodSoft Artificial Intelligence Internship Certificate
+\end{itemize}
+
+\end{document}
