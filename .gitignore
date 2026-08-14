@@ -22,3 +22,30 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+service-account*.json
+
+# Android signing & local config
+*.jks
+*.keystore
+keystore.properties
+local.properties
+google-services.json
+android/build/
+android/.gradle/
+android/app/build/
+android/app/release/
+
+# Supabase local
+supabase/.temp/
+supabase/.branches/
+
+# Personal / generated docs
+resume.tex
+*.pdf
