@@ -26,26 +26,44 @@ dist-ssr
 # Environment / secrets
 .env
 .env.*
+.env.local
+.env.*.local
 !.env.example
 *.pem
+*.crt
 *.key
+*.p12
+*.p8
+*.pfx
+*.csr
 service-account*.json
 
 # Android signing & local config
 *.jks
 *.keystore
 keystore.properties
+key.properties
 local.properties
 google-services.json
 android/build/
 android/.gradle/
+android/**/build/
 android/app/build/
 android/app/release/
+android/app/debug/
+android/app/src/release/
+android/app/src/debug/
+
+# Capacitor / generated app output
+.capacitor/
+dist/
+build/
 
 # Supabase local
+supabase/.env
+supabase/.env.*
 supabase/.temp/
 supabase/.branches/
 
 # Personal / generated docs
-resume.tex
 *.pdf
