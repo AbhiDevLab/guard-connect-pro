@@ -211,7 +211,6 @@ export function useClientSOS(bookingId?: string) {
         status: 'active',
         triggered_by: 'client',
         emergency_called: false,
-        webhook_sent: false,
       };
       
       const { data, error } = await supabase
@@ -239,8 +238,6 @@ export function useClientSOS(bookingId?: string) {
         duration: 5000,
       });
 
-      // Trigger smart siren immediately
-      triggerSmartSiren(data.id, 'start');
       setCountdown(COUNTDOWN_SECONDS);
       
       countdownRef.current = setInterval(() => {
@@ -267,7 +264,7 @@ export function useClientSOS(bookingId?: string) {
     } finally {
       setSending(false);
     }
-  }, [user, bookingId, location, startLocationTracking, stopLocationTracking, initiateEmergencyCall, triggerSmartSiren]);
+  }, [user, bookingId, location, startLocationTracking, stopLocationTracking, initiateEmergencyCall]);
 
   // Call now - skip countdown and call immediately
   const callNow = useCallback(() => {
@@ -291,11 +288,6 @@ export function useClientSOS(bookingId?: string) {
     // Stop location tracking
     stopLocationTracking();
 
-    // Stop smart siren
-    if (activeSOS) {
-      triggerSmartSiren(activeSOS, 'stop');
-    }
-
     // Update SOS record as cancelled
     if (activeSOS) {
       const { error } = await supabase
@@ -315,7 +307,7 @@ export function useClientSOS(bookingId?: string) {
     setActiveSOS(null);
     sosIdRef.current = null;
     toast.success('SOS alert cancelled');
-  }, [activeSOS, stopLocationTracking, triggerSmartSiren]);
+  }, [activeSOS, stopLocationTracking]);
 
   // Resolve SOS (after help received)
   const resolveSOS = useCallback(async () => {
@@ -330,9 +322,6 @@ export function useClientSOS(bookingId?: string) {
 
     // Stop location tracking
     stopLocationTracking();
-
-    // Stop smart siren
-    triggerSmartSiren(activeSOS, 'stop');
 
     const { error } = await supabase
       .from('sos_alerts')
@@ -350,7 +339,7 @@ export function useClientSOS(bookingId?: string) {
     setActiveSOS(null);
     sosIdRef.current = null;
     toast.success('SOS alert resolved. Stay safe!');
-  }, [activeSOS, stopLocationTracking, triggerSmartSiren]);
+  }, [activeSOS, stopLocationTracking]);
 
   // Cleanup on unmount
   useEffect(() => {

@@ -262,7 +262,7 @@ function ConfirmDialog({
             <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-3 flex items-start gap-2">
               <PhoneOff className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
               <p className="text-xs text-amber-500 font-medium">
-                Auto-call to 911 is not enabled. Calls will only be made to emergency contacts and smart siren alert.
+                Auto-call to 911 is not enabled. Your emergency contacts will still be notified.
               </p>
             </div>
           )}
@@ -274,7 +274,7 @@ function ConfirmDialog({
               'Send your live GPS location to admins',
               'Alert your assigned client immediately',
               'Notify all available supervisors',
-              ...(call911Enabled ? ['Automatically call 911 after 10 seconds'] : ['Notify emergency contacts and trigger smart siren alert']),
+              ...(call911Enabled ? ['Automatically call 911 after 10 seconds'] : ['Notify your emergency contacts']),
             ].map((item) => (
               <li key={item} className="flex items-start gap-3">
                 <span className="mt-1.5 w-2 h-2 rounded-full bg-destructive shrink-0" />
