@@ -206,7 +206,7 @@ export function useGuardSOS(guardId: string | null, bookingId?: string) {
       }
 
       toast.error('SOS Alert Triggered!', {
-        description: 'Emergency countdown started. 911 call will be initiated in 10 seconds.',
+        description: 'Emergency countdown started. Your selected emergency response will begin in 10 seconds.',
         duration: 5000,
       });
 

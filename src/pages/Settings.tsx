@@ -12,11 +12,10 @@ import { Switch } from '@/components/ui/switch';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { User, Palette, CreditCard, Camera, Moon, Sun, Loader2, Upload, Volume2, Send, Clock, Download, FileText, Phone, Landmark, PhoneCall } from 'lucide-react';
+import { User, Palette, CreditCard, Camera, Moon, Sun, Loader2, Upload, Send, Clock, Download, FileText, Phone, Landmark, PhoneCall } from 'lucide-react';
 import { getCall911Enabled, setCall911Enabled } from '@/lib/sosPreferences';
 
 import { motion } from 'framer-motion';
-import { SmartDevicesSettings } from '@/components/settings/SmartDevicesSettings';
 import ProfileDetailsForm from '@/components/settings/ProfileDetailsForm';
 import { EmergencyContacts } from '@/components/client/EmergencyContacts';
 import GuardBankDetails from '@/components/settings/GuardBankDetails';
@@ -398,12 +397,6 @@ const Settings = () => {
                 Emergency Contacts
               </TabsTrigger>
             )}
-            {role === 'client' && (
-              <TabsTrigger value="devices" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-                <Volume2 className="w-4 h-4 mr-2" />
-                Smart Devices
-              </TabsTrigger>
-            )}
             <TabsTrigger value="appearance" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
               <Palette className="w-4 h-4 mr-2" />
               Appearance
@@ -677,13 +670,6 @@ const Settings = () => {
             </Card>
           </TabsContent>
 
-          {/* Smart Devices Tab - Client Only */}
-          {role === 'client' && (
-            <TabsContent value="devices">
-              <SmartDevicesSettings />
-            </TabsContent>
-          )}
-
           {/* Bank Details Tab - Guard Only */}
           {role === 'guard' && guardId && (
             <TabsContent value="bank">
@@ -721,7 +707,7 @@ const Settings = () => {
                       <h3 className="font-medium text-foreground">Auto-call 911 on SOS</h3>
                       <p className="text-sm text-muted-foreground mt-1">
                         When enabled, your phone will automatically dial 911 after the 10-second countdown.
-                        When disabled, only your emergency contacts and smart siren will be notified.
+                        When disabled, your emergency contacts will still be notified, but your phone will not dial 911.
                       </p>
                       <p className="text-xs text-muted-foreground mt-2">
                         This setting is stored on this device.
