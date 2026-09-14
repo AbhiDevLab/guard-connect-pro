@@ -245,48 +245,6 @@ export type Database = {
         }
         Relationships: []
       }
-      client_smart_devices: {
-        Row: {
-          client_id: string
-          created_at: string
-          device_brand: string
-          device_name: string
-          device_type: Database["public"]["Enums"]["device_type"]
-          id: string
-          is_enabled: boolean
-          last_triggered_at: string | null
-          phone_number: string | null
-          updated_at: string
-          webhook_url: string | null
-        }
-        Insert: {
-          client_id: string
-          created_at?: string
-          device_brand?: string
-          device_name: string
-          device_type?: Database["public"]["Enums"]["device_type"]
-          id?: string
-          is_enabled?: boolean
-          last_triggered_at?: string | null
-          phone_number?: string | null
-          updated_at?: string
-          webhook_url?: string | null
-        }
-        Update: {
-          client_id?: string
-          created_at?: string
-          device_brand?: string
-          device_name?: string
-          device_type?: Database["public"]["Enums"]["device_type"]
-          id?: string
-          is_enabled?: boolean
-          last_triggered_at?: string | null
-          phone_number?: string | null
-          updated_at?: string
-          webhook_url?: string | null
-        }
-        Relationships: []
-      }
       emergency_contacts: {
         Row: {
           client_id: string
@@ -1477,7 +1435,6 @@ export type Database = {
         | "completed"
         | "cancelled"
         | "awaiting_payment"
-      device_type: "siren" | "camera" | "light"
       gender_type: "male" | "female" | "other"
       gov_id_type: "pr" | "work_permit" | "study_permit" | "citizen"
       recurrence_frequency: "daily" | "weekly" | "biweekly" | "monthly"
@@ -1623,7 +1580,6 @@ export const Constants = {
         "cancelled",
         "awaiting_payment",
       ],
-      device_type: ["siren", "camera", "light"],
       gender_type: ["male", "female", "other"],
       gov_id_type: ["pr", "work_permit", "study_permit", "citizen"],
       recurrence_frequency: ["daily", "weekly", "biweekly", "monthly"],

@@ -1,0 +1,1 @@
+DROP TABLE IF EXISTS public.client_smart_devices; DROP TYPE IF EXISTS public.device_type;
