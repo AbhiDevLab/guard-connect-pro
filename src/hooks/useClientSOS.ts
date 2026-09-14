@@ -158,37 +158,6 @@ export function useClientSOS(bookingId?: string) {
     }
   }, [user, location]);
 
-  // Trigger smart siren devices
-  const triggerSmartSiren = useCallback(async (sosId: string, action: 'start' | 'stop') => {
-    try {
-      console.log(`Triggering smart siren: ${action} for SOS ${sosId}`);
-      const { data, error } = await supabase.functions.invoke('trigger-smart-siren', {
-        body: {
-          sos_id: sosId,
-          client_id: user?.id,
-          action,
-        },
-      });
-
-      if (error) {
-        console.error('Smart siren trigger error:', error);
-        return;
-      }
-
-      if (data?.triggered > 0) {
-        console.log(`Smart siren triggered: ${data.triggered} device(s)`);
-        if (action === 'start') {
-          toast.success('🔊 Smart siren activated!', {
-            description: 'Your home alarm is sounding.',
-            duration: 3000,
-          });
-        }
-      }
-    } catch (err) {
-      console.error('Failed to trigger smart siren:', err);
-    }
-  }, [user]);
-
   // Start SOS with countdown
   const startSOS = useCallback(async (message?: string) => {
     if (!user) {
