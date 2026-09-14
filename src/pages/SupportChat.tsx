@@ -25,7 +25,6 @@ const SupportChat = () => {
     "How do I toggle off the 911 auto-call?",
     "How does the Panic/SOS button work?",
     "How do I add emergency contacts?",
-    "How do I set up the smart siren?",
     "How do I book a guard?",
     "How are payments handled?",
     "How does live GPS tracking work?",

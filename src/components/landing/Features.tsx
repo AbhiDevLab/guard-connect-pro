@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { 
   Shield, MapPin, Bell, Clock, Camera, MessageSquare,
-  Zap, Lock, UserCheck, Eye, Route, Siren, FileText
+  Zap, Lock, UserCheck, Eye, Route, FileText
 } from "lucide-react";
 import guardsFeatureBg from "@/assets/guards-feature-bg.jpg";
 import trackingFeatureBg from "@/assets/tracking-feature-bg.jpg";
@@ -95,7 +95,6 @@ const trackingFeatures: FeatureDetail[] = [
 const alertsFeatures: FeatureDetail[] = [
   { icon: Bell, title: "Push Notifications", description: "Get instant push notifications for guard arrivals, shift check-ins, incidents, and important security updates directly on your phone." },
   { icon: Zap, title: "SOS Emergency Button", description: "One-tap emergency alerts instantly notify authorities, your emergency contacts, and the command center. Help arrives fast when you need it most." },
-  { icon: Siren, title: "Smart Device Integration", description: "Connect your smart sirens, cameras, and lights. Trigger them remotely or automatically during SOS events for maximum security response." },
   { icon: MessageSquare, title: "In-App Communication", description: "Chat directly with your assigned guard through secure in-app messaging. Coordinate details, share instructions, and stay connected." },
 ];
 
@@ -137,7 +136,7 @@ export function Features() {
         badgeColor="bg-accent/10 text-accent"
         title="Stay Informed with"
         titleHighlight="Instant Alerts"
-        subtitle="From real-time notifications to SOS emergency triggers and smart device integration — never miss a critical security update."
+        subtitle="From real-time notifications to SOS emergency triggers — never miss a critical security update."
         features={alertsFeatures}
         accentColor="bg-accent/10 text-accent group-hover:bg-accent/20"
         backgroundImage={alertsFeatureBg}
