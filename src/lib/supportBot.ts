@@ -15,19 +15,15 @@ const FALLBACK = `I'm not sure I can answer that one directly. For personalized 
 const RULES: Rule[] = [
   {
     keywords: ["911", "auto call", "auto-call", "emergency call", "disable 911", "enable 911", "turn off 911", "turn on 911"],
-    response: `You can toggle the 911 Auto-Call for the Panic/SOS button anytime:\n\n1. Open **Settings** from the sidebar.\n2. Go to the **Appearance** tab.\n3. Scroll to **Emergency Call Preferences**.\n4. Use the **911 Auto-Call** switch to enable or disable it.\n\nWhen disabled, triggering the panic button will only notify your emergency contacts and smart siren — it will NOT auto-dial 911.`,
+    response: `You can toggle the 911 Auto-Call for the Panic/SOS button anytime:\n\n1. Open **Settings** from the sidebar.\n2. Go to the **Appearance** tab.\n3. Scroll to **Emergency Call Preferences**.\n4. Use the **911 Auto-Call** switch to enable or disable it.\n\nWhen disabled, triggering the panic button will notify your emergency contacts and will not auto-dial 911.`,
   },
   {
     keywords: ["panic", "sos", "emergency button"],
-    response: `The Panic/SOS button triggers a 10-second countdown, then:\n• Alerts your emergency contacts (voice + SMS with your location)\n• Triggers your smart siren (if connected)\n• Auto-dials 911 (if enabled in Settings → Appearance → Emergency Call Preferences)\n\nYou can cancel anytime during the countdown.`,
+    response: `The Panic/SOS button triggers a 10-second countdown, then:\n• Alerts your emergency contacts by voice and SMS with your location\n• Auto-dials 911 if enabled in Settings → Appearance → Emergency Call Preferences\n\nYou can cancel anytime during the countdown.`,
   },
   {
     keywords: ["emergency contact", "add contact", "emergency number"],
     response: `You can add up to **3 emergency contacts**:\n\n1. Go to **Settings** → **Emergency Contacts**.\n2. Add the name, phone number, and relationship.\n3. They'll receive a voice call (via Amazon Polly) and SMS with a map snapshot when you trigger SOS.`,
-  },
-  {
-    keywords: ["smart siren", "yolink", "siren", "smart device"],
-    response: `To set up your Smart Siren (YoLink X3):\n\n1. Open **Settings** → **Smart Devices**.\n2. Follow the **6-step setup guide**.\n3. The siren will trigger automatically with the Panic button via IFTTT webhook.\n\nThis feature is available exclusively for Client accounts.`,
   },
   {
     keywords: ["book guard", "book a guard", "hire guard", "booking", "request guard"],
@@ -75,7 +71,7 @@ const RULES: Rule[] = [
   },
   {
     keywords: ["hi", "hello", "hey", "good morning", "good evening", "good afternoon"],
-    response: `Hi there! 👋 I'm the Get-A-Guards assistant. I can help you with:\n\n• Panic button & 911 auto-call settings\n• Emergency contacts & smart siren setup\n• Booking guards & payments\n• Live tracking & messaging\n• Profile, password & notifications\n\nWhat would you like help with?`,
+    response: `Hi there! 👋 I'm the Get-A-Guards assistant. I can help you with:\n\n• Panic button & 911 auto-call settings\n• Emergency contacts\n• Booking guards & payments\n• Live tracking & messaging\n• Profile, password & notifications\n\nWhat would you like help with?`,
   },
   {
     keywords: ["thank", "thanks"],
@@ -87,7 +83,7 @@ const RULES: Rule[] = [
   },
   {
     keywords: ["feature", "what can", "what does", "how does the app"],
-    response: `**Get-A-Guards** offers:\n\n• On-demand guard booking ($35/hr)\n• Real-time GPS tracking of your guard\n• Panic/SOS button with 911 auto-call, emergency contacts & smart siren\n• In-app messaging with your guard\n• Incident reporting (Guard side)\n• Subscription tiers for recurring needs\n• Secure payments via Stripe\n\nAsk me about any specific feature!`,
+    response: `**Get-A-Guards** offers:\n\n• On-demand guard booking ($35/hr)\n• Real-time GPS tracking of your guard\n• Panic/SOS button with 911 auto-call and emergency contacts\n• In-app messaging with your guard\n• Incident reporting (Guard side)\n• Subscription tiers for recurring needs\n• Secure payments via Stripe\n\nAsk me about any specific feature!`,
   },
 ];
 
