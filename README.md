@@ -1,73 +1,82 @@
-# Welcome to your Lovable project
+<p align="center">
+  <img src="./src/assets/logo.png" alt="GetAGuards logo" width="160" height="160">
+</p>
 
-## Project info
+<h1 align="center">GetAGuards</h1>
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+<p align="center">
+  <strong>Book a security guard and stay connected throughout the shift.</strong>
+</p>
 
-## How can I edit this code?
+<p align="center">
+  Events &nbsp;·&nbsp; Residential &nbsp;·&nbsp; Commercial &nbsp;·&nbsp; Personal protection
+</p>
 
-There are several ways of editing your application.
+<p align="center">
+  <a href="#booking-a-guard">Booking a guard</a> &nbsp;·&nbsp;
+  <a href="#a-shift-in-practice">A shift in practice</a> &nbsp;·&nbsp;
+  <a href="#live-tracking-and-sos">Live tracking and SOS</a> &nbsp;·&nbsp;
+  <a href="#inside-the-project">Inside the project</a>
+</p>
 
-**Use Lovable**
+---
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+GetAGuards is an on-demand security platform with two dashboards. **Clients** compare guard profiles, read reviews and book coverage. **Guards** choose jobs, log patrols and report incidents. Each booking has its own chat, so both sides can find meeting points, access instructions and last-minute changes in one place.
 
-Changes made via Lovable will be committed automatically to this repo.
+## Booking a guard
 
-**Use your preferred IDE**
+Clients enter the location, date, start time and duration, then add any site instructions. They can **request a preferred guard** or **post an open job** for the first available guard to claim.
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+```mermaid
+flowchart LR
+    booking["Booking"] --> direct["Direct request"]
+    booking --> openJob["Open job"]
+    direct -->|Accepted| pay["Client pays"]
+    direct -->|Declined| openJob
+    openJob -->|Claimed| pay
+    pay -->|Verified| done["Confirmed"]
+    classDef choice fill:#E7F2F5,stroke:#176078,color:#123B4C
+    classDef waiting fill:#FFF4D6,stroke:#CC8812,color:#674000
+    classDef confirmed fill:#DBF5E9,stroke:#27805E,color:#124D3B
+    class direct,openJob choice
+    class pay waiting
+    class done confirmed
 ```
 
-**Edit a file directly in GitHub**
+If the preferred guard declines, the job opens to other guards automatically. The client only pays once a guard takes the job.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## A shift in practice
 
-**Use GitHub Codespaces**
+> **Example shift · Friday, 6–10 PM**
+>
+> An event organizer needs a guard at the main entrance while guests arrive, then on patrol around the parking area.
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+| When | The organizer | The guard |
+| --- | --- | --- |
+| **Before** | Requests a favorite guard, then pays once the guard accepts. | Accepts the shift and agrees on a meeting point in chat. |
+| **6 PM** | Checks the guard’s location on the live map. | Checks in, starts location sharing and adds the side gate as a checkpoint. |
+| **8 PM** | Gets an alert about a broken latch and redirects guests to the main entrance. | Spots the damage on patrol and files a report with a photo of the side gate. |
+| **Wrap-up** | Leaves a review in **Service History** once the booking is complete. | Checks out at 10 PM and sees the hours worked in **My Shifts**. |
 
-## What technologies are used for this project?
+## Live tracking and SOS
 
-This project is built with:
+- **Location updates.** Guards control when they share their location. The map shows the last update time and turns the marker amber when a location is more than two minutes old.
+- **Incident reports.** Guards can record the type, severity and location of an incident with up to five photos. Reports linked to a booking trigger an alert for that client.
+- **SOS.** On either dashboard, SOS records an alert immediately and starts a 10-second countdown. Users can cancel the countdown or choose to call sooner. Client SOS can also reach saved emergency contacts by phone and SMS.
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+## Inside the project
 
-## How can I deploy this project?
+The web app uses **React**, **TypeScript** and **Tailwind CSS**, with **Capacitor** for mobile. **Supabase** handles sign-in, data storage and live updates. **Mapbox** powers the tracking map, **Stripe** handles checkout and **Twilio** delivers calls and texts to emergency contacts.
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+<details>
+<summary><strong>Explore the code by feature</strong></summary>
 
-## Can I connect a custom domain to my Lovable project?
+| Feature | Where to look |
+| --- | --- |
+| Two views of the same booking | [Client dashboard](./src/pages/ClientDashboard.tsx) · [Guard dashboard](./src/pages/GuardDashboard.tsx) |
+| Direct requests and open jobs | [Create a booking](./src/hooks/useBookings.ts) · [Accept, decline or claim](./src/hooks/useGuardBookingRequests.ts) |
+| Live location sharing | [Guard GPS updates](./src/hooks/useGPSTracking.ts) · [Client map](./src/pages/LiveTracking.tsx) |
+| On-site activity | [Shift records](./src/hooks/useShifts.ts) · [Patrol checkpoints](./src/pages/GuardPatrol.tsx) · [Incident reports](./src/hooks/useIncidents.ts) |
+| Communication | [Booking messages](./src/hooks/useBookingMessages.ts) · [Client SOS](./src/hooks/useClientSOS.ts) · [Guard SOS](./src/hooks/useGuardSOS.ts) |
 
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+</details>
